@@ -1,0 +1,140 @@
+# Vetrino – Project design
+
+Vetrino puts a Windows PC "under the microscope slide": it examines the machine
+precisely, explains what is wrong in plain words, fixes common problems safely
+and leaves a report of the work done.
+
+This document is the single source of truth for what Vetrino is, what it must
+never do and how it is built. Update it whenever a decision changes.
+
+## Goal
+
+A tool for Windows 10 and 11 that a technician can launch on a customer's PC to
+understand in a few minutes what is wrong, fix the common problems safely and
+leave a report of the work done.
+
+## Audience
+
+- **Primary**: IT technicians and helpdesk staff (small and medium businesses,
+  on-site support).
+- **Secondary**: power users who want to understand their own PC.
+- **Not for**: people looking for gaming optimizations or aggressive tweaks.
+
+## Features for version 1.0
+
+1. **PC overview**: hardware, Windows, disks, memory, startup, security status.
+2. **Event log diagnosis** explained in plain words: BSOD with stop code and
+   probable cause, unexpected shutdowns, disk, driver and hardware errors.
+3. **Basic repairs**: SFC, DISM, Windows Update reset, network reset, temporary
+   file cleanup.
+4. **Programs**: list, uninstall and safe removal of leftovers.
+5. **HTML report** to attach to a ticket, with what was found and what was done.
+6. **Simulation mode and action log** for every action.
+
+Candidates after 1.0: user profiles, printers, Office and Teams, remote
+computers, startup and scheduled tasks, DPC latency. New features are added one
+at a time, only after the 1.0 list is done.
+
+## What Vetrino must never do
+
+- Change the system without explicit confirmation and without first showing the
+  list of what will change.
+- Delete files or registry keys without a backup, or outside a single controlled
+  place with protected paths.
+- Apply performance or privacy tweaks, disable Windows protections or perform
+  aggressive "debloat".
+- Send data off the PC (no telemetry), or download and run code from the
+  internet without verification.
+- Freeze the window during a long operation.
+- Do anything other than what the button says.
+
+## Safety principles
+
+- **Simulation first**: every action that changes the system supports a
+  simulation mode that lists what would be touched without touching it.
+- **Confirmation with a list**: before a change the user sees exactly what will
+  be modified and confirms it.
+- **Backups**: registry keys are exported to `.reg` before they are deleted.
+- **Centralized deletion**: one component deletes files and keys, with protected
+  paths (system folders, user profiles, personal folders, Vetrino's own folder).
+  No direct deletion anywhere else in the code.
+- **Action log**: every action, simulated or real, is recorded and ends up in
+  the report.
+- **Logged-on user session**: actions that concern the user run in the session
+  of the logged-on user, even when Vetrino runs under another admin account.
+- **Background work**: long operations run in the background with progress; the
+  window never freezes.
+
+## Technical choices
+
+- **Language and UI**: C# with WPF on **.NET 10** (LTS, supported until
+  November 2028). Move to .NET 12 (LTS) when it ships.
+- **Distribution**: a single **self-contained, compressed `.exe`** for win-x64.
+  Nothing has to be installed on the customer's PC. No self-update, no
+  `irm | iex`, no scripts embedded in a launcher: one clear, verifiable
+  download, published with its SHA-256.
+- **Console use**: the same logic is available from the command line through
+  the `Cli` project.
+- **Windows commands**: .NET APIs first, external processes (SFC, DISM) where
+  needed, PowerShell only for rare cases.
+- **Tests**: xUnit, written together with every feature, with dedicated tests
+  for the safety components.
+- **Code signing**: planned from the start. A new SignPath Foundation request
+  once the project has some public visibility; a paid certificate otherwise.
+
+### Languages
+
+- The user interface ships in **English only** for now, because the tool is
+  meant to be universal.
+- It is built from day one for **many languages**: every user-facing string
+  lives in standard `.resx` resource files under a **stable key**
+  (for example `Events.Title`), never with the English text as the key.
+  Adding a language means adding one `Strings.<culture>.resx` file, with no
+  code changes.
+- The HTML report uses the same resources, so it follows the chosen language.
+
+### Repository layout
+
+| Path | Content |
+| --- | --- |
+| `src/Core` | All logic (diagnosis, repairs, safe deletion, report), no UI |
+| `src/App` | WPF user interface, one page per section |
+| `src/Cli` | Command-line version on top of `Core` |
+| `tests/Core.Tests` | xUnit tests for `Core`, especially the safety components |
+| `docs/` | Design document, user guide |
+
+### Code rules
+
+- One file, one responsibility; keep files under 300–400 lines.
+- Plain UTF-8, no special encoding rules.
+- Nullable reference types on, warnings treated as errors.
+- Code, comments and commit messages in English.
+
+## How we work
+
+- **GitHub is the only copy** of the project. There is no local working copy.
+- **Build and tests run on GitHub Actions** (`windows-latest`) on every push and
+  pull request. Each run publishes the `.exe` as a downloadable artifact, so the
+  app can be tried without downloading the source.
+- **Branches**: daily work goes to `dev` in small commits, one topic each.
+  At every milestone a pull request from `dev` to `main` is opened and merged
+  after the maintainer's review. Tags and releases are published only after the
+  maintainer's explicit approval.
+- **Small, frequent releases**: each release adds one complete, tested piece.
+- **Done means tested on a real Windows PC**, not only in CI.
+- **Other projects**: Vetrino is MIT licensed. Other tools may inspire ideas,
+  never code (several are GPL-3).
+
+## Roadmap
+
+1. Project design document (this file).
+2. Repository skeleton: .NET solution with `Core`, `App`, `Cli`, tests; CI build
+   and tests on every push; README and CHANGELOG.
+3. Safety foundations, before any feature: simulation, confirmations, action
+   log, safe deletion with protected paths and backups, with tests.
+4. First feature: PC overview and HTML report.
+5. **Release 0.1**: published by GitHub Actions with the `.exe` and its SHA-256,
+   tested on a real PC.
+6. Next features one at a time: event log diagnosis, basic repairs, programs.
+7. Visibility and signing: README with screenshots and a short video, winget,
+   then code signing.
