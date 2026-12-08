@@ -24,5 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `%LOCALAPPDATA%\Vetrino\Backups`. If the backup fails, nothing is deleted.
 - Command-line `delete` command to try safe deletion: simulation by default,
   `--apply` asks to type `yes` before changing anything.
+- PC overview (read-only): computer, Windows, hardware, memory, disks, startup
+  items and security status (antivirus, firewall, UAC, Secure Boot, TPM,
+  BitLocker). A section that cannot be read is reported and the rest still works.
+- Window with an "Examine this PC" button that runs in the background and a
+  "Save HTML report" button.
+- HTML report to attach to a ticket: a single file with its style inside, no
+  scripts and nothing loaded from the internet, with a list of items to check.
+- Command-line `overview` and `report [--output <file>] [--force]` commands.
 - GitHub Actions build on Windows: build, tests and a single self-contained
   `Vetrino.exe` with its SHA-256 as a downloadable artifact.
