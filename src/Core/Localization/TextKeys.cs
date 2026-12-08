@@ -10,7 +10,93 @@ public static class TextKeys
 
     public const string MainWindowTitle = "MainWindow.Title";
     public const string MainWindowWelcome = "MainWindow.Welcome";
-    public const string MainWindowComingSoon = "MainWindow.ComingSoon";
+
+    public const string OverviewTitle = "Overview.Title";
+    public const string OverviewIntro = "Overview.Intro";
+    public const string OverviewComputer = "Overview.Section.Computer";
+    public const string OverviewWindows = "Overview.Section.Windows";
+    public const string OverviewHardware = "Overview.Section.Hardware";
+    public const string OverviewMemory = "Overview.Section.Memory";
+    public const string OverviewDisks = "Overview.Section.Disks";
+    public const string OverviewStartup = "Overview.Section.Startup";
+    public const string OverviewSecurity = "Overview.Section.Security";
+    public const string OverviewNotAvailable = "Overview.NotAvailable";
+    public const string OverviewNotRead = "Overview.NotRead";
+    public const string OverviewNotReadBecause = "Overview.NotReadBecause";
+    public const string OverviewYes = "Overview.Yes";
+    public const string OverviewNo = "Overview.No";
+    public const string OverviewNone = "Overview.None";
+    public const string OverviewName = "Overview.Label.Name";
+    public const string OverviewUser = "Overview.Label.User";
+    public const string OverviewAdministrator = "Overview.Label.Administrator";
+    public const string OverviewDomain = "Overview.Label.Domain";
+    public const string OverviewManufacturer = "Overview.Label.Manufacturer";
+    public const string OverviewModel = "Overview.Label.Model";
+    public const string OverviewSerialNumber = "Overview.Label.SerialNumber";
+    public const string OverviewEdition = "Overview.Label.Edition";
+    public const string OverviewVersion = "Overview.Label.Version";
+    public const string OverviewBuild = "Overview.Label.Build";
+    public const string OverviewArchitecture = "Overview.Label.Architecture";
+    public const string OverviewInstalled = "Overview.Label.Installed";
+    public const string OverviewLastBoot = "Overview.Label.LastBoot";
+    public const string OverviewUptime = "Overview.Label.Uptime";
+    public const string OverviewUptimeFormat = "Overview.Uptime.Format";
+    public const string OverviewProcessor = "Overview.Label.Processor";
+    public const string OverviewProcessorDetail = "Overview.Processor.Detail";
+    public const string OverviewMotherboard = "Overview.Label.Motherboard";
+    public const string OverviewBios = "Overview.Label.Bios";
+    public const string OverviewGraphics = "Overview.Label.Graphics";
+    public const string OverviewDriver = "Overview.Driver";
+    public const string OverviewInstalledMemory = "Overview.Label.InstalledMemory";
+    public const string OverviewAvailableMemory = "Overview.Label.AvailableMemory";
+    public const string OverviewModule = "Overview.Label.Module";
+    public const string OverviewModuleSlot = "Overview.Label.ModuleSlot";
+    public const string OverviewDisk = "Overview.Label.Disk";
+    public const string OverviewVolumeDetail = "Overview.Volume.Detail";
+    public const string OverviewHealthHealthy = "Overview.Health.Healthy";
+    public const string OverviewHealthWarning = "Overview.Health.Warning";
+    public const string OverviewHealthUnhealthy = "Overview.Health.Unhealthy";
+    public const string OverviewHealthUnknown = "Overview.Health.Unknown";
+    public const string OverviewStartupItems = "Overview.Label.StartupItems";
+    public const string OverviewStartupDisabled = "Overview.Startup.Disabled";
+    public const string SecurityAntivirus = "Security.Antivirus";
+    public const string SecurityFirewall = "Security.Firewall";
+    public const string SecurityUac = "Security.Uac";
+    public const string SecuritySecureBoot = "Security.SecureBoot";
+    public const string SecurityTpm = "Security.Tpm";
+    public const string SecurityBitLocker = "Security.BitLocker";
+    public const string SecurityAntivirusOk = "Security.Antivirus.Ok";
+    public const string SecurityAntivirusWarning = "Security.Antivirus.Warning";
+    public const string SecurityFirewallOk = "Security.Firewall.Ok";
+    public const string SecurityFirewallWarning = "Security.Firewall.Warning";
+    public const string SecurityUacOk = "Security.Uac.Ok";
+    public const string SecurityUacWarning = "Security.Uac.Warning";
+    public const string SecuritySecureBootOk = "Security.SecureBoot.Ok";
+    public const string SecuritySecureBootWarning = "Security.SecureBoot.Warning";
+    public const string SecurityTpmOk = "Security.Tpm.Ok";
+    public const string SecurityTpmWarning = "Security.Tpm.Warning";
+    public const string SecurityBitLockerOk = "Security.BitLocker.Ok";
+    public const string SecurityBitLockerWarning = "Security.BitLocker.Warning";
+    public const string SecurityUnknown = "Security.Unknown";
+    public const string ReportTitle = "Report.Title";
+    public const string ReportGenerated = "Report.Generated";
+    public const string ReportAttention = "Report.Attention";
+    public const string ReportNothingToCheck = "Report.NothingToCheck";
+    public const string ReportFooter = "Report.Footer";
+    public const string ReportFileSaved = "Report.FileSaved";
+    public const string OverviewScan = "Overview.Scan";
+    public const string OverviewScanning = "Overview.Scanning";
+    public const string OverviewSaveReport = "Overview.SaveReport";
+    public const string OverviewReportFileFilter = "Overview.ReportFileFilter";
+    public const string OverviewSaveFailed = "Overview.SaveFailed";
+    public const string OverviewScanFailed = "Overview.ScanFailed";
+    public const string OverviewDone = "Overview.Done";
+    public const string CliExamining = "Cli.Examining";
+    public const string CliNotWindows = "Cli.NotWindows";
+    public const string CliUnknownOption = "Cli.UnknownOption";
+    public const string CliReportNeedsFile = "Cli.Report.NeedsFile";
+    public const string CliReportExists = "Cli.Report.Exists";
+    public const string CliReportFailed = "Cli.Report.Failed";
 
     public const string CliUsage = "Cli.Usage";
     public const string CliUnknownCommand = "Cli.UnknownCommand";
@@ -49,7 +135,92 @@ public static class TextKeys
         AppTagline,
         MainWindowTitle,
         MainWindowWelcome,
-        MainWindowComingSoon,
+        OverviewTitle,
+        OverviewIntro,
+        OverviewComputer,
+        OverviewWindows,
+        OverviewHardware,
+        OverviewMemory,
+        OverviewDisks,
+        OverviewStartup,
+        OverviewSecurity,
+        OverviewNotAvailable,
+        OverviewNotRead,
+        OverviewNotReadBecause,
+        OverviewYes,
+        OverviewNo,
+        OverviewNone,
+        OverviewName,
+        OverviewUser,
+        OverviewAdministrator,
+        OverviewDomain,
+        OverviewManufacturer,
+        OverviewModel,
+        OverviewSerialNumber,
+        OverviewEdition,
+        OverviewVersion,
+        OverviewBuild,
+        OverviewArchitecture,
+        OverviewInstalled,
+        OverviewLastBoot,
+        OverviewUptime,
+        OverviewUptimeFormat,
+        OverviewProcessor,
+        OverviewProcessorDetail,
+        OverviewMotherboard,
+        OverviewBios,
+        OverviewGraphics,
+        OverviewDriver,
+        OverviewInstalledMemory,
+        OverviewAvailableMemory,
+        OverviewModule,
+        OverviewModuleSlot,
+        OverviewDisk,
+        OverviewVolumeDetail,
+        OverviewHealthHealthy,
+        OverviewHealthWarning,
+        OverviewHealthUnhealthy,
+        OverviewHealthUnknown,
+        OverviewStartupItems,
+        OverviewStartupDisabled,
+        SecurityAntivirus,
+        SecurityFirewall,
+        SecurityUac,
+        SecuritySecureBoot,
+        SecurityTpm,
+        SecurityBitLocker,
+        SecurityAntivirusOk,
+        SecurityAntivirusWarning,
+        SecurityFirewallOk,
+        SecurityFirewallWarning,
+        SecurityUacOk,
+        SecurityUacWarning,
+        SecuritySecureBootOk,
+        SecuritySecureBootWarning,
+        SecurityTpmOk,
+        SecurityTpmWarning,
+        SecurityBitLockerOk,
+        SecurityBitLockerWarning,
+        SecurityUnknown,
+        ReportTitle,
+        ReportGenerated,
+        ReportAttention,
+        ReportNothingToCheck,
+        ReportFooter,
+        ReportFileSaved,
+        OverviewScan,
+        OverviewScanning,
+        OverviewSaveReport,
+        OverviewReportFileFilter,
+        OverviewSaveFailed,
+        OverviewScanFailed,
+        OverviewDone,
+        CliExamining,
+        CliNotWindows,
+        CliUnknownOption,
+        CliReportNeedsFile,
+        CliReportExists,
+        CliReportFailed,
         CliUsage,
         CliUnknownCommand,
         SafetyReasonInvalidPath,

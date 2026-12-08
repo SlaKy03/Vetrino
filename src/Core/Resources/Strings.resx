@@ -22,9 +22,6 @@
   <data name="MainWindow.Welcome" xml:space="preserve">
     <value>Welcome to Vetrino</value>
   </data>
-  <data name="MainWindow.ComingSoon" xml:space="preserve">
-    <value>The first feature, the PC overview, is coming in version 0.1.</value>
-  </data>
   <data name="Cli.Usage" xml:space="preserve">
     <value>Usage: vetrino &lt;command&gt;
 
@@ -33,6 +30,11 @@ Commands:
              Delete files, folders or registry keys safely.
              Without --apply it only shows what would change.
              With --apply it asks for confirmation and saves a backup first.
+  overview   Show hardware, Windows, disks, memory, startup and security status.
+             Read-only: nothing is changed.
+  report [--output &lt;file&gt;] [--force]
+             Save the same overview as an HTML report to attach to a ticket.
+             Default: a new file in %LOCALAPPDATA%\Vetrino\Reports.
   version    Show the version
   help       Show this help</value>
   </data>
@@ -134,5 +136,280 @@ Commands:
   <data name="Cli.LogLocation" xml:space="preserve">
     <value>Action log: {0}</value>
     <comment>{0} = log file path</comment>
+  </data>
+  <data name="Overview.Title" xml:space="preserve">
+    <value>PC overview</value>
+  </data>
+  <data name="Overview.Intro" xml:space="preserve">
+    <value>Look at this PC without changing anything: hardware, Windows, disks, memory, startup and security status.</value>
+  </data>
+  <data name="Overview.Section.Computer" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="Overview.Section.Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="Overview.Section.Hardware" xml:space="preserve">
+    <value>Hardware</value>
+  </data>
+  <data name="Overview.Section.Memory" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="Overview.Section.Disks" xml:space="preserve">
+    <value>Disks</value>
+  </data>
+  <data name="Overview.Section.Startup" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="Overview.Section.Security" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="Overview.NotAvailable" xml:space="preserve">
+    <value>Not available</value>
+  </data>
+  <data name="Overview.NotRead" xml:space="preserve">
+    <value>This information could not be read.</value>
+  </data>
+  <data name="Overview.NotReadBecause" xml:space="preserve">
+    <value>This information could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Overview.Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Overview.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Overview.None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Overview.Label.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Overview.Label.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Overview.Label.Administrator" xml:space="preserve">
+    <value>Running as administrator</value>
+  </data>
+  <data name="Overview.Label.Domain" xml:space="preserve">
+    <value>Domain or workgroup</value>
+  </data>
+  <data name="Overview.Label.Manufacturer" xml:space="preserve">
+    <value>Manufacturer</value>
+  </data>
+  <data name="Overview.Label.Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Overview.Label.SerialNumber" xml:space="preserve">
+    <value>Serial number</value>
+  </data>
+  <data name="Overview.Label.Edition" xml:space="preserve">
+    <value>Edition</value>
+  </data>
+  <data name="Overview.Label.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Overview.Label.Build" xml:space="preserve">
+    <value>Build</value>
+  </data>
+  <data name="Overview.Label.Architecture" xml:space="preserve">
+    <value>Architecture</value>
+  </data>
+  <data name="Overview.Label.Installed" xml:space="preserve">
+    <value>Installed on</value>
+  </data>
+  <data name="Overview.Label.LastBoot" xml:space="preserve">
+    <value>Last start</value>
+  </data>
+  <data name="Overview.Label.Uptime" xml:space="preserve">
+    <value>Running for</value>
+  </data>
+  <data name="Overview.Uptime.Format" xml:space="preserve">
+    <value>{0} d {1} h {2} min</value>
+    <comment>{0} = days, {1} = hours, {2} = minutes</comment>
+  </data>
+  <data name="Overview.Label.Processor" xml:space="preserve">
+    <value>Processor</value>
+  </data>
+  <data name="Overview.Processor.Detail" xml:space="preserve">
+    <value>{0}, {1} cores, {2} threads</value>
+    <comment>{0} = name, {1} = cores, {2} = logical processors</comment>
+  </data>
+  <data name="Overview.Label.Motherboard" xml:space="preserve">
+    <value>Motherboard</value>
+  </data>
+  <data name="Overview.Label.Bios" xml:space="preserve">
+    <value>BIOS / UEFI</value>
+  </data>
+  <data name="Overview.Label.Graphics" xml:space="preserve">
+    <value>Graphics</value>
+  </data>
+  <data name="Overview.Driver" xml:space="preserve">
+    <value> (driver {0})</value>
+    <comment>{0} = driver version</comment>
+  </data>
+  <data name="Overview.Label.InstalledMemory" xml:space="preserve">
+    <value>Installed memory</value>
+  </data>
+  <data name="Overview.Label.AvailableMemory" xml:space="preserve">
+    <value>Available now</value>
+  </data>
+  <data name="Overview.Label.Module" xml:space="preserve">
+    <value>Memory module</value>
+  </data>
+  <data name="Overview.Label.ModuleSlot" xml:space="preserve">
+    <value>Memory module {0}</value>
+    <comment>{0} = slot name</comment>
+  </data>
+  <data name="Overview.Label.Disk" xml:space="preserve">
+    <value>Disk {0}</value>
+    <comment>{0} = disk number</comment>
+  </data>
+  <data name="Overview.Volume.Detail" xml:space="preserve">
+    <value>{0}, {1} free of {2}</value>
+    <comment>{0} = file system, {1} = free space, {2} = total size</comment>
+  </data>
+  <data name="Overview.Health.Healthy" xml:space="preserve">
+    <value>healthy</value>
+  </data>
+  <data name="Overview.Health.Warning" xml:space="preserve">
+    <value>warning</value>
+  </data>
+  <data name="Overview.Health.Unhealthy" xml:space="preserve">
+    <value>unhealthy</value>
+  </data>
+  <data name="Overview.Health.Unknown" xml:space="preserve">
+    <value>health unknown</value>
+  </data>
+  <data name="Overview.Label.StartupItems" xml:space="preserve">
+    <value>Programs that start with Windows</value>
+  </data>
+  <data name="Overview.Startup.Disabled" xml:space="preserve">
+    <value>{0} (disabled)</value>
+    <comment>{0} = command</comment>
+  </data>
+  <data name="Security.Antivirus" xml:space="preserve">
+    <value>Antivirus</value>
+  </data>
+  <data name="Security.Firewall" xml:space="preserve">
+    <value>Firewall</value>
+  </data>
+  <data name="Security.Uac" xml:space="preserve">
+    <value>User Account Control</value>
+  </data>
+  <data name="Security.SecureBoot" xml:space="preserve">
+    <value>Secure Boot</value>
+  </data>
+  <data name="Security.Tpm" xml:space="preserve">
+    <value>TPM</value>
+  </data>
+  <data name="Security.BitLocker" xml:space="preserve">
+    <value>BitLocker (system drive)</value>
+  </data>
+  <data name="Security.Antivirus.Ok" xml:space="preserve">
+    <value>Active and up to date</value>
+  </data>
+  <data name="Security.Antivirus.Warning" xml:space="preserve">
+    <value>No active, up-to-date antivirus found</value>
+  </data>
+  <data name="Security.Firewall.Ok" xml:space="preserve">
+    <value>On for all network types</value>
+  </data>
+  <data name="Security.Firewall.Warning" xml:space="preserve">
+    <value>Off for some network types</value>
+  </data>
+  <data name="Security.Uac.Ok" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Security.Uac.Warning" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Security.SecureBoot.Ok" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Security.SecureBoot.Warning" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Security.Tpm.Ok" xml:space="preserve">
+    <value>Present and enabled</value>
+  </data>
+  <data name="Security.Tpm.Warning" xml:space="preserve">
+    <value>Not found or disabled</value>
+  </data>
+  <data name="Security.BitLocker.Ok" xml:space="preserve">
+    <value>Protection is on</value>
+  </data>
+  <data name="Security.BitLocker.Warning" xml:space="preserve">
+    <value>Protection is off</value>
+  </data>
+  <data name="Security.Unknown" xml:space="preserve">
+    <value>Could not be checked (it may need administrator rights, or it does not apply to this PC)</value>
+  </data>
+  <data name="Report.Title" xml:space="preserve">
+    <value>Vetrino report: {0}</value>
+    <comment>{0} = computer name</comment>
+  </data>
+  <data name="Report.Generated" xml:space="preserve">
+    <value>Created by Vetrino {0} on {1}</value>
+    <comment>{0} = version, {1} = date and time</comment>
+  </data>
+  <data name="Report.Attention" xml:space="preserve">
+    <value>Items to check</value>
+  </data>
+  <data name="Report.NothingToCheck" xml:space="preserve">
+    <value>Nothing needs attention.</value>
+  </data>
+  <data name="Report.Footer" xml:space="preserve">
+    <value>This report was created on the PC itself. Nothing was sent anywhere.</value>
+  </data>
+  <data name="Report.FileSaved" xml:space="preserve">
+    <value>Report saved to {0}</value>
+    <comment>{0} = file path</comment>
+  </data>
+  <data name="Overview.Scan" xml:space="preserve">
+    <value>Examine this PC</value>
+  </data>
+  <data name="Overview.Scanning" xml:space="preserve">
+    <value>Examining this PC…</value>
+  </data>
+  <data name="Overview.SaveReport" xml:space="preserve">
+    <value>Save HTML report…</value>
+  </data>
+  <data name="Overview.ReportFileFilter" xml:space="preserve">
+    <value>HTML report (*.html)|*.html</value>
+  </data>
+  <data name="Overview.SaveFailed" xml:space="preserve">
+    <value>The report could not be saved: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Overview.ScanFailed" xml:space="preserve">
+    <value>The PC could not be examined: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Overview.Done" xml:space="preserve">
+    <value>Done. Items to check: {0}.</value>
+    <comment>{0} = number of warnings</comment>
+  </data>
+  <data name="Cli.Examining" xml:space="preserve">
+    <value>Examining this PC…</value>
+  </data>
+  <data name="Cli.NotWindows" xml:space="preserve">
+    <value>The PC overview works only on Windows.</value>
+  </data>
+  <data name="Cli.UnknownOption" xml:space="preserve">
+    <value>Unknown option: {0}</value>
+    <comment>{0} = option typed by the user</comment>
+  </data>
+  <data name="Cli.Report.NeedsFile" xml:space="preserve">
+    <value>--output needs a file name.</value>
+  </data>
+  <data name="Cli.Report.Exists" xml:space="preserve">
+    <value>'{0}' already exists. Use --force to replace it.</value>
+    <comment>{0} = file path</comment>
+  </data>
+  <data name="Cli.Report.Failed" xml:space="preserve">
+    <value>The report could not be saved: {0}</value>
+    <comment>{0} = error message</comment>
   </data>
 </root>

@@ -2,26 +2,50 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:Vetrino.App.Localization"
-        Width="900"
-        Height="600"
+        Width="960"
+        Height="680"
         MinWidth="640"
         MinHeight="420"
         WindowStartupLocation="CenterScreen">
-  <Grid Margin="32">
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-      <TextBlock Text="{loc:Text MainWindow.Welcome}"
-                 FontSize="28"
-                 FontWeight="SemiBold"
-                 HorizontalAlignment="Center" />
-      <TextBlock Text="{loc:Text App.Tagline}"
-                 FontSize="15"
-                 Margin="0,12,0,0"
-                 HorizontalAlignment="Center" />
-      <TextBlock Text="{loc:Text MainWindow.ComingSoon}"
+  <Grid Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0">
+      <TextBlock Text="{loc:Text Overview.Title}"
+                 FontSize="26"
+                 FontWeight="SemiBold" />
+      <TextBlock Text="{loc:Text Overview.Intro}"
                  FontSize="13"
                  Opacity="0.7"
-                 Margin="0,24,0,0"
-                 HorizontalAlignment="Center" />
+                 TextWrapping="Wrap"
+                 Margin="0,6,0,0" />
     </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,16,0,0">
+      <Button x:Name="ScanButton"
+              Content="{loc:Text Overview.Scan}"
+              Padding="16,6"
+              Click="OnScanClick" />
+      <Button x:Name="SaveButton"
+              Content="{loc:Text Overview.SaveReport}"
+              Padding="16,6"
+              Margin="8,0,0,0"
+              IsEnabled="False"
+              Click="OnSaveClick" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="2" Margin="0,12,0,0">
+      <ProgressBar x:Name="ScanProgress" IsIndeterminate="True" Height="4" Visibility="Collapsed" />
+      <TextBlock x:Name="StatusText" Margin="0,6,0,0" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="3" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="SectionsPanel" />
+    </ScrollViewer>
   </Grid>
 </Window>

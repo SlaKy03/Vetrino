@@ -1,5 +1,6 @@
 using Vetrino.Core;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Overview;
 using Vetrino.Core.Safety;
 
 namespace Vetrino.Cli;
@@ -19,7 +20,9 @@ internal static class CommandRunner
         TextReader input,
         TextWriter output,
         TextWriter error,
-        Func<SafetyServices>? services = null)
+        Func<SafetyServices>? services = null,
+        Func<IOverviewSource>? overviewSource = null,
+        string? reportDirectory = null)
     {
         var command = args.Count == 0 ? "help" : args[0].ToLowerInvariant();
 
@@ -38,6 +41,12 @@ internal static class CommandRunner
 
             case "delete":
                 return DeleteCommand.Run([.. args.Skip(1)], input, output, error, services ?? (() => SafetyServices.CreateDefault()));
+
+            case "overview":
+                return OverviewCommand.Run(output, error, overviewSource ?? (() => OverviewSources.CreateDefault()));
+
+            case "report":
+                return ReportCommand.Run([.. args.Skip(1)], output, error, overviewSource ?? (() => OverviewSources.CreateDefault()), reportDirectory);
 
             default:
                 error.WriteLine(Text.Format(TextKeys.CliUnknownCommand, args[0]));
