@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Core/Vetrino.Core.csproj" />
+    <Project Path="src/App/Vetrino.App.csproj" />
+    <Project Path="src/Cli/Vetrino.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Core.Tests/Vetrino.Core.Tests.csproj" />
+    <Project Path="tests/Cli.Tests/Vetrino.Cli.Tests.csproj" />
+  </Folder>
+</Solution>
