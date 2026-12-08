@@ -64,6 +64,6 @@ public class WindowsHelpersTests
     [InlineData(new byte[] { 3, 0, 0 }, false)]
     public void StartupApproved_EvenFirstByteMeansEnabled(byte[]? data, bool enabled)
     {
-        Assert.Equal(enabled, StartupReader.IsEnabled(data));
+        Assert.Equal(enabled, StartupApproval.IsEnabled(data));
     }
 }

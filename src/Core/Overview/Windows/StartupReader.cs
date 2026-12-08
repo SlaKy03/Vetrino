@@ -23,12 +23,6 @@ internal static class StartupReader
         return items;
     }
 
-    /// <summary>
-    /// Task Manager keeps a flag per item: an even first byte means enabled,
-    /// an odd one means disabled. No flag means enabled.
-    /// </summary>
-    internal static bool IsEnabled(byte[]? approvedData) => approvedData is not { Length: > 0 } || (approvedData[0] & 1) == 0;
-
     private static void ReadRunKey(List<StartupItem> items, RegistryKey hive, string hiveName, string path, string approvedPath, StartupScope scope)
     {
         using var key = hive.OpenSubKey(path);
@@ -41,7 +35,7 @@ internal static class StartupReader
         foreach (var name in key.GetValueNames())
         {
             var command = Convert.ToString(key.GetValue(name), System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
-            var enabled = IsEnabled(approved?.GetValue(name) as byte[]);
+            var enabled = StartupApproval.IsEnabled(approved?.GetValue(name) as byte[]);
             items.Add(new StartupItem(string.IsNullOrEmpty(name) ? "(default)" : name, command, $@"{hiveName}\{path}", scope, enabled));
         }
     }
@@ -62,7 +56,7 @@ internal static class StartupReader
                 continue;
             }
 
-            items.Add(new StartupItem(Path.GetFileNameWithoutExtension(name), file, folder, scope, IsEnabled(approved?.GetValue(name) as byte[])));
+            items.Add(new StartupItem(Path.GetFileNameWithoutExtension(name), file, folder, scope, StartupApproval.IsEnabled(approved?.GetValue(name) as byte[])));
         }
     }
 }
