@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Tagline" xml:space="preserve">
+    <value>Examine a Windows PC, fix common problems safely and leave a report.</value>
+  </data>
+  <data name="MainWindow.Title" xml:space="preserve">
+    <value>Vetrino {0}</value>
+    <comment>{0} = version</comment>
+  </data>
+  <data name="MainWindow.Welcome" xml:space="preserve">
+    <value>Welcome to Vetrino</value>
+  </data>
+  <data name="MainWindow.ComingSoon" xml:space="preserve">
+    <value>The first feature, the PC overview, is coming in version 0.1.</value>
+  </data>
+  <data name="Cli.Usage" xml:space="preserve">
+    <value>Usage: vetrino &lt;command&gt;
+
+Commands:
+  version    Show the version
+  help       Show this help</value>
+  </data>
+  <data name="Cli.UnknownCommand" xml:space="preserve">
+    <value>Unknown command: {0}</value>
+    <comment>{0} = command typed by the user</comment>
+  </data>
+</root>
