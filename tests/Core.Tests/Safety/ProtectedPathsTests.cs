@@ -1,0 +1,140 @@
+using Vetrino.Core.Safety.Protection;
+
+namespace Vetrino.Core.Tests.Safety;
+
+public class ProtectedPathsTests
+{
+    private static readonly PathEnvironment Fake = new()
+    {
+        WindowsDirectory = @"C:\Windows",
+        ProgramDirectories = [@"C:\Program Files", @"C:\Program Files (x86)", @"C:\ProgramData"],
+        UsersDirectory = @"C:\Users",
+        ProfileDirectories = [@"C:\Users\Anna", @"C:\Users\Public"],
+        PersonalDirectories = [@"D:\Redirected\Documents"],
+        OwnDirectories = [@"C:\Tools\Vetrino", @"C:\Users\Anna\AppData\Local\Vetrino"],
+    };
+
+    private static readonly ProtectedPaths Paths = new(Fake);
+
+    private static bool Allowed(string path) => Paths.Check(path, out _).IsAllowed;
+
+    [Theory]
+    [InlineData(@"C:\")]
+    [InlineData(@"D:\")]
+    [InlineData(@"C:\Windows")]
+    [InlineData(@"C:\Windows\System32")]
+    [InlineData(@"C:\Windows\System32\drivers\etc\hosts")]
+    [InlineData(@"C:\Windows\Temp")]
+    [InlineData(@"C:\Program Files")]
+    [InlineData(@"C:\Program Files (x86)")]
+    [InlineData(@"C:\ProgramData")]
+    [InlineData(@"C:\ProgramData\Microsoft\Windows Defender")]
+    [InlineData(@"C:\Program Files\WindowsApps\App")]
+    [InlineData(@"C:\Program Files\Windows Defender")]
+    [InlineData(@"C:\Users")]
+    [InlineData(@"C:\Users\Anna")]
+    [InlineData(@"C:\Users\Anna\AppData")]
+    [InlineData(@"C:\Users\Anna\AppData\Local")]
+    [InlineData(@"C:\Users\Anna\AppData\Roaming")]
+    [InlineData(@"C:\Users\Anna\AppData\Local\Temp")]
+    [InlineData(@"C:\Users\Anna\AppData\Roaming\Microsoft\Windows\Start Menu")]
+    [InlineData(@"C:\Users\Anna\Documents")]
+    [InlineData(@"C:\Users\Anna\Documents\Invoice.pdf")]
+    [InlineData(@"C:\Users\Anna\Desktop\notes.txt")]
+    [InlineData(@"C:\Users\Anna\Downloads\setup.exe")]
+    [InlineData(@"C:\Users\Anna\OneDrive - Contoso\file.docx")]
+    [InlineData(@"C:\Users\Public\Desktop\link.lnk")]
+    [InlineData(@"D:\Redirected\Documents\file.txt")]
+    [InlineData(@"D:\Redirected")]
+    [InlineData(@"C:\Tools\Vetrino\Vetrino.exe")]
+    [InlineData(@"C:\Tools")]
+    [InlineData(@"C:\Users\Anna\AppData\Local\Vetrino\Backups\x.zip")]
+    [InlineData(@"C:\System Volume Information")]
+    [InlineData(@"D:\$Recycle.Bin\S-1-5-21\file")]
+    public void ProtectedPaths_AreBlocked(string path)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
+
+        var verdict = Paths.Check(path, out _);
+
+        Assert.False(verdict.IsAllowed);
+        Assert.False(string.IsNullOrWhiteSpace(verdict.Reason));
+    }
+
+    [Theory]
+    [InlineData(@"C:\Windows\Temp\old.log")]
+    [InlineData(@"C:\Windows\SoftwareDistribution\Download\abc")]
+    [InlineData(@"C:\Program Files\Old Vendor")]
+    [InlineData(@"C:\Program Files (x86)\Old Vendor\app.exe")]
+    [InlineData(@"C:\ProgramData\Old Vendor")]
+    [InlineData(@"C:\Users\Anna\AppData\Local\Old Vendor")]
+    [InlineData(@"C:\Users\Anna\AppData\Roaming\Old Vendor\settings.ini")]
+    [InlineData(@"C:\Users\Anna\AppData\Local\Temp\tmp123.tmp")]
+    [InlineData(@"D:\Old Stuff")]
+    public void LeftoverPaths_AreAllowed(string path)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
+
+        Assert.True(Allowed(path), path);
+    }
+
+    [Fact]
+    public void Check_ReturnsTheCanonicalPath()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
+
+        Paths.Check(@"c:\program files\old vendor\", out var canonical);
+
+        Assert.Equal(@"c:\program files\old vendor", canonical);
+    }
+
+    [Theory]
+    [InlineData(@"C:\Temp\..\Windows\System32")]
+    [InlineData(@"C:\windows\system32")]
+    [InlineData(@"C:\Windows.\System32")]
+    [InlineData(@"C:\PROGRA~1\Old Vendor")]
+    [InlineData(@"\\?\C:\Windows")]
+    public void OtherSpellings_DoNotBypassProtection(string path)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
+
+        Assert.False(Allowed(path), path);
+    }
+
+    [Fact]
+    public void Reason_NamesTheProtectedFolder()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
+
+        var verdict = Paths.Check(@"C:\Users\Anna\Documents\a.txt", out _);
+
+        Assert.Contains(@"C:\Users\Anna\Documents", verdict.Reason, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void RealSystem_ProtectsWindowsProfileAndPersonalFolders()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+
+        var system = ProtectedPaths.ForSystem(Path.Combine(Path.GetTempPath(), "VetrinoData"));
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string[] blocked =
+        [
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+            Environment.GetFolderPath(Environment.SpecialFolder.System),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            profile,
+            Path.GetDirectoryName(profile)!,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "file.txt"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "file.txt"),
+            Path.Combine(AppContext.BaseDirectory, "Vetrino.Core.dll"),
+        ];
+
+        foreach (var path in blocked)
+        {
+            Assert.False(system.Check(path, out _).IsAllowed, path);
+        }
+
+        Assert.True(system.Check(Path.Combine(Path.GetTempPath(), "some-leftover"), out _).IsAllowed);
+    }
+}
