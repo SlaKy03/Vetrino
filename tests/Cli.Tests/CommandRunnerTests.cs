@@ -7,7 +7,7 @@ public class CommandRunnerTests
     private readonly StringWriter _output = new();
     private readonly StringWriter _error = new();
 
-    private int Run(params string[] args) => CommandRunner.Run(args, _output, _error);
+    private int Run(params string[] args) => CommandRunner.Run(args, TextReader.Null, _output, _error);
 
     [Fact]
     public void NoArguments_ShowsHelp()
