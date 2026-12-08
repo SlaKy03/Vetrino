@@ -92,7 +92,7 @@ public class ProtectedPathsTests
     [InlineData(@"C:\Temp\..\Windows\System32")]
     [InlineData(@"C:\windows\system32")]
     [InlineData(@"C:\Windows.\System32")]
-    [InlineData(@"C:\PROGRA~1\Old Vendor")]
+    [InlineData(@"C:\PROGRA~1")]
     [InlineData(@"\\?\C:\Windows")]
     public void OtherSpellings_DoNotBypassProtection(string path)
     {

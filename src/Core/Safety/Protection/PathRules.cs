@@ -15,7 +15,8 @@ public static class PathRules
     /// Accepted: full local paths such as <c>C:\Folder\File.txt</c>.
     /// Refused: relative paths, network and device paths (<c>\\server</c>,
     /// <c>\\?\</c>), wildcards, alternate data streams, names ending in a dot or space
-    /// and 8.3 short names.
+    /// and 8.3 short names that cannot be expanded (<c>C:\PROGRA~1</c> becomes
+    /// <c>C:\Program Files</c> when it exists).
     /// </summary>
     public static string? Normalize(string? path, out string? reason)
     {
@@ -49,6 +50,10 @@ public static class PathRules
         }
 
         full = TrimEnd(full);
+        if (Segments(full).Any(IsShortName))
+        {
+            full = TrimEnd(ExpandShortNames(full));
+        }
 
         // Windows ignores trailing dots and spaces in some places and not in others.
         if (Segments(full).Any(s => s.EndsWith('.') || s.EndsWith(' ')))
@@ -100,6 +105,33 @@ public static class PathRules
         }
 
         return full;
+    }
+
+    // Expands the part of the path that exists; what does not exist stays as written.
+    private static string ExpandShortNames(string full)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return full;
+        }
+
+        var existing = full;
+        var rest = string.Empty;
+        while (existing.Length > 3 && !Path.Exists(existing))
+        {
+            rest = Path.Combine(Path.GetFileName(existing), rest);
+            existing = Path.GetDirectoryName(existing)!;
+        }
+
+        var buffer = new char[32768];
+        var length = NativeMethods.GetLongPathNameW(existing, buffer, buffer.Length);
+        if (length <= 0 || length >= buffer.Length)
+        {
+            return full;
+        }
+
+        var expanded = new string(buffer, 0, length);
+        return rest.Length == 0 ? expanded : Path.Combine(expanded, rest);
     }
 
     // "PROGRA~1" style names can point to protected folders under another spelling.

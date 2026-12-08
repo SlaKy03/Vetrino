@@ -45,14 +45,27 @@ public class PathRulesTests
     }
 
     [Theory]
-    [InlineData(@"C:\PROGRA~1")]
-    [InlineData(@"C:\Users\ANNA~1.CON\Documents")]
-    public void Normalize_RefusesShortNames(string input)
+    [InlineData(@"C:\NOSUCH~1")]
+    [InlineData(@"C:\Users\NOSUCH~1.CON\Documents")]
+    public void Normalize_RefusesShortNamesThatCannotBeExpanded(string input)
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
 
         Assert.Null(PathRules.Normalize(input, out var reason));
         Assert.Contains("8.3", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Normalize_ExpandsExistingShortNames()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
+
+        var temp = Path.GetTempPath();
+        var expected = PathRules.Normalize(temp, out _);
+
+        Assert.NotNull(expected);
+        Assert.DoesNotContain("~", expected, StringComparison.Ordinal);
+        Assert.Equal(Path.Combine(expected, "new-file.txt"), PathRules.Normalize(Path.Combine(temp, "new-file.txt"), out _));
     }
 
     [Theory]
