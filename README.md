@@ -1,0 +1,79 @@
+# Vetrino
+
+[![Build](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Put a Windows PC under the microscope.**
+
+Vetrino is a tool for Windows 10 and 11 that a technician can launch on a
+customer's PC to understand in a few minutes what is wrong, fix common problems
+safely and leave a report of the work done.
+
+> **Status:** early development. The first release, 0.1, will bring the PC
+> overview with an HTML report.
+
+## Planned for 1.0
+
+- **PC overview**: hardware, Windows, disks, memory, startup, security status.
+- **Event log diagnosis** in plain words: BSOD stop codes and probable causes,
+  unexpected shutdowns, disk, driver and hardware errors.
+- **Basic repairs**: SFC, DISM, Windows Update reset, network reset, temporary
+  file cleanup.
+- **Programs**: list, uninstall and safe removal of leftovers.
+- **HTML report** to attach to a ticket.
+- **Simulation mode and action log** for every action.
+
+## Safe by design
+
+- Nothing changes without your confirmation and a list of what will change.
+- Every change can be simulated first.
+- Registry keys are backed up before deletion; protected paths are never touched.
+- No telemetry: nothing leaves the PC.
+- No performance tweaks, no "debloat", no disabled protections.
+
+## Download
+
+Vetrino is a single `.exe`: nothing to install. Until the first release, the
+latest build is available as an artifact of the
+[Build workflow](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml),
+together with its SHA-256.
+
+## Command line
+
+The same logic is available from the console:
+
+```text
+vetrino-cli help
+vetrino-cli version
+```
+
+## Building from source
+
+Requirements: the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+on Windows.
+
+```text
+dotnet build Vetrino.slnx
+dotnet test --solution Vetrino.slnx
+dotnet publish src/App/Vetrino.App.csproj -c Release -r win-x64 -o publish
+```
+
+## Project layout
+
+| Path | Content |
+| --- | --- |
+| `src/Core` | All logic, no user interface |
+| `src/App` | WPF user interface |
+| `src/Cli` | Command-line version |
+| `tests/` | xUnit tests |
+| `docs/` | [Project design](docs/PROJECT.md) |
+
+## Translations
+
+The interface is in English for now. Every string lives in
+`src/Core/Resources/Strings.resx` under a stable key, so a new language only
+needs a `Strings.<culture>.resx` file.
+
+## License
+
+[MIT](LICENSE)
