@@ -1,0 +1,27 @@
+<Window x:Class="Vetrino.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Vetrino.App.Localization"
+        Width="900"
+        Height="600"
+        MinWidth="640"
+        MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+  <Grid Margin="32">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+      <TextBlock Text="{loc:Text MainWindow.Welcome}"
+                 FontSize="28"
+                 FontWeight="SemiBold"
+                 HorizontalAlignment="Center" />
+      <TextBlock Text="{loc:Text App.Tagline}"
+                 FontSize="15"
+                 Margin="0,12,0,0"
+                 HorizontalAlignment="Center" />
+      <TextBlock Text="{loc:Text MainWindow.ComingSoon}"
+                 FontSize="13"
+                 Opacity="0.7"
+                 Margin="0,24,0,0"
+                 HorizontalAlignment="Center" />
+    </StackPanel>
+  </Grid>
+</Window>

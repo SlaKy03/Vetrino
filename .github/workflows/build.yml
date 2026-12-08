@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Vetrino.slnx
+
+      - name: Build
+        run: dotnet build Vetrino.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --solution Vetrino.slnx --configuration Release --no-build
+
+      - name: Publish single-file exe
+        run: >
+          dotnet publish src/App/Vetrino.App.csproj
+          --configuration Release
+          --runtime win-x64
+          --output publish
+
+      - name: Compute SHA-256
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash publish/Vetrino.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Vetrino.exe" | Out-File -FilePath publish/Vetrino.exe.sha256 -Encoding ascii
+          "Vetrino.exe SHA-256: ``$hash``" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v7
+        with:
+          name: Vetrino-win-x64
+          path: |
+            publish/Vetrino.exe
+            publish/Vetrino.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
