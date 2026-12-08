@@ -29,11 +29,110 @@
     <value>Usage: vetrino &lt;command&gt;
 
 Commands:
+  delete &lt;target&gt;... [--apply]
+             Delete files, folders or registry keys safely.
+             Without --apply it only shows what would change.
+             With --apply it asks for confirmation and saves a backup first.
   version    Show the version
   help       Show this help</value>
   </data>
   <data name="Cli.UnknownCommand" xml:space="preserve">
     <value>Unknown command: {0}</value>
     <comment>{0} = command typed by the user</comment>
+  </data>
+  <data name="Safety.Reason.InvalidPath" xml:space="preserve">
+    <value>'{0}' is not a full local path, such as C:\Folder\File.txt.</value>
+    <comment>{0} = path as typed</comment>
+  </data>
+  <data name="Safety.Reason.ShortName" xml:space="preserve">
+    <value>'{0}' uses a short 8.3 name. Use the full name instead.</value>
+    <comment>{0} = path as typed</comment>
+  </data>
+  <data name="Safety.Reason.InvalidKey" xml:space="preserve">
+    <value>'{0}' is not a valid registry key, such as HKCU\Software\Vendor.</value>
+    <comment>{0} = key as typed</comment>
+  </data>
+  <data name="Safety.Reason.Protected" xml:space="preserve">
+    <value>{0} is protected.</value>
+    <comment>{0} = path or registry key</comment>
+  </data>
+  <data name="Safety.Reason.ContainsProtected" xml:space="preserve">
+    <value>It contains {0}, which is protected.</value>
+    <comment>{0} = path or registry key</comment>
+  </data>
+  <data name="Safety.Reason.InsideProtected" xml:space="preserve">
+    <value>It is inside {0}, which is protected.</value>
+    <comment>{0} = path or registry key</comment>
+  </data>
+  <data name="Safety.Reason.NotFound" xml:space="preserve">
+    <value>It does not exist.</value>
+  </data>
+  <data name="Safety.Kind.DeleteFile" xml:space="preserve">
+    <value>Delete file</value>
+  </data>
+  <data name="Safety.Kind.DeleteFolder" xml:space="preserve">
+    <value>Delete folder</value>
+  </data>
+  <data name="Safety.Kind.DeleteRegistryKey" xml:space="preserve">
+    <value>Delete registry key</value>
+  </data>
+  <data name="Safety.Outcome.Simulated" xml:space="preserve">
+    <value>Would be done</value>
+  </data>
+  <data name="Safety.Outcome.Applied" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Safety.Outcome.Blocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="Safety.Outcome.NotFound" xml:space="preserve">
+    <value>Nothing to do</value>
+  </data>
+  <data name="Safety.Outcome.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Safety.Outcome.Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Safety.Detail.Backup" xml:space="preserve">
+    <value>Backup saved to {0}</value>
+    <comment>{0} = backup file path</comment>
+  </data>
+  <data name="Safety.Detail.LinkOnly" xml:space="preserve">
+    <value>Only the link was removed; what it points to was not touched.</value>
+  </data>
+  <data name="Safety.Confirm.Changes" xml:space="preserve">
+    <value>The following changes will be made:</value>
+  </data>
+  <data name="Safety.Confirm.Skipped" xml:space="preserve">
+    <value>These items will be skipped:</value>
+  </data>
+  <data name="Safety.Confirm.Question" xml:space="preserve">
+    <value>Type {0} to continue, anything else to cancel:</value>
+    <comment>{0} = the confirmation word</comment>
+  </data>
+  <data name="Safety.Confirm.Answer" xml:space="preserve">
+    <value>yes</value>
+    <comment>Word the user types to confirm</comment>
+  </data>
+  <data name="Cli.Delete.Title" xml:space="preserve">
+    <value>Delete items</value>
+  </data>
+  <data name="Cli.Delete.MissingTarget" xml:space="preserve">
+    <value>Specify at least one file, folder or registry key to delete.</value>
+  </data>
+  <data name="Cli.SimulationNotice" xml:space="preserve">
+    <value>Simulation: nothing was changed. Run the same command with --apply to make these changes.</value>
+  </data>
+  <data name="Cli.Cancelled" xml:space="preserve">
+    <value>Cancelled: nothing was changed.</value>
+  </data>
+  <data name="Cli.Summary" xml:space="preserve">
+    <value>Done: {0}. Skipped: {1}. Failed: {2}.</value>
+    <comment>{0}, {1}, {2} = counts</comment>
+  </data>
+  <data name="Cli.LogLocation" xml:space="preserve">
+    <value>Action log: {0}</value>
+    <comment>{0} = log file path</comment>
   </data>
 </root>

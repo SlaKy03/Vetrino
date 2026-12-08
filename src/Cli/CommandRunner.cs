@@ -1,5 +1,6 @@
 using Vetrino.Core;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Safety;
 
 namespace Vetrino.Cli;
 
@@ -10,9 +11,15 @@ namespace Vetrino.Cli;
 internal static class CommandRunner
 {
     internal const int Success = 0;
+    internal const int Failure = 1;
     internal const int UsageError = 2;
 
-    internal static int Run(IReadOnlyList<string> args, TextWriter output, TextWriter error)
+    internal static int Run(
+        IReadOnlyList<string> args,
+        TextReader input,
+        TextWriter output,
+        TextWriter error,
+        Func<SafetyServices>? services = null)
     {
         var command = args.Count == 0 ? "help" : args[0].ToLowerInvariant();
 
@@ -28,6 +35,9 @@ internal static class CommandRunner
             case "version" or "--version":
                 output.WriteLine(AppInfo.Version);
                 return Success;
+
+            case "delete":
+                return DeleteCommand.Run([.. args.Skip(1)], input, output, error, services ?? (() => SafetyServices.CreateDefault()));
 
             default:
                 error.WriteLine(Text.Format(TextKeys.CliUnknownCommand, args[0]));

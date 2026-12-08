@@ -1,3 +1,3 @@
 using Vetrino.Cli;
 
-return CommandRunner.Run(args, Console.Out, Console.Error);
+return CommandRunner.Run(args, Console.In, Console.Out, Console.Error);

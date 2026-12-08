@@ -1,0 +1,130 @@
+using Vetrino.Core.Localization;
+
+namespace Vetrino.Core.Safety.Protection;
+
+/// <summary>
+/// Decides whether a registry key may be deleted, with the same two kinds of
+/// protection as <see cref="ProtectedPaths"/>: protected keys (the key and its
+/// parents can never be deleted, its subkeys may be) and protected trees
+/// (nothing inside can be deleted). Hive roots are always protected, and a key
+/// in another user's hive (HKU\&lt;SID&gt;\...) follows the current-user rules.
+/// </summary>
+public sealed class ProtectedRegistryKeys
+{
+    private static readonly string[] TreeKeys =
+    [
+        @"HKLM\SYSTEM", @"HKLM\SAM", @"HKLM\SECURITY", @"HKLM\HARDWARE", @"HKLM\BCD00000000",
+        @"HKLM\COMPONENTS", @"HKLM\SCHEMA", @"HKLM\DRIVERS", @"HKCC", @"HKCR",
+        @"HKLM\SOFTWARE\Policies", @"HKCU\Software\Policies",
+        @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon",
+        @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options",
+        @"HKLM\SOFTWARE\Microsoft\Windows Defender", @"HKLM\SOFTWARE\Microsoft\Cryptography",
+        @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing",
+        @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate",
+        @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies",
+        @"HKCU\Software\Microsoft\Windows\CurrentVersion\Policies",
+    ];
+
+    private static readonly string[] ProtectedKeys =
+    [
+        @"HKLM\SOFTWARE", @"HKLM\SOFTWARE\Microsoft", @"HKLM\SOFTWARE\Classes",
+        @"HKLM\SOFTWARE\Microsoft\Windows", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion",
+        @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+        @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
+        @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce",
+        @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths",
+        @"HKLM\SOFTWARE\Microsoft\Windows NT", @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+        @"HKLM\SOFTWARE\WOW6432Node", @"HKLM\SOFTWARE\WOW6432Node\Microsoft",
+        @"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall",
+        @"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run",
+        @"HKCU\Software", @"HKCU\Software\Microsoft", @"HKCU\Software\Classes",
+        @"HKCU\Software\Microsoft\Windows", @"HKCU\Software\Microsoft\Windows\CurrentVersion",
+        @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall",
+        @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+        @"HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce",
+        @"HKCU\Environment", @"HKCU\Control Panel", @"HKCU\Keyboard Layout",
+    ];
+
+    // Direct children of these keys are file types and COM registrations: protected.
+    // Deeper keys, such as CLSID\{id}, may be removed as leftovers.
+    private static readonly string[] ProtectedChildrenKeys =
+    [
+        @"HKLM\SOFTWARE\Classes", @"HKCU\Software\Classes",
+    ];
+
+    private readonly RegistryKeyPath[] _trees = Parse(TreeKeys);
+    private readonly RegistryKeyPath[] _keys = Parse(ProtectedKeys);
+    private readonly RegistryKeyPath[] _childrenOf = Parse(ProtectedChildrenKeys);
+
+    /// <summary>Checks a key. <paramref name="key"/> is set when the text is a valid key.</summary>
+    public ProtectionVerdict Check(string? text, out RegistryKeyPath? key)
+    {
+        key = RegistryKeyPath.TryParse(text);
+        return key is null
+            ? ProtectionVerdict.Blocked(Text.Format(TextKeys.SafetyReasonInvalidKey, text ?? string.Empty))
+            : Check(key);
+    }
+
+    public ProtectionVerdict Check(RegistryKeyPath key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+
+        if (key.Segments.Count == 0)
+        {
+            return Blocked(TextKeys.SafetyReasonProtected, key);
+        }
+
+        // HKU\<SID> is a whole user hive: below it the current-user rules apply,
+        // and HKU\<SID>_Classes is that user's Software\Classes.
+        var effective = key;
+        if (key.Hive == RegistryHive.Users)
+        {
+            if (key.Segments.Count == 1)
+            {
+                return Blocked(TextKeys.SafetyReasonProtected, key);
+            }
+
+            var rest = key.Segments.Skip(1);
+            effective = key.Segments[0].EndsWith("_Classes", StringComparison.OrdinalIgnoreCase)
+                ? RegistryKeyPath.Create(RegistryHive.CurrentUser, ["Software", "Classes", .. rest])
+                : RegistryKeyPath.Create(RegistryHive.CurrentUser, rest);
+        }
+
+        foreach (var protectedKey in _keys.Concat(_trees))
+        {
+            if (effective.Equals(protectedKey))
+            {
+                return Blocked(TextKeys.SafetyReasonProtected, key);
+            }
+
+            if (protectedKey.IsInside(effective))
+            {
+                return Blocked(TextKeys.SafetyReasonContainsProtected, protectedKey);
+            }
+        }
+
+        foreach (var tree in _trees)
+        {
+            if (effective.IsInside(tree))
+            {
+                return Blocked(TextKeys.SafetyReasonInsideProtected, tree);
+            }
+        }
+
+        foreach (var parent in _childrenOf)
+        {
+            if (effective.IsInside(parent) && effective.Segments.Count == parent.Segments.Count + 1)
+            {
+                return Blocked(TextKeys.SafetyReasonProtected, key);
+            }
+        }
+
+        return ProtectionVerdict.Allowed;
+    }
+
+    private static ProtectionVerdict Blocked(string textKey, RegistryKeyPath key) =>
+        ProtectionVerdict.Blocked(Text.Format(textKey, key.ToString()));
+
+    private static RegistryKeyPath[] Parse(IEnumerable<string> keys) =>
+        [.. keys.Select(k => RegistryKeyPath.TryParse(k) ?? throw new InvalidOperationException($"Bad built-in key {k}"))];
+}
