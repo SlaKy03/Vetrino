@@ -46,6 +46,8 @@ The same logic is available from the console:
 ```text
 vetrino-cli help
 vetrino-cli version
+vetrino-cli overview
+vetrino-cli report [--output <file>] [--force]
 vetrino-cli delete <file, folder or registry key>... [--apply]
 ```
 
