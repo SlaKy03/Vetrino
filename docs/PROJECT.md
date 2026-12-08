@@ -54,7 +54,9 @@ at a time, only after the 1.0 list is done.
   simulation mode that lists what would be touched without touching it.
 - **Confirmation with a list**: before a change the user sees exactly what will
   be modified and confirms it.
-- **Backups**: registry keys are exported to `.reg` before they are deleted.
+- **Backups**: registry keys are exported to `.reg` and files and folders are
+  saved in a `.zip` before they are deleted. If the backup fails, nothing is
+  deleted.
 - **Centralized deletion**: one component deletes files and keys, with protected
   paths (system folders, user profiles, personal folders, Vetrino's own folder).
   No direct deletion anywhere else in the code.
@@ -64,6 +66,21 @@ at a time, only after the 1.0 list is done.
   of the logged-on user, even when Vetrino runs under another admin account.
 - **Background work**: long operations run in the background with progress; the
   window never freezes.
+
+### How the safety code is organized
+
+All of it lives in `src/Core/Safety`:
+
+- Every change to the system is an `IChange`. Changes are grouped in an
+  `ActionPlan` and only `ActionRunner` runs them: it simulates or asks for
+  confirmation through `IConfirmationPrompt`, checks each change again right
+  before it runs and writes every outcome to the action log.
+- `SafeDeleter` is the only code that deletes files, folders and registry keys.
+  `ProtectedPaths` and `ProtectedRegistryKeys` decide what may be deleted;
+  `BackupStore` names the backups.
+- The log (`Logging/JsonLinesActionLog`) is append-only, one JSON Lines file per
+  day in `%LOCALAPPDATA%\Vetrino\Logs`; backups go to
+  `%LOCALAPPDATA%\Vetrino\Backups`. Both folders are protected.
 
 ## Technical choices
 

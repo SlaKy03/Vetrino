@@ -27,7 +27,8 @@ safely and leave a report of the work done.
 
 - Nothing changes without your confirmation and a list of what will change.
 - Every change can be simulated first.
-- Registry keys are backed up before deletion; protected paths are never touched.
+- Files and registry keys are backed up before deletion; protected paths are never touched.
+- Every action, simulated or real, is written to a log.
 - No telemetry: nothing leaves the PC.
 - No performance tweaks, no "debloat", no disabled protections.
 
@@ -45,7 +46,14 @@ The same logic is available from the console:
 ```text
 vetrino-cli help
 vetrino-cli version
+vetrino-cli delete <file, folder or registry key>... [--apply]
 ```
+
+`delete` only shows what would change. With `--apply` it lists the changes,
+asks you to type `yes`, saves a backup (`.zip` for files and folders, `.reg`
+for registry keys) and then deletes. Protected locations, such as Windows,
+Program Files itself, user profiles and personal folders, are always skipped.
+Every action is recorded in `%LOCALAPPDATA%\Vetrino\Logs`.
 
 ## Building from source
 
