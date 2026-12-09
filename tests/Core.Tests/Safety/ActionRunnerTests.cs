@@ -133,6 +133,35 @@ public class ActionRunnerTests
     }
 
     [Fact]
+    public void ACheckThatThrows_BlocksThatChangeOnly()
+    {
+        var unreadable = new FakeChange("unreadable") { CheckFailure = new UnauthorizedAccessException("access denied") };
+        var good = new FakeChange("good");
+
+        var report = Run(ExecutionMode.Apply, true, out var prompt, unreadable, good);
+
+        Assert.Equal(0, unreadable.ApplyCount);
+        Assert.Equal(ChangeOutcome.Blocked, report.Results[0].Outcome);
+        Assert.Contains("access denied", report.Results[0].Detail, StringComparison.Ordinal);
+        Assert.Equal(1, good.ApplyCount);
+        Assert.Equal(2, prompt.Shown.Count);
+        Assert.Equal(2, _log.Entries.Count);
+    }
+
+    [Fact]
+    public void ALogThatCannotBeWritten_StopsTheRunWithoutCallingTheAppliedChangeFailed()
+    {
+        var first = new FakeChange("first");
+        var second = new FakeChange("second");
+        var runner = new ActionRunner(new FailingLog(), new FakePrompt(true));
+
+        Assert.Throws<IOException>(() => runner.Run(new ActionPlan("Test action", [first, second]), ExecutionMode.Apply));
+
+        Assert.Equal(1, first.ApplyCount);
+        Assert.Equal(0, second.ApplyCount);
+    }
+
+    [Fact]
     public void EntriesOfOneRun_ShareTheRunId()
     {
         Run(ExecutionMode.Simulate, true, out _, new FakeChange("a"), new FakeChange("b"));
@@ -147,5 +176,10 @@ public class ActionRunnerTests
     public void Plan_RequiresATitle()
     {
         Assert.Throws<ArgumentException>(() => new ActionPlan(" ", []));
+    }
+
+    private sealed class FailingLog : IActionLog
+    {
+        public void Write(ActionLogEntry entry) => throw new IOException("disk full");
     }
 }
