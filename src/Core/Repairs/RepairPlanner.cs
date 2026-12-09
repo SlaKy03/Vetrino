@@ -1,0 +1,137 @@
+using Vetrino.Core.Repairs.Execution;
+using Vetrino.Core.Safety;
+using Vetrino.Core.Safety.Deletion;
+
+namespace Vetrino.Core.Repairs;
+
+/// <summary>
+/// Builds the <see cref="ActionPlan"/> of each repair. A plan only lists changes: simulation,
+/// confirmation, the log and the safety checks are done by <see cref="ActionRunner"/>, and every
+/// deletion goes through <see cref="SafeDeleter"/> with its backup.
+/// </summary>
+public sealed class RepairPlanner
+{
+    /// <summary>Temporary files younger than this are left alone: a program may still use them.</summary>
+    public static readonly TimeSpan TempFileAge = TimeSpan.FromDays(1);
+
+    private static readonly int[] ServiceCodes = [0, 2];
+
+    private static readonly string[] UpdateServices = ["wuauserv", "cryptSvc", "bits", "msiserver"];
+
+    private readonly RepairEnvironment _environment;
+    private readonly ICommandExecutor _executor;
+    private readonly SafeDeleter _deleter;
+    private readonly TimeProvider _time;
+
+    public RepairPlanner(RepairEnvironment environment, ICommandExecutor executor, SafeDeleter deleter, TimeProvider? time = null)
+    {
+        ArgumentNullException.ThrowIfNull(environment);
+        ArgumentNullException.ThrowIfNull(executor);
+        ArgumentNullException.ThrowIfNull(deleter);
+
+        _environment = environment;
+        _executor = executor;
+        _deleter = deleter;
+        _time = time ?? TimeProvider.System;
+    }
+
+    /// <summary>A planner for the running system, deleting through the given safety services.</summary>
+    public static RepairPlanner CreateDefault(SafetyServices safety)
+    {
+        ArgumentNullException.ThrowIfNull(safety);
+        return new RepairPlanner(RepairEnvironment.FromSystem(), new ProcessCommandExecutor(), safety.Deleter);
+    }
+
+    /// <summary>Plans a repair. <paramref name="onOutput"/> receives the output of its commands while they run.</summary>
+    public ActionPlan Plan(RepairId id, Action<string>? onOutput = null)
+    {
+        var title = RepairCatalog.Get(id).Title;
+        return new ActionPlan(title, id switch
+        {
+            RepairId.SystemFiles => [Command("sfc.exe", "/scannow", onOutput)],
+            RepairId.ComponentStore => ComponentStore(onOutput),
+            RepairId.WindowsUpdate => WindowsUpdate(onOutput),
+            RepairId.DnsCache => [Command("ipconfig.exe", "/flushdns", onOutput)],
+            RepairId.Network => Network(onOutput),
+            RepairId.TempFiles => TempFiles(),
+            _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
+        });
+    }
+
+    private CommandChange Command(string program, string arguments, Action<string>? onOutput, int[]? successCodes = null) =>
+        new(new CommandSpec(program, arguments, successCodes), _environment, _executor, onOutput);
+
+    // The documented order: a quick check, a full scan, then the repair itself.
+    private List<IChange> ComponentStore(Action<string>? onOutput) =>
+    [
+        Command("dism.exe", "/Online /Cleanup-Image /CheckHealth", onOutput),
+        Command("dism.exe", "/Online /Cleanup-Image /ScanHealth", onOutput),
+        Command("dism.exe", "/Online /Cleanup-Image /RestoreHealth", onOutput),
+    ];
+
+    // "net stop" ends with 2 when the service is not running and "net start" when it already runs: both are fine.
+    private List<IChange> WindowsUpdate(Action<string>? onOutput)
+    {
+        var changes = new List<IChange>();
+        changes.AddRange(UpdateServices.Select(s => Command("net.exe", $"stop {s} /y", onOutput, ServiceCodes)));
+        changes.AddRange(_environment.RenamableFolders.Select(f => new RenameFolderChange(f, _environment, _time)));
+        changes.AddRange(UpdateServices.Select(s => Command("net.exe", $"start {s}", onOutput, ServiceCodes)));
+        return changes;
+    }
+
+    private List<IChange> Network(Action<string>? onOutput) =>
+    [
+        Command("ipconfig.exe", "/flushdns", onOutput),
+        Command("netsh.exe", "winsock reset", onOutput),
+        Command("netsh.exe", "int ip reset", onOutput),
+    ];
+
+    // Windows\Temp is only cleaned with administrator rights: without them every item would just fail.
+    private List<IChange> TempFiles()
+    {
+        var folders = new List<string> { _environment.UserTempDirectory };
+        if (_environment.IsAdministrator)
+        {
+            folders.Add(_environment.WindowsTempDirectory);
+        }
+
+        var cutoff = _time.GetUtcNow().UtcDateTime - TempFileAge;
+        var options = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = false };
+        var changes = new List<IChange>();
+
+        foreach (var folder in folders.Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!Directory.Exists(folder))
+            {
+                continue;
+            }
+
+            foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options))
+            {
+                if (entry.LastWriteTimeUtc < cutoff && !(entry is FileInfo file && IsInUse(file)))
+                {
+                    changes.Add(_deleter.DeletePath(entry.FullName));
+                }
+            }
+        }
+
+        return changes;
+    }
+
+    private static bool IsInUse(FileInfo file)
+    {
+        try
+        {
+            using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.None);
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+}
