@@ -1,4 +1,5 @@
 using Vetrino.Core.Repairs;
+using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Repairs.RestorePoints;
 using Vetrino.Core.Safety;
@@ -44,12 +45,28 @@ internal sealed class FakeRestorePoints : IRestorePointService
     }
 }
 
+/// <summary>Gives back chosen lines of CBS.log and remembers from when they were asked.</summary>
+internal sealed class FakeCbsLog : ICbsLogReader
+{
+    public string[] Lines { get; init; } = [];
+
+    public Exception? Failure { get; init; }
+
+    public DateTime? AskedSince { get; private set; }
+
+    public IReadOnlyList<string> ReadSince(DateTime localStart)
+    {
+        AskedSince = localStart;
+        return Failure is null ? Lines : throw Failure;
+    }
+}
+
 /// <summary>A fake Windows folder with empty tools in it, a user Temp folder and safe deletion over them.</summary>
 internal sealed class RepairFixture : IDisposable
 {
     private static readonly string[] Tools = ["sfc.exe", "dism.exe", "net.exe", "ipconfig.exe", "netsh.exe"];
 
-    public RepairFixture(bool administrator = true, bool windows = true, FakeExecutor? executor = null, TimeProvider? time = null, FakeRestorePoints? restorePoints = null)
+    public RepairFixture(bool administrator = true, bool windows = true, FakeExecutor? executor = null, TimeProvider? time = null, FakeRestorePoints? restorePoints = null, FakeCbsLog? cbsLog = null)
     {
         foreach (var tool in Tools)
         {
@@ -71,7 +88,8 @@ internal sealed class RepairFixture : IDisposable
         Executor = executor ?? new FakeExecutor();
         Safety = SafetyServices.Create(Temp.Combine("Data"), new PathEnvironment { WindowsDirectory = Temp.Combine("Windows") }, new FakeRegistryStore());
         RestorePoints = restorePoints ?? new FakeRestorePoints();
-        Planner = new RepairPlanner(Environment, Executor, Safety.Deleter, time, RestorePoints);
+        CbsLog = cbsLog ?? new FakeCbsLog();
+        Planner = new RepairPlanner(Environment, Executor, Safety.Deleter, time, RestorePoints, CbsLog);
     }
 
     public TempFolder Temp { get; } = new();
@@ -83,6 +101,8 @@ internal sealed class RepairFixture : IDisposable
     public SafetyServices Safety { get; }
 
     public FakeRestorePoints RestorePoints { get; }
+
+    public FakeCbsLog CbsLog { get; }
 
     public RepairPlanner Planner { get; }
 

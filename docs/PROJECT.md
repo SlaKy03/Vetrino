@@ -44,6 +44,9 @@ like every other action. The plan is a list of changes of three new kinds next t
   `netsh.exe`) with fixed arguments, looked up in the Windows system folder only. It is refused
   unless Vetrino runs elevated, and its output is read while it works (SFC writes UTF-16, the others
   the OEM code page). A tool that ends with a code other than its success codes is a failed change.
+- After SFC, `SfcChange` reads the `[SR]` lines that SFC wrote in `Windows\Logs\CBS\CBS.log` during
+  the run (read-only, without locking the file) and adds to the log which files were repaired and
+  which could not be. A log that cannot be read is reported, never a failure of the repair.
 - **Rename folder**: only `SoftwareDistribution` and `catroot2` can be renamed, to a `.bak` name.
   Nothing is deleted and the old folder can be put back.
 - **Create restore point**: asks Windows for a System Restore point through its WMI interface
