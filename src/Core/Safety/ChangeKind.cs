@@ -6,4 +6,10 @@ public enum ChangeKind
     DeleteFile,
     DeleteFolder,
     DeleteRegistryKey,
+
+    /// <summary>Runs a Windows command such as <c>sfc.exe /scannow</c>.</summary>
+    RunCommand,
+
+    /// <summary>Renames a folder so that Windows creates it again, without deleting anything.</summary>
+    RenameFolder,
 }
