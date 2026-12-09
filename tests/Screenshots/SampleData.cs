@@ -1,5 +1,7 @@
 using Vetrino.Core.Events;
 using Vetrino.Core.Overview;
+using Vetrino.Core.Repairs;
+using Vetrino.Core.Safety;
 
 namespace Vetrino.Screenshots;
 
@@ -10,6 +12,34 @@ internal static class SampleData
 
     public static PcOverview Overview() =>
         OverviewCollector.Collect(new SampleSource(), new FixedTime(Now));
+
+    public static readonly string[] RepairOutput =
+    [
+        "Windows IP Configuration",
+        "Successfully flushed the DNS Resolver Cache.",
+        "Successfully reset the Winsock Catalog.",
+        "You must restart the computer in order to complete the reset.",
+    ];
+
+    /// <summary>A finished network reset and a simulated cleanup, as the repairs page would show them.</summary>
+    public static IReadOnlyList<RunReport> Repairs() =>
+    [
+        new(
+            RepairCatalog.Get(RepairId.Network).Title,
+            ExecutionMode.Apply,
+            [
+                new ChangeResult(ChangeKind.RunCommand, "ipconfig.exe /flushdns", ChangeOutcome.Applied, "Finished with exit code 0. Successfully flushed the DNS Resolver Cache."),
+                new ChangeResult(ChangeKind.RunCommand, "netsh.exe winsock reset", ChangeOutcome.Applied, "Finished with exit code 0. You must restart the computer in order to complete the reset."),
+                new ChangeResult(ChangeKind.RunCommand, "netsh.exe int ip reset", ChangeOutcome.Failed, "The command ended with exit code 1. Access is denied."),
+            ]),
+        new(
+            RepairCatalog.Get(RepairId.WindowsUpdate).Title,
+            ExecutionMode.Simulate,
+            [
+                new ChangeResult(ChangeKind.RunCommand, "net.exe stop wuauserv /y", ChangeOutcome.Simulated, null),
+                new ChangeResult(ChangeKind.RenameFolder, @"C:\Windows\SoftwareDistribution", ChangeOutcome.Simulated, null),
+            ]),
+    ];
 
     public static EventDiagnosis Events() => EventAnalyzer.Analyze(EventReadResult(), Now, 30);
 

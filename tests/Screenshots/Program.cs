@@ -4,9 +4,11 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Vetrino.App;
+using Vetrino.App.Views;
 using Vetrino.App.Theming;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
+using Vetrino.Core.Repairs;
 using Vetrino.Core.Settings;
 
 namespace Vetrino.Screenshots;
@@ -46,6 +48,7 @@ internal static class Program
 
         FillOverview(window);
         FillEvents(window);
+        FillRepairs(window);
 
         foreach (var (theme, themeName) in new[] { (ThemeChoice.Light, "light"), (ThemeChoice.Dark, "dark") })
         {
@@ -56,6 +59,9 @@ internal static class Program
 
             window.EventsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"events-{themeName}.png"));
+
+            window.RepairsNav.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"repairs-{themeName}.png"));
         }
 
         window.Close();
@@ -78,6 +84,15 @@ internal static class Program
         window.EventsView.Result.ShowSections(new Vetrino.Core.Events.EventsViewBuilder().Build(diagnosis));
         var problems = diagnosis.Findings.Count + diagnosis.Problems.Count + diagnosis.Recurring.Count;
         window.EventsView.StatusText.Text = Text.Format(TextKeys.EventsDone, problems);
+    }
+
+    private static void FillRepairs(MainWindow window)
+    {
+        var page = window.RepairsView;
+        SectionCards.Fill(page.ResultPanel, new RepairsViewBuilder().Build(SampleData.Repairs()));
+        page.OutputCard.Visibility = Visibility.Visible;
+        page.OutputBox.Text = string.Join(Environment.NewLine, SampleData.RepairOutput);
+        page.StatusText.Text = Text.Format(TextKeys.RepairsDone, RepairCatalog.Get(RepairId.Network).Title, 3, 0, 0);
     }
 
     private static void Save(MainWindow window, string path)
