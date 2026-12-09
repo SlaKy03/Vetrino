@@ -35,6 +35,25 @@ Candidates after 1.0: user profiles, printers, Office and Teams, remote
 computers, startup and scheduled tasks, DPC latency. New features are added one
 at a time, only after the 1.0 list is done.
 
+### Basic repairs
+
+Each repair builds an action plan (`src/Core/Repairs`), so it is simulated, confirmed and logged
+like every other action. The plan is a list of changes of two new kinds next to the deletions:
+
+- **Run command**: a fixed Windows tool (`sfc.exe`, `dism.exe`, `net.exe`, `ipconfig.exe`,
+  `netsh.exe`) with fixed arguments, looked up in the Windows system folder only. It is refused
+  unless Vetrino runs elevated, and its output is read while it works (SFC writes UTF-16, the others
+  the OEM code page). A tool that ends with a code other than its success codes is a failed change.
+- **Rename folder**: only `SoftwareDistribution` and `catroot2` can be renamed, to a `.bak` name.
+  Nothing is deleted and the old folder can be put back.
+- Temporary files are removed only through the safe deleter, with a backup, and only entries older
+  than one day that are not in use. `Windows\Temp` is cleaned only with administrator rights.
+  The folder where .NET unpacks single-file programs (`Temp\.net`) is never touched.
+
+A plan keeps going after a failed step, so that a Windows Update reset always starts the services again.
+Known limits: a running command cannot be cancelled yet, and when Vetrino runs under another
+administrator account the user Temp folder is that account's, not the logged-on user's.
+
 ## What Vetrino must never do
 
 - Change the system without explicit confirmation and without first showing the
