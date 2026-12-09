@@ -1,6 +1,7 @@
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Tests.Safety;
 
 namespace Vetrino.Core.Tests.Repairs;
 
