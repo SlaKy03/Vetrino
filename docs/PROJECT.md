@@ -38,14 +38,22 @@ at a time, only after the 1.0 list is done.
 ### Basic repairs
 
 Each repair builds an action plan (`src/Core/Repairs`), so it is simulated, confirmed and logged
-like every other action. The plan is a list of changes of two new kinds next to the deletions:
+like every other action. The plan is a list of changes of three new kinds next to the deletions:
 
 - **Run command**: a fixed Windows tool (`sfc.exe`, `dism.exe`, `net.exe`, `ipconfig.exe`,
   `netsh.exe`) with fixed arguments, looked up in the Windows system folder only. It is refused
   unless Vetrino runs elevated, and its output is read while it works (SFC writes UTF-16, the others
   the OEM code page). A tool that ends with a code other than its success codes is a failed change.
+- After SFC, `SfcChange` reads the `[SR]` lines that SFC wrote in `Windows\Logs\CBS\CBS.log` during
+  the run (read-only, without locking the file) and adds to the log which files were repaired and
+  which could not be. A log that cannot be read is reported, never a failure of the repair.
 - **Rename folder**: only `SoftwareDistribution` and `catroot2` can be renamed, to a `.bak` name.
   Nothing is deleted and the old folder can be put back.
+- **Create restore point**: asks Windows for a System Restore point through its WMI interface
+  (`root\default:SystemRestore`), without starting another program, and needs administrator rights.
+  Windows allows one point every 24 hours and does not report a skipped request in the return code,
+  so the list of points is compared before and after: if no new point appears, the change fails with
+  the reason instead of claiming success. It touches no file of the PC.
 - Temporary files are removed only through the safe deleter, with a backup, and only entries older
   than one day that are not in use. `Windows\Temp` is cleaned only with administrator rights.
   The folder where .NET unpacks single-file programs (`Temp\.net`) is never touched.

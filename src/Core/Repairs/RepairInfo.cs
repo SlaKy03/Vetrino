@@ -24,6 +24,7 @@ public static class RepairCatalog
 {
     public static IReadOnlyList<RepairInfo> All { get; } =
     [
+        new(RepairId.RestorePoint, "restore", TextKeys.RepairRestorePointTitle, TextKeys.RepairRestorePointText),
         new(RepairId.SystemFiles, "sfc", TextKeys.RepairSystemFilesTitle, TextKeys.RepairSystemFilesText, IsSlow: true),
         new(RepairId.ComponentStore, "dism", TextKeys.RepairComponentStoreTitle, TextKeys.RepairComponentStoreText, IsSlow: true),
         new(RepairId.WindowsUpdate, "update", TextKeys.RepairWindowsUpdateTitle, TextKeys.RepairWindowsUpdateText, TextKeys.RepairWindowsUpdateWarning),
