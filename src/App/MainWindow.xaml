@@ -73,14 +73,20 @@
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <RadioButton x:Name="RepairsNav"
+                       Content="{loc:Text Nav.Repairs}"
+                       Style="{StaticResource NavButton}"
+                       GroupName="Pages"
+                       Checked="OnNavChecked" />
         </StackPanel>
       </DockPanel>
     </Border>
 
-    <!-- Pages: both stay alive so results are kept when switching -->
+    <!-- Pages: all stay alive so results are kept when switching -->
     <Grid Grid.Column="1" Margin="32,28,32,24">
       <views:OverviewPage x:Name="OverviewView" />
       <views:EventsPage x:Name="EventsView" Visibility="Collapsed" />
+      <views:RepairsPage x:Name="RepairsView" Visibility="Collapsed" />
     </Grid>
   </Grid>
 </Window>
