@@ -379,5 +379,6 @@ public static partial class TextKeys
         EventsDone,
         EventsScanFailed,
         .. RepairKeys(),
+        .. ActivityKeys(),
     ];
 }
