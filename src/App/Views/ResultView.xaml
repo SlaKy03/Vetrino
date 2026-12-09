@@ -29,19 +29,19 @@
     <!-- The work failed -->
     <Border x:Name="ErrorState"
             Style="{StaticResource Card}"
-            Background="{StaticResource ErrorSoftBrush}"
-            BorderBrush="{StaticResource ErrorBrush}"
+            Background="{DynamicResource ErrorSoftBrush}"
+            BorderBrush="{DynamicResource ErrorBrush}"
             Padding="24,20"
             VerticalAlignment="Top"
             Visibility="Collapsed">
       <StackPanel>
         <TextBlock Text="{loc:Text State.ErrorTitle}"
                    Style="{StaticResource CardTitle}"
-                   Foreground="{StaticResource ErrorBrush}" />
+                   Foreground="{DynamicResource ErrorBrush}" />
         <TextBlock x:Name="ErrorText"
                    AutomationProperties.LiveSetting="Assertive"
                    TextWrapping="Wrap"
-                   Foreground="{StaticResource TextBrush}"
+                   Foreground="{DynamicResource TextBrush}"
                    Margin="0,8,0,0" />
         <Button Content="{loc:Text State.Retry}"
                 Style="{StaticResource SecondaryButton}"

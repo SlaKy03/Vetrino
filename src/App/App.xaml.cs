@@ -1,4 +1,5 @@
 using System.Windows;
+using Vetrino.App.Theming;
 
 namespace Vetrino.App;
 
@@ -7,4 +8,10 @@ namespace Vetrino.App;
 /// </summary>
 public partial class App : Application
 {
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        // The palette is chosen before the first window is created.
+        ThemeManager.Initialize();
+        base.OnStartup(e);
+    }
 }

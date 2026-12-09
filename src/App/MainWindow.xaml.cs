@@ -1,6 +1,8 @@
 using System.Windows;
+using Vetrino.App.Theming;
 using Vetrino.Core;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Settings;
 
 namespace Vetrino.App;
 
@@ -18,6 +20,32 @@ public partial class MainWindow : Window
         VersionText.Text = AppInfo.Version;
         OverviewView.Attach(_session);
         EventsView.Attach(_session);
+
+        // Show the saved choice; the Checked events only react while the window is ready.
+        (ThemeManager.Mode switch
+        {
+            ThemeMode.Light => ThemeLight,
+            ThemeMode.Dark => ThemeDark,
+            _ => ThemeSystem,
+        }).IsChecked = true;
+    }
+
+    private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
+
+    private void OnThemeChecked(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded && !IsInitialized)
+        {
+            return;
+        }
+
+        var mode = ReferenceEquals(sender, ThemeLight) ? ThemeMode.Light
+            : ReferenceEquals(sender, ThemeDark) ? ThemeMode.Dark
+            : ThemeMode.System;
+        if (mode != ThemeManager.Mode)
+        {
+            ThemeManager.SetMode(mode);
+        }
     }
 
     private void OnNavChecked(object sender, RoutedEventArgs e)

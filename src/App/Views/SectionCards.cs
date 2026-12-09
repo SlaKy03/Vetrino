@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Vetrino.Core.Overview;
 
 namespace Vetrino.App.Views;
@@ -37,8 +36,8 @@ internal static class SectionCards
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var row = section.Rows[i];
             AddMark(grid, i, row.Level);
-            AddCell(grid, i, 1, row.Label, Res("MutedTextBrush"), FontWeights.SemiBold);
-            AddCell(grid, i, 2, row.Value, row.Level == RowLevel.Warning ? Res("WarningBrush") : Res("TextBrush"), FontWeights.Normal);
+            AddCell(grid, i, 1, row.Label, "MutedTextBrush", FontWeights.SemiBold);
+            AddCell(grid, i, 2, row.Value, row.Level == RowLevel.Warning ? "WarningBrush" : "TextBrush", FontWeights.Normal);
         }
 
         stack.Children.Add(grid);
@@ -63,41 +62,42 @@ internal static class SectionCards
             Width = 18,
             Height = 18,
             CornerRadius = new CornerRadius(9),
-            Background = good ? Res("GoodBrush") : Res("WarningBrush"),
             VerticalAlignment = VerticalAlignment.Top,
             HorizontalAlignment = HorizontalAlignment.Left,
             Margin = new Thickness(0, 4, 0, 0),
-            Child = new TextBlock
-            {
-                Text = good ? "✓" : "!",
-                Foreground = Brushes.White,
-                FontSize = 11,
-                FontWeight = FontWeights.Bold,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            },
         };
+
+        // Brushes are linked by key so the cards follow a theme change.
+        mark.SetResourceReference(Border.BackgroundProperty, good ? "GoodBrush" : "WarningBrush");
+        var glyph = new TextBlock
+        {
+            Text = good ? "✓" : "!",
+            FontSize = 11,
+            FontWeight = FontWeights.Bold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        glyph.SetResourceReference(TextBlock.ForegroundProperty, "MarkTextBrush");
+        mark.Child = glyph;
 
         Grid.SetRow(mark, row);
         Grid.SetColumn(mark, 0);
         grid.Children.Add(mark);
     }
 
-    private static void AddCell(Grid grid, int row, int column, string text, Brush brush, FontWeight weight)
+    private static void AddCell(Grid grid, int row, int column, string text, string brushKey, FontWeight weight)
     {
         var block = new TextBlock
         {
             Text = text,
-            Foreground = brush,
             FontWeight = weight,
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 3, 12, 3),
         };
 
+        block.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
         Grid.SetRow(block, row);
         Grid.SetColumn(block, column);
         grid.Children.Add(block);
     }
-
-    private static Brush Res(string key) => (Brush)Application.Current.FindResource(key);
 }

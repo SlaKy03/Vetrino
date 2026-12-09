@@ -577,7 +577,7 @@ Commands:
     <value>Period</value>
   </data>
   <data name="Events.DaysChoice" xml:space="preserve">
-    <value>Last {0} days</value>
+    <value>{0} days</value>
     <comment>{0} = number of days</comment>
   </data>
   <data name="Events.Empty" xml:space="preserve">
@@ -603,5 +603,17 @@ Commands:
   </data>
   <data name="Report.Status.Warning" xml:space="preserve">
     <value>Needs attention</value>
+  </data>
+  <data name="Theme.Label" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Dark</value>
   </data>
 </root>

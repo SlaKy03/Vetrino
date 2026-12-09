@@ -1,49 +1,30 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Palette -->
-  <SolidColorBrush x:Key="WindowBrush" Color="#F3F4F6" />
-  <SolidColorBrush x:Key="SidebarBrush" Color="#111827" />
-  <SolidColorBrush x:Key="SidebarTextBrush" Color="#D1D5DB" />
-  <SolidColorBrush x:Key="SidebarHoverBrush" Color="#1F2937" />
-  <SolidColorBrush x:Key="SidebarActiveBrush" Color="#374151" />
-  <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="CardBorderBrush" Color="#E5E7EB" />
-  <SolidColorBrush x:Key="TextBrush" Color="#111827" />
-  <SolidColorBrush x:Key="MutedTextBrush" Color="#4B5563" />
-  <SolidColorBrush x:Key="SidebarMutedBrush" Color="#9CA3AF" />
-  <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
-  <SolidColorBrush x:Key="AccentHoverBrush" Color="#1D4ED8" />
-  <SolidColorBrush x:Key="SecondaryBrush" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#F3F4F6" />
-  <SolidColorBrush x:Key="GoodBrush" Color="#15803D" />
-  <SolidColorBrush x:Key="WarningBrush" Color="#B45309" />
-  <SolidColorBrush x:Key="WarningSoftBrush" Color="#FEF3C7" />
-  <SolidColorBrush x:Key="ErrorBrush" Color="#B91C1C" />
-  <SolidColorBrush x:Key="ErrorSoftBrush" Color="#FEE2E2" />
+  <!-- Colors live in Light.xaml and Dark.xaml; brushes are referenced dynamically so the theme can change while running. -->
 
   <!-- Text -->
   <Style x:Key="PageTitle" TargetType="TextBlock">
     <Setter Property="FontSize" Value="26" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
 
   <Style x:Key="MutedText" TargetType="TextBlock">
     <Setter Property="FontSize" Value="13" />
-    <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
   <Style x:Key="CardTitle" TargetType="TextBlock">
     <Setter Property="FontSize" Value="16" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
   </Style>
 
   <Style x:Key="Card" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource CardBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="20,16" />
@@ -51,9 +32,9 @@
 
   <!-- Buttons -->
   <Style x:Key="PrimaryButton" TargetType="Button">
-    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="White" />
-    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="18,8" />
     <Setter Property="MinHeight" Value="36" />
@@ -72,7 +53,7 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
@@ -84,9 +65,9 @@
   </Style>
 
   <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-    <Setter Property="Background" Value="{StaticResource SecondaryBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-    <Setter Property="BorderBrush" Value="#6B7280" />
+    <Setter Property="Background" Value="{DynamicResource SecondaryBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBorderBrush}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
@@ -100,7 +81,7 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{StaticResource SecondaryHoverBrush}" />
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SecondaryHoverBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
@@ -113,7 +94,7 @@
 
   <!-- Sidebar navigation: a RadioButton drawn as a menu entry -->
   <Style x:Key="NavButton" TargetType="RadioButton">
-    <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Margin" Value="0,0,0,4" />
@@ -125,10 +106,10 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarHoverBrush}" />
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarHoverBrush}" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{StaticResource SidebarActiveBrush}" />
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarActiveBrush}" />
               <Setter Property="Foreground" Value="White" />
             </Trigger>
           </ControlTemplate.Triggers>
@@ -137,9 +118,47 @@
     </Setter>
   </Style>
 
+  <!-- Segmented choice: RadioButtons drawn as a row of small buttons -->
+  <Style x:Key="SegmentButton" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="Margin" Value="0,0,6,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Bd"
+                  Background="Transparent"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="6"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+              <Setter Property="Foreground" Value="White" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="SidebarSegmentButton" TargetType="RadioButton" BasedOn="{StaticResource SegmentButton}">
+    <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SidebarMutedBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="9,4" />
+  </Style>
+
   <Style TargetType="ProgressBar">
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-    <Setter Property="Background" Value="#E5E7EB" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
 </ResourceDictionary>

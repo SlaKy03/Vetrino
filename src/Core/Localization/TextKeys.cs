@@ -108,6 +108,10 @@ public static class TextKeys
     public const string StateWorking = "State.Working";
     public const string ReportStatusGood = "Report.Status.Good";
     public const string ReportStatusWarning = "Report.Status.Warning";
+    public const string ThemeLabel = "Theme.Label";
+    public const string ThemeSystem = "Theme.System";
+    public const string ThemeLight = "Theme.Light";
+    public const string ThemeDark = "Theme.Dark";
     public const string CliExamining = "Cli.Examining";
     public const string CliNotWindows = "Cli.NotWindows";
     public const string CliUnknownOption = "Cli.UnknownOption";
@@ -353,6 +357,10 @@ public static class TextKeys
         EventsCauseManual,
         CliEventsExamining,
         CliEventsInvalidDays,
+        ThemeLabel,
+        ThemeSystem,
+        ThemeLight,
+        ThemeDark,
         StateWorking,
         ReportStatusGood,
         ReportStatusWarning,

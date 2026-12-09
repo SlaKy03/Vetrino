@@ -24,12 +24,11 @@
       <TextBlock x:Name="PeriodLabel"
                  Text="{loc:Text Events.PeriodChoice}"
                  VerticalAlignment="Center"
-                 Foreground="{StaticResource MutedTextBrush}"
+                 Foreground="{DynamicResource MutedTextBrush}"
                  Margin="16,0,8,0" />
-      <ComboBox x:Name="DaysBox"
-                AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}"
-                Width="120"
-                VerticalContentAlignment="Center" />
+      <StackPanel x:Name="PeriodPanel"
+                  Orientation="Horizontal"
+                  AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}" />
     </StackPanel>
 
     <TextBlock x:Name="StatusText"

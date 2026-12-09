@@ -7,9 +7,10 @@
         Height="720"
         MinWidth="760"
         MinHeight="480"
-        Background="{StaticResource WindowBrush}"
+        Background="{DynamicResource WindowBrush}"
         FontFamily="Segoe UI"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        SourceInitialized="OnSourceInitialized">
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="220" />
@@ -17,22 +18,48 @@
     </Grid.ColumnDefinitions>
 
     <!-- Sidebar -->
-    <Border Grid.Column="0" Background="{StaticResource SidebarBrush}">
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}">
       <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Top" Margin="6,8,0,24">
           <TextBlock Text="Vetrino" FontSize="22" FontWeight="SemiBold" Foreground="White" />
           <TextBlock x:Name="VersionText"
                      FontSize="12"
-                     Foreground="{StaticResource SidebarMutedBrush}"
+                     Foreground="{DynamicResource SidebarMutedBrush}"
                      Margin="0,2,0,0" />
         </StackPanel>
 
         <TextBlock DockPanel.Dock="Bottom"
                    Text="{loc:Text App.Tagline}"
                    FontSize="11"
-                   Foreground="{StaticResource SidebarMutedBrush}"
+                   Foreground="{DynamicResource SidebarMutedBrush}"
                    TextWrapping="Wrap"
                    Margin="6,0,6,0" />
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="6,0,6,16">
+          <TextBlock x:Name="ThemeLabel"
+                     Text="{loc:Text Theme.Label}"
+                     FontSize="11"
+                     Foreground="{DynamicResource SidebarMutedBrush}"
+                     Margin="0,0,0,6" />
+          <StackPanel Orientation="Horizontal"
+                      AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}">
+            <RadioButton x:Name="ThemeSystem"
+                         Content="{loc:Text Theme.System}"
+                         Style="{StaticResource SidebarSegmentButton}"
+                         GroupName="Theme"
+                         Checked="OnThemeChecked" />
+            <RadioButton x:Name="ThemeLight"
+                         Content="{loc:Text Theme.Light}"
+                         Style="{StaticResource SidebarSegmentButton}"
+                         GroupName="Theme"
+                         Checked="OnThemeChecked" />
+            <RadioButton x:Name="ThemeDark"
+                         Content="{loc:Text Theme.Dark}"
+                         Style="{StaticResource SidebarSegmentButton}"
+                         GroupName="Theme"
+                         Checked="OnThemeChecked" />
+          </StackPanel>
+        </StackPanel>
 
         <StackPanel>
           <RadioButton x:Name="OverviewNav"

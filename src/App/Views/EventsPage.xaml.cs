@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 using Vetrino.Core.Events;
 using Vetrino.Core.Localization;
@@ -18,10 +19,16 @@ public partial class EventsPage : UserControl
 
         foreach (var days in PeriodChoices)
         {
-            DaysBox.Items.Add(new ComboBoxItem { Content = Text.Format(TextKeys.EventsDaysChoice, days), Tag = days });
+            PeriodPanel.Children.Add(new RadioButton
+            {
+                Content = Text.Format(TextKeys.EventsDaysChoice, days),
+                Tag = days,
+                GroupName = "Period",
+                IsChecked = days == EventAnalyzer.DefaultDays,
+                Style = (Style)Application.Current.FindResource("SegmentButton"),
+            });
         }
 
-        DaysBox.SelectedIndex = Math.Max(0, Array.IndexOf(PeriodChoices, EventAnalyzer.DefaultDays));
         Result.ShowEmpty(Text.Get(TextKeys.EventsEmpty));
     }
 
@@ -29,10 +36,14 @@ public partial class EventsPage : UserControl
 
     private async void OnScanClick(object? sender, EventArgs e)
     {
-        var days = DaysBox.SelectedItem is ComboBoxItem { Tag: int chosen } ? chosen : EventAnalyzer.DefaultDays;
+        var days = PeriodPanel.Children.OfType<RadioButton>()
+            .Where(r => r.IsChecked == true && r.Tag is int)
+            .Select(r => (int)r.Tag)
+            .DefaultIfEmpty(EventAnalyzer.DefaultDays)
+            .First();
 
         ScanButton.IsEnabled = false;
-        DaysBox.IsEnabled = false;
+        PeriodPanel.IsEnabled = false;
         StatusText.Text = string.Empty;
         Result.ShowLoading(Text.Format(TextKeys.EventsScanning, days));
 
@@ -54,7 +65,7 @@ public partial class EventsPage : UserControl
         finally
         {
             ScanButton.IsEnabled = true;
-            DaysBox.IsEnabled = true;
+            PeriodPanel.IsEnabled = true;
         }
     }
 }
