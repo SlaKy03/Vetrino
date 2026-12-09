@@ -91,6 +91,20 @@ public static class TextKeys
     public const string OverviewSaveFailed = "Overview.SaveFailed";
     public const string OverviewScanFailed = "Overview.ScanFailed";
     public const string OverviewDone = "Overview.Done";
+    public const string NavOverview = "Nav.Overview";
+    public const string NavEvents = "Nav.Events";
+    public const string StateErrorTitle = "State.ErrorTitle";
+    public const string StateRetry = "State.Retry";
+    public const string OverviewEmpty = "Overview.Empty";
+    public const string EventsTitle = "Events.Title";
+    public const string EventsIntro = "Events.Intro";
+    public const string EventsScan = "Events.Scan";
+    public const string EventsPeriodChoice = "Events.PeriodChoice";
+    public const string EventsDaysChoice = "Events.DaysChoice";
+    public const string EventsEmpty = "Events.Empty";
+    public const string EventsScanning = "Events.Scanning";
+    public const string EventsDone = "Events.Done";
+    public const string EventsScanFailed = "Events.ScanFailed";
     public const string CliExamining = "Cli.Examining";
     public const string CliNotWindows = "Cli.NotWindows";
     public const string CliUnknownOption = "Cli.UnknownOption";
@@ -336,5 +350,19 @@ public static class TextKeys
         EventsCauseManual,
         CliEventsExamining,
         CliEventsInvalidDays,
+        NavOverview,
+        NavEvents,
+        StateErrorTitle,
+        StateRetry,
+        OverviewEmpty,
+        EventsTitle,
+        EventsIntro,
+        EventsScan,
+        EventsPeriodChoice,
+        EventsDaysChoice,
+        EventsEmpty,
+        EventsScanning,
+        EventsDone,
+        EventsScanFailed,
     ];
 }
