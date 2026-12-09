@@ -84,12 +84,17 @@ public sealed class RepairPlannerTests : IDisposable
     [Fact]
     public void Simulation_RunsNothing()
     {
+        Directory.CreateDirectory(_fixture.Temp.Combine("Windows", "SoftwareDistribution"));
+        Directory.CreateDirectory(_fixture.Temp.Combine("Windows", "System32", "catroot2"));
+
         foreach (var info in RepairCatalog.All)
         {
             var report = _fixture.Run(info.Id, ExecutionMode.Simulate);
 
             Assert.All(report.Results, r => Assert.Equal(ChangeOutcome.Simulated, r.Outcome));
         }
+
+        Assert.True(Directory.Exists(_fixture.Temp.Combine("Windows", "SoftwareDistribution")));
 
         Assert.Empty(_fixture.Executor.Calls);
     }
