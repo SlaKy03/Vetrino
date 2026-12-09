@@ -14,22 +14,7 @@ internal static class OverviewCommand
             return CommandRunner.Failure;
         }
 
-        foreach (var section in new OverviewViewBuilder().Build(overview))
-        {
-            output.WriteLine(section.Title);
-            foreach (var row in section.Rows)
-            {
-                var mark = row.Level switch
-                {
-                    RowLevel.Good => "[ok]",
-                    RowLevel.Warning => "[!] ",
-                    _ => "    ",
-                };
-                output.WriteLine($"  {mark} {row.Label}: {row.Value}");
-            }
-
-            output.WriteLine();
-        }
+        SectionPrinter.Print(output, new OverviewViewBuilder().Build(overview));
 
         return CommandRunner.Success;
     }

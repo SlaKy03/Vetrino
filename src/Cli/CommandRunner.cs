@@ -1,4 +1,5 @@
 using Vetrino.Core;
+using Vetrino.Core.Events;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
 using Vetrino.Core.Safety;
@@ -22,7 +23,8 @@ internal static class CommandRunner
         TextWriter error,
         Func<SafetyServices>? services = null,
         Func<IOverviewSource>? overviewSource = null,
-        string? reportDirectory = null)
+        string? reportDirectory = null,
+        Func<IEventSource>? eventSource = null)
     {
         var command = args.Count == 0 ? "help" : args[0].ToLowerInvariant();
 
@@ -46,7 +48,17 @@ internal static class CommandRunner
                 return OverviewCommand.Run(output, error, overviewSource ?? (() => OverviewSources.CreateDefault()));
 
             case "report":
-                return ReportCommand.Run([.. args.Skip(1)], output, error, overviewSource ?? (() => OverviewSources.CreateDefault()), reportDirectory);
+                // A caller that supplies its own overview source (tests) gets the real event logs only if it asks for them.
+                var reportEvents = eventSource;
+                if (reportEvents is null && overviewSource is null)
+                {
+                    reportEvents = () => EventSources.CreateDefault();
+                }
+
+                return ReportCommand.Run([.. args.Skip(1)], output, error, overviewSource ?? (() => OverviewSources.CreateDefault()), reportEvents, reportDirectory);
+
+            case "events":
+                return EventsCommand.Run([.. args.Skip(1)], output, error, eventSource ?? (() => EventSources.CreateDefault()));
 
             default:
                 error.WriteLine(Text.Format(TextKeys.CliUnknownCommand, args[0]));

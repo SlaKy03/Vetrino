@@ -36,3 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Command-line `overview` and `report [--output <file>] [--force]` commands.
 - GitHub Actions build on Windows: build, tests and a single self-contained
   `Vetrino.exe` with its SHA-256 as a downloadable artifact.
+- Event log diagnosis (read-only): reads the warnings, errors and critical events
+  of the System and Application logs and explains them in plain words:
+  blue screens with stop code, name and probable cause, unexpected shutdowns,
+  disk and file system errors, hardware (WHEA), driver, graphics and Windows
+  Update failures, failed services and crashing programs. Errors with no known
+  explanation that appear at least three times are listed as recurring.
+- Command-line `events [--days <n>]` command; the HTML report now includes the
+  diagnosis (`--days <n>` sets the period, `--no-events` leaves it out).
