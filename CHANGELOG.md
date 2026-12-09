@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Restore point: a repair that asks Windows for a System Restore point before the others (`repair restore`, and a card in the window). It checks that Windows really created the point, because Windows silently skips a second one within 24 hours.
+- The system file check (SFC) now ends with a summary read from `CBS.log`: which corrupted files were repaired and which could not be (the log is only read, and an unreadable log never fails the repair).
+- Basic repairs, each one planned, simulated, confirmed and logged through the safety foundations:
+  - system file check (SFC) and component store repair (DISM: check, scan, restore);
+  - Windows Update reset (stops the update services, renames `SoftwareDistribution` and `catroot2` to `.bak`, starts the services);
+  - DNS cache clear and network reset (DNS, Winsock, TCP/IP);
+  - cleanup of temporary files older than one day, through safe deletion with a backup.
+- `repair` command in the console, and a Repairs page in the window with a confirmation dialog, live output and a button to restart as administrator.
+- The HTML report lists what was done: the repairs of the session from the window, or `report --actions <n>` from the console (read from the action log).
+- Activity page in the window: everything Vetrino did in the last 7, 30 or 90 days (repairs and deletions, simulated or real), newest first, read from the action log.
 - Event log page in the window, using the same diagnosis as the command line, with a choice of period (7, 30 or 90 days).
 - Light and dark themes (Catppuccin Latte and Mocha, with a few colors darkened for contrast): follows the Windows setting by default, with a manual choice in the sidebar that is remembered.
 - Sidebar navigation between pages; results are kept when switching.

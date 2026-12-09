@@ -32,9 +32,15 @@ Commands:
              With --apply it asks for confirmation and saves a backup first.
   overview   Show hardware, Windows, disks, memory, startup and security status.
              Read-only: nothing is changed.
-  report [--output &lt;file&gt;] [--force] [--days &lt;n&gt;] [--no-events]
+  repair [&lt;name&gt; [--apply]]
+             Basic repairs: sfc, dism, update, dns, network, temp.
+             Without a name it lists them. Without --apply it only shows what
+             would run. With --apply it asks for confirmation. Needs a console
+             run as administrator.
+  report [--output &lt;file&gt;] [--force] [--days &lt;n&gt;] [--no-events] [--actions &lt;n&gt;]
              Save the overview and the event log diagnosis as an HTML report
              to attach to a ticket. --no-events leaves the diagnosis out.
+             --actions adds what was done (repairs, deletions) in the last n days.
              Default: a new file in %LOCALAPPDATA%\Vetrino\Reports.
   events [--days &lt;n&gt;]
              Read the Windows event logs and explain blue screens, unexpected
@@ -615,5 +621,257 @@ Commands:
   </data>
   <data name="Theme.Dark" xml:space="preserve">
     <value>Dark</value>
+  </data>
+  <data name="Safety.Kind.RunCommand" xml:space="preserve">
+    <value>Run command</value>
+  </data>
+  <data name="Safety.Kind.RenameFolder" xml:space="preserve">
+    <value>Rename folder</value>
+  </data>
+  <data name="Safety.Reason.NotWindows" xml:space="preserve">
+    <value>This action only works on Windows.</value>
+  </data>
+  <data name="Safety.Reason.NeedsAdmin" xml:space="preserve">
+    <value>Administrator rights are needed. Restart Vetrino as administrator.</value>
+  </data>
+  <data name="Safety.Reason.ProgramMissing" xml:space="preserve">
+    <value>{0} was not found in the Windows system folder.</value>
+    <comment>{0} = program name</comment>
+  </data>
+  <data name="Safety.Reason.FolderNotAllowed" xml:space="preserve">
+    <value>Only the Windows Update folders inside the Windows folder can be renamed.</value>
+  </data>
+  <data name="Safety.Detail.Renamed" xml:space="preserve">
+    <value>Renamed to {0}</value>
+    <comment>{0} = new folder path</comment>
+  </data>
+  <data name="Repair.Command.Succeeded" xml:space="preserve">
+    <value>Finished with exit code {0}. {1}</value>
+    <comment>{0} = exit code, {1} = last lines of output</comment>
+  </data>
+  <data name="Repair.Command.Failed" xml:space="preserve">
+    <value>The command ended with exit code {0}. {1}</value>
+    <comment>{0} = exit code, {1} = last lines of output</comment>
+  </data>
+  <data name="Repair.Command.NoOutput" xml:space="preserve">
+    <value>No output.</value>
+  </data>
+  <data name="Repair.Command.NotStarted" xml:space="preserve">
+    <value>The command could not be started: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Repair.SystemFiles.Title" xml:space="preserve">
+    <value>Check and repair system files (SFC)</value>
+  </data>
+  <data name="Repair.SystemFiles.Text" xml:space="preserve">
+    <value>Scans the protected Windows files and replaces damaged ones from the local cache. It takes 5 to 20 minutes. If it reports damage it cannot fix, repair the component store (DISM) first and then run this again.</value>
+  </data>
+  <data name="Repair.ComponentStore.Title" xml:space="preserve">
+    <value>Repair the component store (DISM)</value>
+  </data>
+  <data name="Repair.ComponentStore.Text" xml:space="preserve">
+    <value>Checks the component store that Windows uses to repair itself and restores damaged parts. It needs an internet connection or access to Windows Update, and can take more than 30 minutes. The progress bar may stay still for a long time.</value>
+  </data>
+  <data name="Repair.WindowsUpdate.Title" xml:space="preserve">
+    <value>Reset Windows Update</value>
+  </data>
+  <data name="Repair.WindowsUpdate.Text" xml:space="preserve">
+    <value>Stops the update services, renames the SoftwareDistribution and catroot2 folders (Windows creates them again) and starts the services. Nothing is deleted: the old folders stay next to the new ones with a .bak name.</value>
+  </data>
+  <data name="Repair.WindowsUpdate.Warning" xml:space="preserve">
+    <value>The update history shown in Settings may be empty afterwards, and pending updates are downloaded again.</value>
+  </data>
+  <data name="Repair.Dns.Title" xml:space="preserve">
+    <value>Clear the DNS cache</value>
+  </data>
+  <data name="Repair.Dns.Text" xml:space="preserve">
+    <value>Removes the saved name lookups. It is safe: Windows builds the cache again by itself. Useful when a site opens on other PCs but not on this one.</value>
+  </data>
+  <data name="Repair.Network.Title" xml:space="preserve">
+    <value>Reset the network stack</value>
+  </data>
+  <data name="Repair.Network.Text" xml:space="preserve">
+    <value>Clears the DNS cache, resets Winsock and resets TCP/IP. Use it when connection problems remain after the usual checks.</value>
+  </data>
+  <data name="Repair.Network.Warning" xml:space="preserve">
+    <value>Manual TCP/IP settings such as a static IP address or DNS servers may be lost: note them down first.</value>
+  </data>
+  <data name="Safety.Kind.CreateRestorePoint" xml:space="preserve">
+    <value>Create restore point</value>
+  </data>
+  <data name="Repair.RestorePoint.Title" xml:space="preserve">
+    <value>Create a restore point</value>
+  </data>
+  <data name="Repair.RestorePoint.Text" xml:space="preserve">
+    <value>Asks Windows to save a System Restore point, so you can go back from Windows settings if a repair goes wrong. Nothing on the PC is changed. Windows normally creates only one point every 24 hours, and System Protection must be turned on for the system drive.</value>
+  </data>
+  <data name="Repair.RestorePoint.Name" xml:space="preserve">
+    <value>Vetrino restore point</value>
+    <comment>Name shown in the list of restore points of Windows</comment>
+  </data>
+  <data name="RestorePoint.Created" xml:space="preserve">
+    <value>Restore point created (number {0}).</value>
+    <comment>{0} = sequence number given by Windows</comment>
+  </data>
+  <data name="RestorePoint.NotCreated" xml:space="preserve">
+    <value>Windows did not create a restore point. It allows one every 24 hours, and System Protection must be turned on for the system drive.</value>
+  </data>
+  <data name="RestorePoint.Refused" xml:space="preserve">
+    <value>Windows refused to create a restore point (code {0}).</value>
+    <comment>{0} = return code of System Restore</comment>
+  </data>
+  <data name="RestorePoint.Unavailable" xml:space="preserve">
+    <value>System Restore is not available: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Cbs.Repaired" xml:space="preserve">
+    <value>Repaired {0} corrupted file(s): {1}.</value>
+    <comment>{0} = number of files, {1} = file names</comment>
+  </data>
+  <data name="Cbs.NotRepaired" xml:space="preserve">
+    <value>Could not repair {0} file(s): {1}. Run the component store repair (DISM), then check the system files again.</value>
+    <comment>{0} = number of files, {1} = file names</comment>
+  </data>
+  <data name="Cbs.NothingListed" xml:space="preserve">
+    <value>CBS.log lists no corrupted files for this run.</value>
+  </data>
+  <data name="Cbs.Unreadable" xml:space="preserve">
+    <value>CBS.log could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Cbs.More" xml:space="preserve">
+    <value>{0} more</value>
+    <comment>{0} = number of names not shown</comment>
+  </data>
+  <data name="Nav.Activity" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="Activity.Title" xml:space="preserve">
+    <value>Activity log</value>
+  </data>
+  <data name="Activity.Intro" xml:space="preserve">
+    <value>Everything Vetrino has done on this PC, simulated or real, read from its action log. Nothing is changed here.</value>
+  </data>
+  <data name="Activity.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Activity.Empty" xml:space="preserve">
+    <value>Press Refresh to read the activity log.</value>
+  </data>
+  <data name="Activity.Loading" xml:space="preserve">
+    <value>Reading the activity log of the last {0} days…</value>
+    <comment>{0} = number of days</comment>
+  </data>
+  <data name="Activity.Done" xml:space="preserve">
+    <value>{0} runs in the last {1} days.</value>
+    <comment>{0} = number of runs, {1} = number of days</comment>
+  </data>
+  <data name="Activity.None" xml:space="preserve">
+    <value>Nothing was done in the last {0} days.</value>
+    <comment>{0} = number of days</comment>
+  </data>
+  <data name="Activity.Failed" xml:space="preserve">
+    <value>The activity log could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Activity.RunTitle" xml:space="preserve">
+    <value>{0:g} – {1}</value>
+    <comment>{0} = start time of the run, {1} = what was run</comment>
+  </data>
+  <data name="Repair.Temp.Title" xml:space="preserve">
+    <value>Clean temporary files</value>
+  </data>
+  <data name="Repair.Temp.Text" xml:space="preserve">
+    <value>Removes the files and folders older than one day from your Temp folder and, with administrator rights, from Windows\Temp. Files in use are skipped. Everything is saved to a backup before it is removed, so the backup folder grows by the same amount.</value>
+  </data>
+  <data name="Repair.RestartNeeded" xml:space="preserve">
+    <value>Restart the PC to finish this repair.</value>
+  </data>
+  <data name="Repair.Slow" xml:space="preserve">
+    <value>This can take a long time.</value>
+  </data>
+  <data name="Repair.NothingToDo" xml:space="preserve">
+    <value>There is nothing to do.</value>
+  </data>
+  <data name="Repair.Report.Simulated" xml:space="preserve">
+    <value>{0} (simulation)</value>
+    <comment>{0} = name of the repair</comment>
+  </data>
+  <data name="Cli.Repair.List" xml:space="preserve">
+    <value>Available repairs:</value>
+  </data>
+  <data name="Cli.Repair.Unknown" xml:space="preserve">
+    <value>Unknown repair '{0}'. Run 'vetrino repair' to see the list.</value>
+    <comment>{0} = what was typed</comment>
+  </data>
+  <data name="Cli.Repair.Output" xml:space="preserve">
+    <value>Output of the commands:</value>
+  </data>
+  <data name="Cli.Report.ActionsInvalid" xml:space="preserve">
+    <value>--actions needs a number of days.</value>
+  </data>
+  <data name="Nav.Repairs" xml:space="preserve">
+    <value>Repairs</value>
+  </data>
+  <data name="Repairs.Title" xml:space="preserve">
+    <value>Repairs</value>
+  </data>
+  <data name="Repairs.Intro" xml:space="preserve">
+    <value>Fix common Windows problems. Every repair shows what it will change and asks for confirmation first. Use Simulate to see the plan without changing anything.</value>
+  </data>
+  <data name="Repairs.Simulate" xml:space="preserve">
+    <value>Simulate</value>
+  </data>
+  <data name="Repairs.Run" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="Repairs.NeedsAdmin" xml:space="preserve">
+    <value>Repairs need administrator rights. Restarting Vetrino as administrator clears the results shown so far in this window.</value>
+  </data>
+  <data name="Repairs.RestartAdmin" xml:space="preserve">
+    <value>Restart as administrator</value>
+  </data>
+  <data name="Repairs.RestartFailed" xml:space="preserve">
+    <value>Vetrino could not restart as administrator: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Repairs.OutputTitle" xml:space="preserve">
+    <value>Output</value>
+  </data>
+  <data name="Repairs.Running" xml:space="preserve">
+    <value>Running: {0}</value>
+    <comment>{0} = name of the repair</comment>
+  </data>
+  <data name="Repairs.Simulating" xml:space="preserve">
+    <value>Simulating: {0}</value>
+    <comment>{0} = name of the repair</comment>
+  </data>
+  <data name="Repairs.Done" xml:space="preserve">
+    <value>{0}: {1} done, {2} skipped, {3} failed.</value>
+    <comment>{0} = repair, {1} = done, {2} = skipped, {3} = failed</comment>
+  </data>
+  <data name="Repairs.SimulationDone" xml:space="preserve">
+    <value>{0}: simulation finished, nothing was changed.</value>
+    <comment>{0} = repair</comment>
+  </data>
+  <data name="Repairs.Cancelled" xml:space="preserve">
+    <value>{0}: cancelled, nothing was changed.</value>
+    <comment>{0} = repair</comment>
+  </data>
+  <data name="Repairs.Failed" xml:space="preserve">
+    <value>{0} could not run: {1}</value>
+    <comment>{0} = repair, {1} = error message</comment>
+  </data>
+  <data name="Confirm.Title" xml:space="preserve">
+    <value>Confirm the changes</value>
+  </data>
+  <data name="Confirm.Question" xml:space="preserve">
+    <value>Do you want to make these changes?</value>
+  </data>
+  <data name="Confirm.Accept" xml:space="preserve">
+    <value>Make the changes</value>
+  </data>
+  <data name="Confirm.Cancel" xml:space="preserve">
+    <value>Cancel</value>
   </data>
 </root>

@@ -48,7 +48,8 @@ vetrino-cli help
 vetrino-cli version
 vetrino-cli overview
 vetrino-cli events [--days <n>]
-vetrino-cli report [--output <file>] [--force] [--days <n>] [--no-events]
+vetrino-cli repair [<name> [--apply]]
+vetrino-cli report [--output <file>] [--force] [--days <n>] [--no-events] [--actions <n>]
 vetrino-cli delete <file, folder or registry key>... [--apply]
 ```
 
@@ -63,6 +64,13 @@ asks you to type `yes`, saves a backup (`.zip` for files and folders, `.reg`
 for registry keys) and then deletes. Protected locations, such as Windows,
 Program Files itself, user profiles and personal folders, are always skipped.
 Every action is recorded in `%LOCALAPPDATA%\Vetrino\Logs`.
+
+`repair` lists the basic repairs: `restore` (create a System Restore point), `sfc`, `dism`, `update` (reset Windows Update),
+`dns`, `network` (DNS, Winsock and TCP/IP reset) and `temp` (old temporary files).
+Like `delete`, it only shows what would run unless `--apply` is given, and then asks
+you to type `yes`. The commands need a console run as administrator, and their output
+is shown while they work. `report --actions <n>` adds what was done in the last `n`
+days (repairs and deletions, from the action log) to the HTML report.
 
 ## Building from source
 

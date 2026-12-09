@@ -3,6 +3,8 @@ using System.Net;
 using System.Text;
 using Vetrino.Core.Events;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Repairs;
+using Vetrino.Core.Safety;
 
 namespace Vetrino.Core.Overview.Report;
 
@@ -50,7 +52,8 @@ public static class HtmlReport
     /// <param name="overview">What was found about the PC.</param>
     /// <param name="culture">Language of the report (current UI culture by default).</param>
     /// <param name="events">The event log diagnosis; when given, its sections follow the overview.</param>
-    public static string Render(PcOverview overview, CultureInfo? culture = null, EventDiagnosis? events = null)
+    /// <param name="actions">Runs of repairs and other actions, shown last as what was done on this PC.</param>
+    public static string Render(PcOverview overview, CultureInfo? culture = null, EventDiagnosis? events = null, IReadOnlyList<RunReport>? actions = null)
     {
         ArgumentNullException.ThrowIfNull(overview);
         culture ??= CultureInfo.CurrentUICulture;
@@ -59,6 +62,11 @@ public static class HtmlReport
         if (events is not null)
         {
             sections.AddRange(new EventsViewBuilder(culture).Build(events));
+        }
+
+        if (actions is { Count: > 0 })
+        {
+            sections.AddRange(new RepairsViewBuilder(culture).Build(actions));
         }
 
         var computerName = overview.Computer?.Name ?? Environment.MachineName;

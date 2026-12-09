@@ -2,6 +2,7 @@ using Vetrino.Core;
 using Vetrino.Core.Events;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
+using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
 
 namespace Vetrino.Cli;
@@ -24,7 +25,8 @@ internal static class CommandRunner
         Func<SafetyServices>? services = null,
         Func<IOverviewSource>? overviewSource = null,
         string? reportDirectory = null,
-        Func<IEventSource>? eventSource = null)
+        Func<IEventSource>? eventSource = null,
+        Func<SafetyServices, RepairPlanner>? repairPlanner = null)
     {
         var command = args.Count == 0 ? "help" : args[0].ToLowerInvariant();
 
@@ -44,6 +46,15 @@ internal static class CommandRunner
             case "delete":
                 return DeleteCommand.Run([.. args.Skip(1)], input, output, error, services ?? (() => SafetyServices.CreateDefault()));
 
+            case "repair":
+                return RepairCommand.Run(
+                    [.. args.Skip(1)],
+                    input,
+                    output,
+                    error,
+                    services ?? (() => SafetyServices.CreateDefault()),
+                    repairPlanner ?? RepairPlanner.CreateDefault);
+
             case "overview":
                 return OverviewCommand.Run(output, error, overviewSource ?? (() => OverviewSources.CreateDefault()));
 
@@ -55,7 +66,7 @@ internal static class CommandRunner
                     reportEvents = () => EventSources.CreateDefault();
                 }
 
-                return ReportCommand.Run([.. args.Skip(1)], output, error, overviewSource ?? (() => OverviewSources.CreateDefault()), reportEvents, reportDirectory);
+                return ReportCommand.Run([.. args.Skip(1)], output, error, overviewSource ?? (() => OverviewSources.CreateDefault()), reportEvents, reportDirectory, services);
 
             case "events":
                 return EventsCommand.Run([.. args.Skip(1)], output, error, eventSource ?? (() => EventSources.CreateDefault()));

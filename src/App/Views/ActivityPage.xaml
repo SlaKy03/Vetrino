@@ -1,0 +1,43 @@
+<UserControl x:Class="Vetrino.App.Views.ActivityPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Vetrino.App.Localization"
+             xmlns:views="clr-namespace:Vetrino.App.Views">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0">
+      <TextBlock Text="{loc:Text Activity.Title}" Style="{StaticResource PageTitle}" />
+      <TextBlock Text="{loc:Text Activity.Intro}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,20,0,0">
+      <Button x:Name="RefreshButton"
+              Content="{loc:Text Activity.Refresh}"
+              Style="{StaticResource PrimaryButton}"
+              Click="OnRefreshClick" />
+      <TextBlock x:Name="PeriodLabel"
+                 Text="{loc:Text Events.PeriodChoice}"
+                 VerticalAlignment="Center"
+                 Foreground="{DynamicResource MutedTextBrush}"
+                 Margin="16,0,8,0" />
+      <StackPanel x:Name="PeriodPanel"
+                  Orientation="Horizontal"
+                  AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}" />
+    </StackPanel>
+
+    <TextBlock x:Name="StatusText"
+               AutomationProperties.LiveSetting="Polite"
+               Grid.Row="2"
+               Style="{StaticResource MutedText}"
+               Margin="0,12,0,0"
+               MinHeight="18" />
+
+    <views:ResultView x:Name="Result" Grid.Row="3" Margin="0,8,0,0" RetryRequested="OnRefreshClick" />
+  </Grid>
+</UserControl>

@@ -76,8 +76,8 @@ public partial class OverviewPage : UserControl
 
         try
         {
-            // The report also holds the event log diagnosis when it has been run.
-            ReportFiles.Save(HtmlReport.Render(overview, null, _session.Events), dialog.FileName, overwrite: true);
+            // The report also holds the event log diagnosis and the repairs of this session when there are any.
+            ReportFiles.Save(HtmlReport.Render(overview, null, _session.Events, _session.Runs), dialog.FileName, overwrite: true);
             StatusText.Text = Text.Format(TextKeys.ReportFileSaved, dialog.FileName);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)

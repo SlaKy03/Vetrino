@@ -4,7 +4,7 @@ namespace Vetrino.Core.Localization;
 /// Stable keys of every user-facing string. A key never changes when its
 /// English text changes, so translations do not break.
 /// </summary>
-public static class TextKeys
+public static partial class TextKeys
 {
     public const string AppTagline = "App.Tagline";
 
@@ -378,5 +378,7 @@ public static class TextKeys
         EventsScanning,
         EventsDone,
         EventsScanFailed,
+        .. RepairKeys(),
+        .. ActivityKeys(),
     ];
 }

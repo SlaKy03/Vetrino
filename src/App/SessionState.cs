@@ -1,5 +1,6 @@
 using Vetrino.Core.Events;
 using Vetrino.Core.Overview;
+using Vetrino.Core.Safety;
 
 namespace Vetrino.App;
 
@@ -9,4 +10,7 @@ internal sealed class SessionState
     public PcOverview? Overview { get; set; }
 
     public EventDiagnosis? Events { get; set; }
+
+    /// <summary>Repairs run in this session, simulated or real, in the order they were run.</summary>
+    public List<RunReport> Runs { get; } = [];
 }
