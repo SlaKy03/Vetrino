@@ -58,8 +58,8 @@ public class EventAnalyzerTests
             EventSamples.At("Microsoft-Windows-Kernel-Power", 41, severity: EventSeverity.Critical));
 
         Assert.Equal(
-            [EventTopic.UnexpectedShutdown, EventTopic.Disk, EventTopic.Service],
-            diagnosis.Findings.Select(f => f.Topic));
+            new[] { EventTopic.UnexpectedShutdown, EventTopic.Disk, EventTopic.Service },
+            diagnosis.Findings.Select(f => f.Topic).ToArray());
     }
 
     [Fact]
@@ -75,7 +75,9 @@ public class EventAnalyzerTests
         var finding = Assert.Single(diagnosis.Findings);
         Assert.Equal(EventTopic.Application, finding.Topic);
         Assert.Equal(4, finding.Count);
-        Assert.Equal(["chrome.exe", "outlook.exe", "winword.exe"], finding.Items.Select(i => i.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            new[] { "chrome.exe", "outlook.exe", "winword.exe" },
+            finding.Items.Select(i => i.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal(2, finding.Items.Single(i => i.Name == "chrome.exe").Count);
     }
 
