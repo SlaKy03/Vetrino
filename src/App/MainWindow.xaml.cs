@@ -52,7 +52,7 @@ public partial class MainWindow : Window
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
         // Checked also fires while the window is being built, before every page exists.
-        if (OverviewView is null || EventsView is null || RepairsView is null)
+        if (OverviewView is null || EventsView is null || RepairsView is null || ActivityView is null)
         {
             return;
         }
@@ -60,5 +60,6 @@ public partial class MainWindow : Window
         OverviewView.Visibility = OverviewNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         EventsView.Visibility = EventsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RepairsView.Visibility = RepairsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        ActivityView.Visibility = ActivityNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 }

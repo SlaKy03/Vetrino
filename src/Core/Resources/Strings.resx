@@ -742,6 +742,40 @@ Commands:
   <data name="Cbs.More" xml:space="preserve">
     <value>{0} more</value>
     <comment>{0} = number of names not shown</comment>
+  <data name="Nav.Activity" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="Activity.Title" xml:space="preserve">
+    <value>Activity log</value>
+  </data>
+  <data name="Activity.Intro" xml:space="preserve">
+    <value>Everything Vetrino has done on this PC, simulated or real, read from its action log. Nothing is changed here.</value>
+  </data>
+  <data name="Activity.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Activity.Empty" xml:space="preserve">
+    <value>Press Refresh to read the activity log.</value>
+  </data>
+  <data name="Activity.Loading" xml:space="preserve">
+    <value>Reading the activity log of the last {0} days…</value>
+    <comment>{0} = number of days</comment>
+  </data>
+  <data name="Activity.Done" xml:space="preserve">
+    <value>{0} runs in the last {1} days.</value>
+    <comment>{0} = number of runs, {1} = number of days</comment>
+  </data>
+  <data name="Activity.None" xml:space="preserve">
+    <value>Nothing was done in the last {0} days.</value>
+    <comment>{0} = number of days</comment>
+  </data>
+  <data name="Activity.Failed" xml:space="preserve">
+    <value>The activity log could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Activity.RunTitle" xml:space="preserve">
+    <value>{0:g} – {1}</value>
+    <comment>{0} = start time of the run, {1} = what was run</comment>
   </data>
   <data name="Repair.Temp.Title" xml:space="preserve">
     <value>Clean temporary files</value>

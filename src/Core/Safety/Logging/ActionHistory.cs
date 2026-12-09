@@ -20,7 +20,11 @@ public static class ActionHistory
     }
 
     /// <summary>Reads the log files of today and of the days before it, so <paramref name="days"/> days are covered.</summary>
-    public static IReadOnlyList<RunReport> Load(JsonLinesActionLog log, int days, DateTimeOffset now)
+    public static IReadOnlyList<RunReport> Load(JsonLinesActionLog log, int days, DateTimeOffset now) =>
+        ToRuns(LoadEntries(log, days, now));
+
+    /// <summary>The entries of the same days as <see cref="Load"/>, oldest first.</summary>
+    public static IReadOnlyList<ActionLogEntry> LoadEntries(JsonLinesActionLog log, int days, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(log);
 
@@ -34,6 +38,6 @@ public static class ActionHistory
             }
         }
 
-        return ToRuns(entries.OrderBy(e => e.Time));
+        return [.. entries.OrderBy(e => e.Time)];
     }
 }
