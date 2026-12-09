@@ -24,8 +24,8 @@ public partial class MainWindow : Window
         // Show the saved choice; the Checked events only react while the window is ready.
         (ThemeManager.Mode switch
         {
-            ThemeMode.Light => ThemeLight,
-            ThemeMode.Dark => ThemeDark,
+            ThemeChoice.Light => ThemeLight,
+            ThemeChoice.Dark => ThemeDark,
             _ => ThemeSystem,
         }).IsChecked = true;
     }
@@ -39,9 +39,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        var mode = ReferenceEquals(sender, ThemeLight) ? ThemeMode.Light
-            : ReferenceEquals(sender, ThemeDark) ? ThemeMode.Dark
-            : ThemeMode.System;
+        var mode = ReferenceEquals(sender, ThemeLight) ? ThemeChoice.Light
+            : ReferenceEquals(sender, ThemeDark) ? ThemeChoice.Dark
+            : ThemeChoice.System;
         if (mode != ThemeManager.Mode)
         {
             ThemeManager.SetMode(mode);

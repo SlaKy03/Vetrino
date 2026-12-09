@@ -18,13 +18,13 @@ public class ThemeSettingTests : IDisposable
 
     [Fact]
     public void Load_MissingFile_FollowsWindows() =>
-        Assert.Equal(ThemeMode.System, ThemeSetting.Load(FilePath));
+        Assert.Equal(ThemeChoice.System, ThemeSetting.Load(FilePath));
 
     [Theory]
-    [InlineData(ThemeMode.System)]
-    [InlineData(ThemeMode.Light)]
-    [InlineData(ThemeMode.Dark)]
-    public void SaveThenLoad_ReturnsTheSameMode(ThemeMode mode)
+    [InlineData(ThemeChoice.System)]
+    [InlineData(ThemeChoice.Light)]
+    [InlineData(ThemeChoice.Dark)]
+    public void SaveThenLoad_ReturnsTheSameMode(ThemeChoice mode)
     {
         Assert.True(ThemeSetting.Save(mode, FilePath));
 
@@ -40,7 +40,7 @@ public class ThemeSettingTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         File.WriteAllText(FilePath, content);
 
-        Assert.Equal(ThemeMode.System, ThemeSetting.Load(FilePath));
+        Assert.Equal(ThemeChoice.System, ThemeSetting.Load(FilePath));
     }
 
     [Fact]
@@ -49,6 +49,6 @@ public class ThemeSettingTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         File.WriteAllText(FilePath, "  dark\r\n");
 
-        Assert.Equal(ThemeMode.Dark, ThemeSetting.Load(FilePath));
+        Assert.Equal(ThemeChoice.Dark, ThemeSetting.Load(FilePath));
     }
 }

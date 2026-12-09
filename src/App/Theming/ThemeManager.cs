@@ -7,7 +7,7 @@ using Vetrino.Core.Settings;
 namespace Vetrino.App.Theming;
 
 /// <summary>
-/// Applies the light or dark palette to the running application. In <see cref="ThemeMode.System"/>
+/// Applies the light or dark palette to the running application. In <see cref="ThemeChoice.System"/>
 /// it follows the Windows setting, also while the app is open.
 /// </summary>
 internal static class ThemeManager
@@ -17,7 +17,7 @@ internal static class ThemeManager
 
     private static bool _dark;
 
-    public static ThemeMode Mode { get; private set; } = ThemeMode.System;
+    public static ThemeChoice Mode { get; private set; } = ThemeChoice.System;
 
     public static bool IsDark => _dark;
 
@@ -31,7 +31,7 @@ internal static class ThemeManager
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
     }
 
-    public static void SetMode(ThemeMode mode)
+    public static void SetMode(ThemeChoice mode)
     {
         Mode = mode;
         ThemeSetting.Save(mode);
@@ -54,7 +54,7 @@ internal static class ThemeManager
 
     private static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {
-        if (Mode == ThemeMode.System && e.Category == UserPreferenceCategory.General)
+        if (Mode == ThemeChoice.System && e.Category == UserPreferenceCategory.General)
         {
             Application.Current?.Dispatcher.Invoke(Apply);
         }
@@ -64,8 +64,8 @@ internal static class ThemeManager
     {
         var dark = Mode switch
         {
-            ThemeMode.Dark => true,
-            ThemeMode.Light => false,
+            ThemeChoice.Dark => true,
+            ThemeChoice.Light => false,
             _ => WindowsPrefersDark(),
         };
 
