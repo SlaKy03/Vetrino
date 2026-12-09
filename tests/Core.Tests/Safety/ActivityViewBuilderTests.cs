@@ -1,0 +1,84 @@
+using System.Globalization;
+using Vetrino.Core.Overview;
+using Vetrino.Core.Safety;
+using Vetrino.Core.Safety.Logging;
+
+namespace Vetrino.Core.Tests.Safety;
+
+public sealed class ActivityViewBuilderTests : IDisposable
+{
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
+    private static readonly DateTimeOffset Now = new(2026, 12, 9, 20, 30, 0, TimeSpan.Zero);
+
+    private readonly TempFolder _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    private static ActionLogEntry Entry(
+        DateTimeOffset time, string run, string action, ChangeOutcome outcome = ChangeOutcome.Applied, ExecutionMode mode = ExecutionMode.Apply) =>
+        new(time, run, action, mode, ChangeKind.RunCommand, "cmd " + run, outcome, null);
+
+    [Fact]
+    public void NoEntries_NoSections()
+    {
+        Assert.Empty(new ActivityViewBuilder(English).Build([]));
+    }
+
+    [Fact]
+    public void OneSectionPerRun_NewestFirst()
+    {
+        var sections = new ActivityViewBuilder(English).Build(
+        [
+            Entry(Now.AddHours(-3), "old", "Old action"),
+            Entry(Now.AddHours(-3), "old", "Old action"),
+            Entry(Now, "new", "New action"),
+        ]);
+
+        Assert.Equal(2, sections.Count);
+        Assert.EndsWith("New action", sections[0].Title, StringComparison.Ordinal);
+        Assert.EndsWith("Old action", sections[1].Title, StringComparison.Ordinal);
+        Assert.Equal(2, sections[1].Rows.Count);
+    }
+
+    [Fact]
+    public void TheTitleStartsWithTheLocalStartTimeOfTheRun()
+    {
+        var section = Assert.Single(new ActivityViewBuilder(English).Build([Entry(Now, "a", "Reset the network")]));
+
+        Assert.Equal($"{Now.ToLocalTime().ToString("g", English)} – Reset the network", section.Title);
+    }
+
+    [Fact]
+    public void TwoRunsOfTheSameAction_HaveDifferentTitles()
+    {
+        var sections = new ActivityViewBuilder(English).Build([Entry(Now.AddHours(-2), "a", "Clean"), Entry(Now, "b", "Clean")]);
+
+        Assert.NotEqual(sections[0].Title, sections[1].Title);
+    }
+
+    [Fact]
+    public void ASimulatedRun_IsMarkedAndFailuresNeedAttention()
+    {
+        var sections = new ActivityViewBuilder(English).Build(
+        [
+            Entry(Now, "sim", "Clean", ChangeOutcome.Simulated, ExecutionMode.Simulate),
+            Entry(Now.AddHours(-1), "bad", "Reset", ChangeOutcome.Failed),
+        ]);
+
+        Assert.EndsWith("Clean (simulation)", sections[0].Title, StringComparison.Ordinal);
+        Assert.Equal(RowLevel.Warning, Assert.Single(sections[1].Rows).Level);
+    }
+
+    [Fact]
+    public void LoadEntries_ReadsTheLastDaysOldestFirst()
+    {
+        var log = new JsonLinesActionLog(_temp.Combine("Logs"));
+        log.Write(Entry(Now.AddDays(-5), "old", "Old"));
+        log.Write(Entry(Now, "today", "Today"));
+        log.Write(Entry(Now.AddDays(-1), "yesterday", "Yesterday"));
+
+        var entries = ActionHistory.LoadEntries(log, 2, Now);
+
+        Assert.Equal(["yesterday", "today"], entries.Select(e => e.RunId));
+    }
+}
