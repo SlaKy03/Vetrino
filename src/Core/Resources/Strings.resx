@@ -88,6 +88,14 @@ Commands:
     <value>{0} changed after the backup was made, so it was left in place with whatever it still holds.</value>
     <comment>{0} = path</comment>
   </data>
+  <data name="Safety.Reason.ThroughLink" xml:space="preserve">
+    <value>It is reached through the link {0}, so where it really is cannot be checked. Use its real path instead.</value>
+    <comment>{0} = path of the folder link or junction</comment>
+  </data>
+  <data name="Safety.Reason.NetworkDrive" xml:space="preserve">
+    <value>{0} is a network drive. Only files on this PC can be deleted.</value>
+    <comment>{0} = drive, for example Z:\</comment>
+  </data>
   <data name="Safety.Kind.DeleteFile" xml:space="preserve">
     <value>Delete file</value>
   </data>

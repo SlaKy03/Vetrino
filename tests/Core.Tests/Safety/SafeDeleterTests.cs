@@ -162,6 +162,31 @@ public sealed class SafeDeleterTests : IDisposable
     }
 
     [Fact]
+    public void APathThroughAFolderLink_IsBlocked()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows links");
+
+        var thesis = _temp.CreateFile(@"Users\Anna\Documents\thesis.docx");
+        var vendor = _temp.Combine("Program Files", "Old Vendor");
+        Directory.CreateDirectory(vendor);
+        try
+        {
+            Directory.CreateSymbolicLink(Path.Combine(vendor, "docs"), Path.GetDirectoryName(thesis)!);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Assert.Skip("Creating links needs administrator rights or developer mode.");
+        }
+
+        var report = Run(ExecutionMode.Apply, true, Path.Combine(vendor, "docs", "thesis.docx"));
+
+        var result = Assert.Single(report.Results);
+        Assert.Equal(ChangeOutcome.Blocked, result.Outcome);
+        Assert.Contains("docs", result.Detail, StringComparison.Ordinal);
+        Assert.True(File.Exists(thesis));
+    }
+
+    [Fact]
     public void RegistryKey_IsExportedThenDeleted()
     {
         _registry.Keys.Add(@"HKCU\Software\Old Vendor");
