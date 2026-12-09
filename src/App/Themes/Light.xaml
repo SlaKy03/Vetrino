@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Catppuccin Latte. Green, warning, error and accent-hover are darkened so text keeps a 4.5:1 contrast. -->
+  <SolidColorBrush x:Key="WindowBrush" Color="#E6E9EF" />
+  <SolidColorBrush x:Key="SidebarBrush" Color="#DCE0E8" />
+  <SolidColorBrush x:Key="SidebarTextBrush" Color="#4C4F69" />
+  <SolidColorBrush x:Key="SidebarMutedBrush" Color="#5C5F77" />
+  <SolidColorBrush x:Key="SidebarTitleBrush" Color="#4C4F69" />
+  <SolidColorBrush x:Key="SidebarHoverBrush" Color="#E6E9EF" />
+  <SolidColorBrush x:Key="SidebarActiveBrush" Color="#CCD0DA" />
+  <SolidColorBrush x:Key="CardBrush" Color="#EFF1F5" />
+  <SolidColorBrush x:Key="CardBorderBrush" Color="#CCD0DA" />
+  <SolidColorBrush x:Key="TextBrush" Color="#4C4F69" />
+  <SolidColorBrush x:Key="MutedTextBrush" Color="#5C5F77" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#1E66F5" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#1957D0" />
+  <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="SecondaryBrush" Color="#EFF1F5" />
+  <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#CCD0DA" />
+  <SolidColorBrush x:Key="SecondaryBorderBrush" Color="#8C8FA1" />
+  <SolidColorBrush x:Key="GoodBrush" Color="#2F7D1F" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#8F5400" />
+  <SolidColorBrush x:Key="ErrorBrush" Color="#B80D32" />
+  <SolidColorBrush x:Key="ErrorSoftBrush" Color="#FAE2E7" />
+  <SolidColorBrush x:Key="MarkTextBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="ProgressTrackBrush" Color="#CCD0DA" />
+</ResourceDictionary>

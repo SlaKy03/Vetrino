@@ -53,6 +53,17 @@ public class HtmlReportTests
     }
 
     [Fact]
+    public void Render_WarningRows_HaveTheStatusWrittenForScreenReaders()
+    {
+        var html = Render(new SampleSource
+        {
+            Security = [new SecurityCheck(SecurityCheckKind.Firewall, SecurityStatus.Warning, "Public")],
+        });
+
+        Assert.Contains("<span class=\"sr\">Needs attention. </span>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Render_WarningsAreCountedAndListed()
     {
         var source = new SampleSource

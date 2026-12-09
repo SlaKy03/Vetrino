@@ -2,50 +2,85 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:Vetrino.App.Localization"
-        Width="960"
-        Height="680"
-        MinWidth="640"
-        MinHeight="420"
-        WindowStartupLocation="CenterScreen">
-  <Grid Margin="24">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
-    </Grid.RowDefinitions>
+        xmlns:views="clr-namespace:Vetrino.App.Views"
+        Width="1040"
+        Height="720"
+        MinWidth="760"
+        MinHeight="480"
+        Background="{DynamicResource WindowBrush}"
+        FontFamily="Segoe UI"
+        WindowStartupLocation="CenterScreen"
+        SourceInitialized="OnSourceInitialized">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="220" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
 
-    <StackPanel Grid.Row="0">
-      <TextBlock Text="{loc:Text Overview.Title}"
-                 FontSize="26"
-                 FontWeight="SemiBold" />
-      <TextBlock Text="{loc:Text Overview.Intro}"
-                 FontSize="13"
-                 Opacity="0.7"
-                 TextWrapping="Wrap"
-                 Margin="0,6,0,0" />
-    </StackPanel>
+    <!-- Sidebar -->
+    <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}">
+      <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Margin="6,8,0,24">
+          <TextBlock Text="Vetrino" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
+          <TextBlock x:Name="VersionText"
+                     FontSize="12"
+                     Foreground="{DynamicResource SidebarMutedBrush}"
+                     Margin="0,2,0,0" />
+        </StackPanel>
 
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,16,0,0">
-      <Button x:Name="ScanButton"
-              Content="{loc:Text Overview.Scan}"
-              Padding="16,6"
-              Click="OnScanClick" />
-      <Button x:Name="SaveButton"
-              Content="{loc:Text Overview.SaveReport}"
-              Padding="16,6"
-              Margin="8,0,0,0"
-              IsEnabled="False"
-              Click="OnSaveClick" />
-    </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom"
+                   Text="{loc:Text App.Tagline}"
+                   FontSize="11"
+                   Foreground="{DynamicResource SidebarMutedBrush}"
+                   TextWrapping="Wrap"
+                   Margin="6,0,6,0" />
 
-    <StackPanel Grid.Row="2" Margin="0,12,0,0">
-      <ProgressBar x:Name="ScanProgress" IsIndeterminate="True" Height="4" Visibility="Collapsed" />
-      <TextBlock x:Name="StatusText" Margin="0,6,0,0" TextWrapping="Wrap" />
-    </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="6,0,6,16">
+          <TextBlock x:Name="ThemeLabel"
+                     Text="{loc:Text Theme.Label}"
+                     FontSize="11"
+                     Foreground="{DynamicResource SidebarMutedBrush}"
+                     Margin="0,0,0,6" />
+          <StackPanel Orientation="Horizontal"
+                      AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}">
+            <RadioButton x:Name="ThemeSystem"
+                         Content="{loc:Text Theme.System}"
+                         Style="{StaticResource SidebarSegmentButton}"
+                         GroupName="Theme"
+                         Checked="OnThemeChecked" />
+            <RadioButton x:Name="ThemeLight"
+                         Content="{loc:Text Theme.Light}"
+                         Style="{StaticResource SidebarSegmentButton}"
+                         GroupName="Theme"
+                         Checked="OnThemeChecked" />
+            <RadioButton x:Name="ThemeDark"
+                         Content="{loc:Text Theme.Dark}"
+                         Style="{StaticResource SidebarSegmentButton}"
+                         GroupName="Theme"
+                         Checked="OnThemeChecked" />
+          </StackPanel>
+        </StackPanel>
 
-    <ScrollViewer Grid.Row="3" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
-      <StackPanel x:Name="SectionsPanel" />
-    </ScrollViewer>
+        <StackPanel>
+          <RadioButton x:Name="OverviewNav"
+                       Content="{loc:Text Nav.Overview}"
+                       Style="{StaticResource NavButton}"
+                       GroupName="Pages"
+                       IsChecked="True"
+                       Checked="OnNavChecked" />
+          <RadioButton x:Name="EventsNav"
+                       Content="{loc:Text Nav.Events}"
+                       Style="{StaticResource NavButton}"
+                       GroupName="Pages"
+                       Checked="OnNavChecked" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Pages: both stay alive so results are kept when switching -->
+    <Grid Grid.Column="1" Margin="32,28,32,24">
+      <views:OverviewPage x:Name="OverviewView" />
+      <views:EventsPage x:Name="EventsView" Visibility="Collapsed" />
+    </Grid>
   </Grid>
 </Window>

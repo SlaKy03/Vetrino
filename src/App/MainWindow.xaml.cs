@@ -1,86 +1,62 @@
-using System.IO;
 using System.Windows;
-using Microsoft.Win32;
+using Vetrino.App.Theming;
 using Vetrino.Core;
 using Vetrino.Core.Localization;
-using Vetrino.Core.Overview;
-using Vetrino.Core.Overview.Report;
+using Vetrino.Core.Settings;
 
 namespace Vetrino.App;
 
 /// <summary>
-/// Main application window: examines the PC in the background and saves the HTML report.
+/// Main application window: a sidebar to switch between pages that share one session.
 /// </summary>
 public partial class MainWindow : Window
 {
-    private PcOverview? _overview;
+    private readonly SessionState _session = new();
 
     public MainWindow()
     {
         InitializeComponent();
         Title = Text.Format(TextKeys.MainWindowTitle, AppInfo.Version);
+        VersionText.Text = AppInfo.Version;
+        OverviewView.Attach(_session);
+        EventsView.Attach(_session);
+
+        // Show the saved choice; the Checked events only react while the window is ready.
+        (ThemeManager.Mode switch
+        {
+            ThemeChoice.Light => ThemeLight,
+            ThemeChoice.Dark => ThemeDark,
+            _ => ThemeSystem,
+        }).IsChecked = true;
     }
 
-    private async void OnScanClick(object sender, RoutedEventArgs e)
+    private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
+
+    private void OnThemeChecked(object sender, RoutedEventArgs e)
     {
-        ScanButton.IsEnabled = false;
-        SaveButton.IsEnabled = false;
-        ScanProgress.Visibility = Visibility.Visible;
-        StatusText.Text = Text.Get(TextKeys.OverviewScanning);
-
-        try
-        {
-            // The scan runs on a worker thread, so the window never freezes.
-            var overview = await Task.Run(() => OverviewCollector.Collect(OverviewSources.CreateDefault()));
-            _overview = overview;
-            var sections = new OverviewViewBuilder().Build(overview);
-            OverviewPanel.Fill(SectionsPanel, sections);
-
-            var attention = sections.Sum(s => s.Rows.Count(r => r.Level == RowLevel.Warning));
-            StatusText.Text = Text.Format(TextKeys.OverviewDone, attention);
-            SaveButton.IsEnabled = true;
-        }
-        catch (Exception ex)
-        {
-            StatusText.Text = Text.Format(TextKeys.OverviewScanFailed, ex.Message);
-        }
-        finally
-        {
-            ScanProgress.Visibility = Visibility.Collapsed;
-            ScanButton.IsEnabled = true;
-        }
-    }
-
-    private void OnSaveClick(object sender, RoutedEventArgs e)
-    {
-        if (_overview is null)
+        if (!IsLoaded && !IsInitialized)
         {
             return;
         }
 
-        var dialog = new SaveFileDialog
+        var mode = ReferenceEquals(sender, ThemeLight) ? ThemeChoice.Light
+            : ReferenceEquals(sender, ThemeDark) ? ThemeChoice.Dark
+            : ThemeChoice.System;
+        if (mode != ThemeManager.Mode)
         {
-            FileName = ReportFiles.SuggestedName(_overview),
-            Filter = Text.Get(TextKeys.OverviewReportFileFilter),
-            DefaultExt = ".html",
-            AddExtension = true,
-            OverwritePrompt = true,
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        };
+            ThemeManager.SetMode(mode);
+        }
+    }
 
-        if (dialog.ShowDialog(this) != true)
+    private void OnNavChecked(object sender, RoutedEventArgs e)
+    {
+        // Checked also fires while the window is being built, before every page exists.
+        if (OverviewView is null || EventsView is null)
         {
             return;
         }
 
-        try
-        {
-            ReportFiles.Save(HtmlReport.Render(_overview), dialog.FileName, overwrite: true);
-            StatusText.Text = Text.Format(TextKeys.ReportFileSaved, dialog.FileName);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
-        {
-            StatusText.Text = Text.Format(TextKeys.OverviewSaveFailed, ex.Message);
-        }
+        OverviewView.Visibility = OverviewNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        EventsView.Visibility = EventsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 }

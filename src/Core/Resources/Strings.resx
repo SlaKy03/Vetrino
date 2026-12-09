@@ -549,4 +549,71 @@ Commands:
   <data name="Cli.Events.InvalidDays" xml:space="preserve">
     <value>--days needs a number from 1 to 365.</value>
   </data>
+  <data name="Nav.Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Nav.Events" xml:space="preserve">
+    <value>Event log</value>
+  </data>
+  <data name="State.ErrorTitle" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="State.Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Overview.Empty" xml:space="preserve">
+    <value>Press “Examine this PC” to read hardware, Windows, disks, memory, startup and security status. Nothing on the PC is changed.</value>
+  </data>
+  <data name="Events.Title" xml:space="preserve">
+    <value>Event log</value>
+  </data>
+  <data name="Events.Intro" xml:space="preserve">
+    <value>Read the Windows event logs and explain in plain words what went wrong: blue screens, unexpected shutdowns, disk, driver and hardware errors.</value>
+  </data>
+  <data name="Events.Scan" xml:space="preserve">
+    <value>Analyze event logs</value>
+  </data>
+  <data name="Events.PeriodChoice" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Events.DaysChoice" xml:space="preserve">
+    <value>{0} days</value>
+    <comment>{0} = number of days</comment>
+  </data>
+  <data name="Events.Empty" xml:space="preserve">
+    <value>Choose a period and press “Analyze event logs”. The logs are only read, nothing on the PC is changed.</value>
+  </data>
+  <data name="Events.Scanning" xml:space="preserve">
+    <value>Reading the event logs of the last {0} days…</value>
+    <comment>{0} = number of days</comment>
+  </data>
+  <data name="Events.Done" xml:space="preserve">
+    <value>Done. Problems found: {0}.</value>
+    <comment>{0} = number of problems</comment>
+  </data>
+  <data name="Events.ScanFailed" xml:space="preserve">
+    <value>The event logs could not be analyzed: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="State.Working" xml:space="preserve">
+    <value>Working</value>
+  </data>
+  <data name="Report.Status.Good" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Report.Status.Warning" xml:space="preserve">
+    <value>Needs attention</value>
+  </data>
+  <data name="Theme.Label" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
 </root>
