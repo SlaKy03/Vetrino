@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - cleanup of temporary files older than one day, through safe deletion with a backup.
 - `repair` command in the console, and a Repairs page in the window with a confirmation dialog, live output and a button to restart as administrator.
 - The HTML report lists what was done: the repairs of the session from the window, or `report --actions <n>` from the console (read from the action log).
+- Quick actions on the overview page (restore point, clean temporary files, check system files): they open the Repairs page and show the full list of changes for confirmation before anything runs.
 - Activity page in the window: everything Vetrino did in the last 7, 30 or 90 days (repairs and deletions, simulated or real), newest first, read from the action log.
 - Event log page in the window, using the same diagnosis as the command line, with a choice of period (7, 30 or 90 days).
 - Light and dark themes (Catppuccin Latte and Mocha, with a few colors darkened for contrast): follows the Windows setting by default, with a manual choice in the sidebar that is remembered.

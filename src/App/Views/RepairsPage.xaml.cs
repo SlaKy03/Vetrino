@@ -21,6 +21,7 @@ public partial class RepairsPage : UserControl
     private readonly List<string> _outputLines = [];
     private readonly List<Button> _repairButtons = [];
     private SessionState _session = new();
+    private bool _busy;
 
     public RepairsPage()
     {
@@ -85,7 +86,16 @@ public partial class RepairsPage : UserControl
 
     private async void OnRepairClick(object sender, RoutedEventArgs e)
     {
-        if (((Button)sender).Tag is not RepairAction(var info, var mode))
+        if (((Button)sender).Tag is RepairAction(var info, var mode))
+        {
+            await StartAsync(info, mode);
+        }
+    }
+
+    /// <summary>Runs a repair as if its button had been pressed. Ignored while another repair is running.</summary>
+    internal async Task StartAsync(RepairInfo info, ExecutionMode mode)
+    {
+        if (_busy)
         {
             return;
         }
@@ -169,6 +179,7 @@ public partial class RepairsPage : UserControl
 
     private void SetBusy(bool busy)
     {
+        _busy = busy;
         foreach (var button in _repairButtons)
         {
             button.IsEnabled = !busy;

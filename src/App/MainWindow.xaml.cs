@@ -2,6 +2,8 @@ using System.Windows;
 using Vetrino.App.Theming;
 using Vetrino.Core;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Repairs;
+using Vetrino.Core.Safety;
 using Vetrino.Core.Settings;
 
 namespace Vetrino.App;
@@ -19,6 +21,7 @@ public partial class MainWindow : Window
         Title = Text.Format(TextKeys.MainWindowTitle, AppInfo.Version);
         VersionText.Text = AppInfo.Version;
         OverviewView.Attach(_session);
+        OverviewView.QuickActionRequested += OnQuickActionRequested;
         EventsView.Attach(_session);
         RepairsView.Attach(_session);
 
@@ -47,6 +50,13 @@ public partial class MainWindow : Window
         {
             ThemeManager.SetMode(mode);
         }
+    }
+
+    private async void OnQuickActionRequested(object? sender, RepairId id)
+    {
+        // Show the Repairs page first, so the confirmation and the progress appear where the user expects them.
+        RepairsNav.IsChecked = true;
+        await RepairsView.StartAsync(RepairCatalog.Get(id), ExecutionMode.Apply);
     }
 
     private void OnNavChecked(object sender, RoutedEventArgs e)

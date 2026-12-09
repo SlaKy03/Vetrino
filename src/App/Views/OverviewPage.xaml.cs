@@ -5,6 +5,7 @@ using Microsoft.Win32;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
 using Vetrino.Core.Overview.Report;
+using Vetrino.Core.Repairs;
 
 namespace Vetrino.App.Views;
 
@@ -17,7 +18,23 @@ public partial class OverviewPage : UserControl
     {
         InitializeComponent();
         Result.ShowEmpty(Text.Get(TextKeys.OverviewEmpty));
+
+        foreach (var id in QuickActions.All)
+        {
+            var button = new Button
+            {
+                Content = RepairCatalog.Get(id).Title,
+                Style = (Style)Application.Current.FindResource("SecondaryButton"),
+                Tag = id,
+                Margin = new Thickness(0, 0, 10, 8),
+            };
+            button.Click += (_, _) => QuickActionRequested?.Invoke(this, id);
+            QuickActionsPanel.Children.Add(button);
+        }
     }
+
+    /// <summary>Raised when the user picks a quick action; the window opens the repair with its confirmation.</summary>
+    internal event EventHandler<RepairId>? QuickActionRequested;
 
     internal void Attach(SessionState session) => _session = session;
 

@@ -567,6 +567,12 @@ Commands:
   <data name="State.Retry" xml:space="preserve">
     <value>Try again</value>
   </data>
+  <data name="Overview.QuickActions" xml:space="preserve">
+    <value>Quick actions</value>
+  </data>
+  <data name="Overview.QuickActionsHint" xml:space="preserve">
+    <value>They open the Repairs page and show the full list of changes before anything runs.</value>
+  </data>
   <data name="Overview.Empty" xml:space="preserve">
     <value>Press “Examine this PC” to read hardware, Windows, disks, memory, startup and security status. Nothing on the PC is changed.</value>
   </data>
