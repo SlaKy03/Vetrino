@@ -50,7 +50,6 @@ public static partial class TextKeys
     public const string RepairsSimulationDone = "Repairs.SimulationDone";
     public const string RepairsCancelled = "Repairs.Cancelled";
     public const string RepairsFailed = "Repairs.Failed";
-    public const string RepairsResultsTitle = "Repairs.ResultsTitle";
     public const string ConfirmTitle = "Confirm.Title";
     public const string ConfirmQuestion = "Confirm.Question";
     public const string ConfirmAccept = "Confirm.Accept";
@@ -106,7 +105,6 @@ public static partial class TextKeys
         RepairsSimulationDone,
         RepairsCancelled,
         RepairsFailed,
-        RepairsResultsTitle,
         ConfirmTitle,
         ConfirmQuestion,
         ConfirmAccept,
