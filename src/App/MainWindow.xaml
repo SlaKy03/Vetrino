@@ -21,7 +21,7 @@
     <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}">
       <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Top" Margin="6,8,0,24">
-          <TextBlock Text="Vetrino" FontSize="22" FontWeight="SemiBold" Foreground="White" />
+          <TextBlock Text="Vetrino" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
           <TextBlock x:Name="VersionText"
                      FontSize="12"
                      Foreground="{DynamicResource SidebarMutedBrush}"
