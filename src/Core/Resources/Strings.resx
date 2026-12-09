@@ -724,6 +724,25 @@ Commands:
     <value>System Restore is not available: {0}</value>
     <comment>{0} = error message</comment>
   </data>
+  <data name="Cbs.Repaired" xml:space="preserve">
+    <value>Repaired {0} corrupted file(s): {1}.</value>
+    <comment>{0} = number of files, {1} = file names</comment>
+  </data>
+  <data name="Cbs.NotRepaired" xml:space="preserve">
+    <value>Could not repair {0} file(s): {1}. Run the component store repair (DISM), then check the system files again.</value>
+    <comment>{0} = number of files, {1} = file names</comment>
+  </data>
+  <data name="Cbs.NothingListed" xml:space="preserve">
+    <value>CBS.log lists no corrupted files for this run.</value>
+  </data>
+  <data name="Cbs.Unreadable" xml:space="preserve">
+    <value>CBS.log could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Cbs.More" xml:space="preserve">
+    <value>{0} more</value>
+    <comment>{0} = number of names not shown</comment>
+  </data>
   <data name="Repair.Temp.Title" xml:space="preserve">
     <value>Clean temporary files</value>
   </data>

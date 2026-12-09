@@ -12,6 +12,11 @@ public static partial class TextKeys
     public const string RestorePointNotCreated = "RestorePoint.NotCreated";
     public const string RestorePointRefused = "RestorePoint.Refused";
     public const string RestorePointUnavailable = "RestorePoint.Unavailable";
+    public const string CbsRepaired = "Cbs.Repaired";
+    public const string CbsNotRepaired = "Cbs.NotRepaired";
+    public const string CbsNothingListed = "Cbs.NothingListed";
+    public const string CbsUnreadable = "Cbs.Unreadable";
+    public const string CbsMore = "Cbs.More";
     public const string SafetyReasonNotWindows = "Safety.Reason.NotWindows";
     public const string SafetyReasonNeedsAdmin = "Safety.Reason.NeedsAdmin";
     public const string SafetyReasonProgramMissing = "Safety.Reason.ProgramMissing";
@@ -73,6 +78,11 @@ public static partial class TextKeys
         RestorePointNotCreated,
         RestorePointRefused,
         RestorePointUnavailable,
+        CbsRepaired,
+        CbsNotRepaired,
+        CbsNothingListed,
+        CbsUnreadable,
+        CbsMore,
         SafetyKindRunCommand,
         SafetyKindRenameFolder,
         SafetyReasonNotWindows,

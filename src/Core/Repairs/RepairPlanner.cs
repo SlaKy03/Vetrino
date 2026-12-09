@@ -1,4 +1,5 @@
 using Vetrino.Core.Localization;
+using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Repairs.RestorePoints;
 using Vetrino.Core.Safety;
@@ -31,13 +32,15 @@ public sealed class RepairPlanner
     private readonly SafeDeleter _deleter;
     private readonly TimeProvider _time;
     private readonly IRestorePointService _restorePoints;
+    private readonly ICbsLogReader _cbsLog;
 
     public RepairPlanner(
         RepairEnvironment environment,
         ICommandExecutor executor,
         SafeDeleter deleter,
         TimeProvider? time = null,
-        IRestorePointService? restorePoints = null)
+        IRestorePointService? restorePoints = null,
+        ICbsLogReader? cbsLog = null)
     {
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(executor);
@@ -48,6 +51,7 @@ public sealed class RepairPlanner
         _deleter = deleter;
         _time = time ?? TimeProvider.System;
         _restorePoints = restorePoints ?? new UnavailableRestorePointService();
+        _cbsLog = cbsLog ?? new FileCbsLogReader(Path.Combine(environment.WindowsDirectory, "Logs", "CBS", "CBS.log"));
     }
 
     /// <summary>A planner for the running system, deleting through the given safety services.</summary>
@@ -67,7 +71,7 @@ public sealed class RepairPlanner
         return new ActionPlan(title, id switch
         {
             RepairId.RestorePoint => [new RestorePointChange(Text.Get(TextKeys.RepairRestorePointName), _restorePoints, _environment)],
-            RepairId.SystemFiles => [Command("sfc.exe", "/scannow", onOutput)],
+            RepairId.SystemFiles => [new SfcChange(Command("sfc.exe", "/scannow", onOutput), _cbsLog, _time)],
             RepairId.ComponentStore => ComponentStore(onOutput),
             RepairId.WindowsUpdate => WindowsUpdate(onOutput),
             RepairId.DnsCache => [Command("ipconfig.exe", "/flushdns", onOutput)],

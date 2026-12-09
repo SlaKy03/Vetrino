@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Restore point: a repair that asks Windows for a System Restore point before the others (`repair restore`, and a card in the window). It checks that Windows really created the point, because Windows silently skips a second one within 24 hours.
+- The system file check (SFC) now ends with a summary read from `CBS.log`: which corrupted files were repaired and which could not be (the log is only read, and an unreadable log never fails the repair).
 - Basic repairs, each one planned, simulated, confirmed and logged through the safety foundations:
   - system file check (SFC) and component store repair (DISM: check, scan, restore);
   - Windows Update reset (stops the update services, renames `SoftwareDistribution` and `catroot2` to `.bak`, starts the services);
