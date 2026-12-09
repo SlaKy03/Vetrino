@@ -1,4 +1,5 @@
 using Vetrino.Core.Repairs;
+using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Safety;
 
 namespace Vetrino.Core.Tests.Repairs;
