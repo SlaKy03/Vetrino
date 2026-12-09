@@ -47,9 +47,16 @@ The same logic is available from the console:
 vetrino-cli help
 vetrino-cli version
 vetrino-cli overview
-vetrino-cli report [--output <file>] [--force]
+vetrino-cli events [--days <n>]
+vetrino-cli report [--output <file>] [--force] [--days <n>] [--no-events]
 vetrino-cli delete <file, folder or registry key>... [--apply]
 ```
+
+`events` and `overview` only read: nothing on the PC is changed. `events` reads
+the System and Application event logs of the last 30 days (or `--days`) and
+explains blue screens, unexpected shutdowns, disk, driver, graphics and hardware
+errors, crashing programs and failed services, plus errors that keep coming back.
+`report` includes the same diagnosis unless `--no-events` is given.
 
 `delete` only shows what would change. With `--apply` it lists the changes,
 asks you to type `yes`, saves a backup (`.zip` for files and folders, `.reg`

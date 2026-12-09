@@ -82,6 +82,25 @@ All of it lives in `src/Core/Safety`:
   day in `%LOCALAPPDATA%\Vetrino\Logs`; backups go to
   `%LOCALAPPDATA%\Vetrino\Backups`. Both folders are protected.
 
+### How the event log diagnosis is organized
+
+All of it lives in `src/Core/Events` and only reads:
+
+- `IEventSource` supplies warnings, errors and critical events. The Windows
+  implementation reads the System and Application logs with a filtered query,
+  newest first, at most 20,000 events per log, and never writes or clears them.
+- `EventRules` maps a provider and an event id to a topic (blue screen,
+  unexpected shutdown, disk, hardware, driver, graphics, service, program, update).
+  `StopCodes` holds the common blue screen codes with a name and a probable cause.
+  Stop codes and program names are taken from the event text with language
+  independent patterns; when the text cannot be read the provider and id are shown.
+- `EventAnalyzer` groups the events into findings and lists errors that no rule
+  explains but that appear at least three times as recurring (known noise such as
+  DCOM 10016 is ignored). It is pure, so it is tested with fake events.
+- `EventsViewBuilder` produces the same sections and rows as the overview, so the
+  window, the console and the HTML report show the same text from `.resx`.
+- A log that cannot be read is reported as a problem and the other log is still used.
+
 ## Technical choices
 
 - **Language and UI**: C# with WPF on **.NET 10** (LTS, supported until
@@ -152,6 +171,7 @@ All of it lives in `src/Core/Safety`:
 4. First feature: PC overview and HTML report.
 5. **Release 0.1**: published by GitHub Actions with the `.exe` and its SHA-256,
    tested on a real PC.
-6. Next features one at a time: event log diagnosis, basic repairs, programs.
+6. Next features one at a time: event log diagnosis (done: `Core`, command line
+   and HTML report; the window will get its own page), basic repairs, programs.
 7. Visibility and signing: README with screenshots and a short video, winget,
    then code signing.
