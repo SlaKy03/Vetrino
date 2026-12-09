@@ -33,7 +33,7 @@ Commands:
   overview   Show hardware, Windows, disks, memory, startup and security status.
              Read-only: nothing is changed.
   repair [&lt;name&gt; [--apply]]
-             Basic repairs: sfc, dism, update, dns, network, temp.
+             Basic repairs: restore, sfc, dism, update, dns, network, temp.
              Without a name it lists them. Without --apply it only shows what
              would run. With --apply it asks for confirmation. Needs a console
              run as administrator.
@@ -725,6 +725,9 @@ Commands:
   <data name="RestorePoint.Refused" xml:space="preserve">
     <value>Windows refused to create a restore point (code {0}).</value>
     <comment>{0} = return code of System Restore</comment>
+  </data>
+  <data name="RestorePoint.TurnedOff" xml:space="preserve">
+    <value>System Restore is turned off on this PC. Turn on System Protection for the system drive (System Properties, System Protection) and try again.</value>
   </data>
   <data name="RestorePoint.Unavailable" xml:space="preserve">
     <value>System Restore is not available: {0}</value>

@@ -32,7 +32,18 @@ public sealed class SfcChange : IChange
     {
         // The log time is local; start a little earlier in case the clock and the file differ by a second.
         var start = _time.GetLocalNow().DateTime.AddSeconds(-2);
-        var detail = _command.Apply();
+        string? detail;
+        try
+        {
+            detail = _command.Apply();
+        }
+        catch (InvalidOperationException ex) when (ex.InnerException is null)
+        {
+            // SFC ended with an error code. When it found files it could not repair, the log says which:
+            // that is the most useful part of the result, so it goes with the failure too.
+            throw new InvalidOperationException($"{ex.Message} {Describe(start)}".TrimEnd(), ex);
+        }
+
         return $"{detail} {Describe(start)}".TrimEnd();
     }
 

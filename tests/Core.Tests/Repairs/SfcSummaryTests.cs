@@ -1,5 +1,6 @@
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Cbs;
+using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Safety;
 using Vetrino.Core.Tests.Safety;
 
@@ -66,6 +67,20 @@ public sealed class SfcSummaryTests : IDisposable
         var result = Assert.Single(report.Results);
         Assert.Equal(ChangeOutcome.Applied, result.Outcome);
         Assert.Contains("locked", result.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WhenSfcFails_TheFailureStillListsTheFilesFromTheLog()
+    {
+        var executor = new FakeExecutor { Handler = _ => new CommandResult(1, "Windows Resource Protection found corrupt files but was unable to fix some of them.") };
+        var log = new FakeCbsLog { Lines = [Line("[SR] Cannot repair member file [l:3{2}]\"b.dll\" of X, hash mismatch")] };
+        using var fixture = new RepairFixture(executor: executor, time: new FixedTime(Now), cbsLog: log);
+
+        var result = Assert.Single(fixture.Run(RepairId.SystemFiles, ExecutionMode.Apply).Results);
+
+        Assert.Equal(ChangeOutcome.Failed, result.Outcome);
+        Assert.Contains("unable to fix", result.Detail, StringComparison.Ordinal);
+        Assert.Contains("b.dll", result.Detail, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -12,6 +12,7 @@ public static partial class TextKeys
     public const string RestorePointNotCreated = "RestorePoint.NotCreated";
     public const string RestorePointRefused = "RestorePoint.Refused";
     public const string RestorePointUnavailable = "RestorePoint.Unavailable";
+    public const string RestorePointTurnedOff = "RestorePoint.TurnedOff";
     public const string CbsRepaired = "Cbs.Repaired";
     public const string CbsNotRepaired = "Cbs.NotRepaired";
     public const string CbsNothingListed = "Cbs.NothingListed";
@@ -78,6 +79,7 @@ public static partial class TextKeys
         RestorePointNotCreated,
         RestorePointRefused,
         RestorePointUnavailable,
+        RestorePointTurnedOff,
         CbsRepaired,
         CbsNotRepaired,
         CbsNothingListed,

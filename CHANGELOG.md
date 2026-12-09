@@ -28,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New look for the window: shared theme, cards for each section, clear states for empty, working and failed.
 - The saved report includes the event log diagnosis when it has been run in the same session.
+- The CBS.log summary reads the file names in every form Windows writes them (double quotes, single quotes, plain paths) and also lists files that "could not be reprojected".
+- When SFC itself ends with an error, the failure still lists the files that could not be repaired.
+- A restore point refused because System Restore is turned off says so and how to turn it on.
+
+### Fixed
+
+- Overview: 32-bit programs started from `HKLM\...\WOW6432Node\...\Run` that were disabled in Task Manager were shown as enabled (their flag is kept in `StartupApproved\Run32`).
+- Console help: the list of repairs now includes `restore`.
 
 ## [0.1.0] - 2026-12-09
 

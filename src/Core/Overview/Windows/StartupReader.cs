@@ -10,13 +10,16 @@ internal static class StartupReader
     private const string RunKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
     private const string RunKey32 = @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedRunKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+
+    /// <summary>Task Manager keeps the flags of the 32-bit Run key (WOW6432Node) apart, in Run32.</summary>
+    private const string ApprovedRunKey32 = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32";
     private const string ApprovedFolderKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder";
 
     public static IReadOnlyList<StartupItem> Read()
     {
         var items = new List<StartupItem>();
         ReadRunKey(items, Registry.LocalMachine, "HKLM", RunKey, ApprovedRunKey, StartupScope.Machine);
-        ReadRunKey(items, Registry.LocalMachine, "HKLM", RunKey32, ApprovedRunKey, StartupScope.Machine);
+        ReadRunKey(items, Registry.LocalMachine, "HKLM", RunKey32, ApprovedRunKey32, StartupScope.Machine);
         ReadRunKey(items, Registry.CurrentUser, "HKCU", RunKey, ApprovedRunKey, StartupScope.User);
         ReadFolder(items, Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), Registry.LocalMachine, StartupScope.Machine);
         ReadFolder(items, Environment.GetFolderPath(Environment.SpecialFolder.Startup), Registry.CurrentUser, StartupScope.User);

@@ -21,6 +21,9 @@ public sealed class WindowsRestorePointService : IRestorePointService
     /// <summary>BEGIN_SYSTEM_CHANGE: the point is created at once.</summary>
     private const uint BeginSystemChange = 100;
 
+    /// <summary>ERROR_SERVICE_DISABLED: System Restore is turned off.</summary>
+    private const uint ServiceDisabled = 1058;
+
     public RestorePointResult Create(string description)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
@@ -42,6 +45,11 @@ public sealed class WindowsRestorePointService : IRestorePointService
             }
 
             var code = Convert.ToUInt32(raw, CultureInfo.InvariantCulture);
+            if (code == ServiceDisabled)
+            {
+                return RestorePointResult.Failure(Text.Get(TextKeys.RestorePointTurnedOff));
+            }
+
             if (code != 0)
             {
                 return RestorePointResult.Failure(Text.Format(TextKeys.RestorePointRefused, code));
