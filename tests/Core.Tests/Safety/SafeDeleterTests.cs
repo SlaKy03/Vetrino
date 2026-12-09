@@ -134,6 +134,7 @@ public sealed class SafeDeleterTests : IDisposable
 
         Assert.Equal(ChangeOutcome.Failed, Assert.Single(report.Results).Outcome);
         Assert.True(File.Exists(file));
+        Assert.Empty(Backups("*.zip"));
     }
 
     [Fact]

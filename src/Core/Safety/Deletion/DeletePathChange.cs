@@ -49,10 +49,19 @@ public sealed class DeletePathChange : IChange
         var isLink = FileSystemOperations.IsLink(item);
 
         var zipPath = _backups.NewFile(Path.GetFileName(Target), ".zip");
-        FileSystemOperations.Backup(item, zipPath);
-        FileSystemOperations.Delete(item);
+        var saved = FileSystemOperations.Backup(item, zipPath);
 
         var detail = Text.Format(TextKeys.SafetyDetailBackup, zipPath);
+        try
+        {
+            FileSystemOperations.Delete(saved);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Part of a folder may already be gone: say where its backup is.
+            throw new IOException($"{ex.Message} {detail}.", ex);
+        }
+
         return isLink ? $"{detail}. {Text.Get(TextKeys.SafetyDetailLinkOnly)}" : detail;
     }
 
