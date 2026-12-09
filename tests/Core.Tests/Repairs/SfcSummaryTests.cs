@@ -43,7 +43,7 @@ public sealed class SfcSummaryTests : IDisposable
     [Fact]
     public void Detail_SaysSoWhenTheLogListsNothing()
     {
-        var detail = Assert.Single(RunSfc(new FakeCbsLog())).Detail;
+        var detail = Assert.Single(RunSfc(new FakeCbsLog()).Results).Detail;
 
         Assert.Contains("lists no corrupted files", detail, StringComparison.Ordinal);
     }
@@ -84,7 +84,7 @@ public sealed class SfcSummaryTests : IDisposable
     {
         var lines = Enumerable.Range(1, 13).Select(i => Line($"[SR] Cannot repair member file [l:1{{1}}]\"f{i}.dll\" of X")).ToArray();
 
-        var detail = Assert.Single(RunSfc(new FakeCbsLog { Lines = lines })).Detail;
+        var detail = Assert.Single(RunSfc(new FakeCbsLog { Lines = lines }).Results).Detail;
 
         Assert.Contains("f10.dll", detail, StringComparison.Ordinal);
         Assert.DoesNotContain("f11.dll", detail, StringComparison.Ordinal);
