@@ -1,5 +1,6 @@
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Execution;
+using Vetrino.Core.Repairs.RestorePoints;
 using Vetrino.Core.Safety;
 using Vetrino.Core.Safety.Protection;
 using Vetrino.Core.Tests.Safety;
@@ -28,12 +29,27 @@ internal sealed class FakeExecutor : ICommandExecutor
     }
 }
 
+/// <summary>Records the restore points it is asked for instead of asking Windows.</summary>
+internal sealed class FakeRestorePoints : IRestorePointService
+{
+    public List<string> Requests { get; } = [];
+
+    /// <summary>Null means the point is created.</summary>
+    public string? Problem { get; init; }
+
+    public RestorePointResult Create(string description)
+    {
+        Requests.Add(description);
+        return Problem is null ? RestorePointResult.Success(42) : RestorePointResult.Failure(Problem);
+    }
+}
+
 /// <summary>A fake Windows folder with empty tools in it, a user Temp folder and safe deletion over them.</summary>
 internal sealed class RepairFixture : IDisposable
 {
     private static readonly string[] Tools = ["sfc.exe", "dism.exe", "net.exe", "ipconfig.exe", "netsh.exe"];
 
-    public RepairFixture(bool administrator = true, bool windows = true, FakeExecutor? executor = null, TimeProvider? time = null)
+    public RepairFixture(bool administrator = true, bool windows = true, FakeExecutor? executor = null, TimeProvider? time = null, FakeRestorePoints? restorePoints = null)
     {
         foreach (var tool in Tools)
         {
@@ -54,7 +70,8 @@ internal sealed class RepairFixture : IDisposable
         };
         Executor = executor ?? new FakeExecutor();
         Safety = SafetyServices.Create(Temp.Combine("Data"), new PathEnvironment { WindowsDirectory = Temp.Combine("Windows") }, new FakeRegistryStore());
-        Planner = new RepairPlanner(Environment, Executor, Safety.Deleter, time);
+        RestorePoints = restorePoints ?? new FakeRestorePoints();
+        Planner = new RepairPlanner(Environment, Executor, Safety.Deleter, time, RestorePoints);
     }
 
     public TempFolder Temp { get; } = new();
@@ -64,6 +81,8 @@ internal sealed class RepairFixture : IDisposable
     public FakeExecutor Executor { get; }
 
     public SafetyServices Safety { get; }
+
+    public FakeRestorePoints RestorePoints { get; }
 
     public RepairPlanner Planner { get; }
 

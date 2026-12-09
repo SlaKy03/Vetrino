@@ -12,4 +12,7 @@ public enum ChangeKind
 
     /// <summary>Renames a folder so that Windows creates it again, without deleting anything.</summary>
     RenameFolder,
+
+    /// <summary>Creates a System Restore point, so the user can go back after a repair.</summary>
+    CreateRestorePoint,
 }

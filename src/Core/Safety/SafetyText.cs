@@ -12,6 +12,7 @@ public static class SafetyText
         ChangeKind.DeleteRegistryKey => TextKeys.SafetyKindDeleteRegistryKey,
         ChangeKind.RunCommand => TextKeys.SafetyKindRunCommand,
         ChangeKind.RenameFolder => TextKeys.SafetyKindRenameFolder,
+        ChangeKind.CreateRestorePoint => TextKeys.SafetyKindCreateRestorePoint,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     });
 

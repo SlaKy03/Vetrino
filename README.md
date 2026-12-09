@@ -65,7 +65,7 @@ for registry keys) and then deletes. Protected locations, such as Windows,
 Program Files itself, user profiles and personal folders, are always skipped.
 Every action is recorded in `%LOCALAPPDATA%\Vetrino\Logs`.
 
-`repair` lists the basic repairs: `sfc`, `dism`, `update` (reset Windows Update),
+`repair` lists the basic repairs: `restore` (create a System Restore point), `sfc`, `dism`, `update` (reset Windows Update),
 `dns`, `network` (DNS, Winsock and TCP/IP reset) and `temp` (old temporary files).
 Like `delete`, it only shows what would run unless `--apply` is given, and then asks
 you to type `yes`. The commands need a console run as administrator, and their output

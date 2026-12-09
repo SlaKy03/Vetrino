@@ -696,6 +696,34 @@ Commands:
   <data name="Repair.Network.Warning" xml:space="preserve">
     <value>Manual TCP/IP settings such as a static IP address or DNS servers may be lost: note them down first.</value>
   </data>
+  <data name="Safety.Kind.CreateRestorePoint" xml:space="preserve">
+    <value>Create restore point</value>
+  </data>
+  <data name="Repair.RestorePoint.Title" xml:space="preserve">
+    <value>Create a restore point</value>
+  </data>
+  <data name="Repair.RestorePoint.Text" xml:space="preserve">
+    <value>Asks Windows to save a System Restore point, so you can go back from Windows settings if a repair goes wrong. Nothing on the PC is changed. Windows normally creates only one point every 24 hours, and System Protection must be turned on for the system drive.</value>
+  </data>
+  <data name="Repair.RestorePoint.Name" xml:space="preserve">
+    <value>Vetrino restore point</value>
+    <comment>Name shown in the list of restore points of Windows</comment>
+  </data>
+  <data name="RestorePoint.Created" xml:space="preserve">
+    <value>Restore point created (number {0}).</value>
+    <comment>{0} = sequence number given by Windows</comment>
+  </data>
+  <data name="RestorePoint.NotCreated" xml:space="preserve">
+    <value>Windows did not create a restore point. It allows one every 24 hours, and System Protection must be turned on for the system drive.</value>
+  </data>
+  <data name="RestorePoint.Refused" xml:space="preserve">
+    <value>Windows refused to create a restore point (code {0}).</value>
+    <comment>{0} = return code of System Restore</comment>
+  </data>
+  <data name="RestorePoint.Unavailable" xml:space="preserve">
+    <value>System Restore is not available: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
   <data name="Repair.Temp.Title" xml:space="preserve">
     <value>Clean temporary files</value>
   </data>

@@ -35,6 +35,7 @@ public class RepairCatalogTests
     [InlineData("SFC", RepairId.SystemFiles)]
     [InlineData(" network ", RepairId.Network)]
     [InlineData("temp", RepairId.TempFiles)]
+    [InlineData("restore", RepairId.RestorePoint)]
     public void Find_IgnoresCaseAndSpaces(string typed, RepairId expected)
     {
         Assert.Equal(expected, RepairCatalog.Find(typed)?.Id);

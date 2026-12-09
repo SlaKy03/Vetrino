@@ -1,4 +1,6 @@
+using Vetrino.Core.Localization;
 using Vetrino.Core.Repairs.Execution;
+using Vetrino.Core.Repairs.RestorePoints;
 using Vetrino.Core.Safety;
 using Vetrino.Core.Safety.Deletion;
 
@@ -28,8 +30,14 @@ public sealed class RepairPlanner
     private readonly ICommandExecutor _executor;
     private readonly SafeDeleter _deleter;
     private readonly TimeProvider _time;
+    private readonly IRestorePointService _restorePoints;
 
-    public RepairPlanner(RepairEnvironment environment, ICommandExecutor executor, SafeDeleter deleter, TimeProvider? time = null)
+    public RepairPlanner(
+        RepairEnvironment environment,
+        ICommandExecutor executor,
+        SafeDeleter deleter,
+        TimeProvider? time = null,
+        IRestorePointService? restorePoints = null)
     {
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(executor);
@@ -39,13 +47,17 @@ public sealed class RepairPlanner
         _executor = executor;
         _deleter = deleter;
         _time = time ?? TimeProvider.System;
+        _restorePoints = restorePoints ?? new UnavailableRestorePointService();
     }
 
     /// <summary>A planner for the running system, deleting through the given safety services.</summary>
     public static RepairPlanner CreateDefault(SafetyServices safety)
     {
         ArgumentNullException.ThrowIfNull(safety);
-        return new RepairPlanner(RepairEnvironment.FromSystem(), new ProcessCommandExecutor(), safety.Deleter);
+        IRestorePointService restorePoints = OperatingSystem.IsWindows()
+            ? new WindowsRestorePointService()
+            : new UnavailableRestorePointService();
+        return new RepairPlanner(RepairEnvironment.FromSystem(), new ProcessCommandExecutor(), safety.Deleter, restorePoints: restorePoints);
     }
 
     /// <summary>Plans a repair. <paramref name="onOutput"/> receives the output of its commands while they run.</summary>
@@ -54,6 +66,7 @@ public sealed class RepairPlanner
         var title = RepairCatalog.Get(id).Title;
         return new ActionPlan(title, id switch
         {
+            RepairId.RestorePoint => [new RestorePointChange(Text.Get(TextKeys.RepairRestorePointName), _restorePoints, _environment)],
             RepairId.SystemFiles => [Command("sfc.exe", "/scannow", onOutput)],
             RepairId.ComponentStore => ComponentStore(onOutput),
             RepairId.WindowsUpdate => WindowsUpdate(onOutput),
