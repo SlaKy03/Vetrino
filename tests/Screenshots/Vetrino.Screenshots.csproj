@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Renders the main window with made-up sample data and saves PNG files. Used by CI only. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Vetrino.Screenshots</RootNamespace>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- The app project is a self-contained exe; referencing it from here is intended. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/App/Vetrino.App.csproj" />
+    <ProjectReference Include="../../src/Core/Vetrino.Core.csproj" />
+  </ItemGroup>
+
+</Project>

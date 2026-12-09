@@ -21,6 +21,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Vetrino.Screenshots" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../Core/Vetrino.Core.csproj" />
   </ItemGroup>
 

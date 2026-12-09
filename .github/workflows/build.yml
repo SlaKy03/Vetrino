@@ -64,3 +64,33 @@ jobs:
             publish/Vetrino.exe.sha256
           if-no-files-found: error
           retention-days: 30
+
+  screenshots:
+    # Draws the real window with made-up sample data, so a change to the look can be checked
+    # without a Windows PC. Nothing is read from the runner.
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Take screenshots
+        run: >
+          dotnet run
+          --project tests/Screenshots/Vetrino.Screenshots.csproj
+          --configuration Release
+          -- screenshots
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: Vetrino-screenshots
+          path: screenshots/*.png
+          if-no-files-found: error
+          retention-days: 30
