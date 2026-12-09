@@ -23,14 +23,14 @@
           <TextBlock Text="Vetrino" FontSize="22" FontWeight="SemiBold" Foreground="White" />
           <TextBlock x:Name="VersionText"
                      FontSize="12"
-                     Foreground="{StaticResource MutedTextBrush}"
+                     Foreground="{StaticResource SidebarMutedBrush}"
                      Margin="0,2,0,0" />
         </StackPanel>
 
         <TextBlock DockPanel.Dock="Bottom"
                    Text="{loc:Text App.Tagline}"
                    FontSize="11"
-                   Foreground="{StaticResource MutedTextBrush}"
+                   Foreground="{StaticResource SidebarMutedBrush}"
                    TextWrapping="Wrap"
                    Margin="6,0,6,0" />
 

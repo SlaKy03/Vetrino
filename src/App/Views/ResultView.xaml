@@ -16,8 +16,9 @@
     <!-- Work in progress -->
     <Border x:Name="LoadingState" Style="{StaticResource Card}" Padding="32,40" Visibility="Collapsed">
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="360">
-        <ProgressBar IsIndeterminate="True" Height="4" />
+        <ProgressBar IsIndeterminate="True" Height="4" AutomationProperties.Name="{loc:Text State.Working}" />
         <TextBlock x:Name="LoadingText"
+                   AutomationProperties.LiveSetting="Polite"
                    Style="{StaticResource MutedText}"
                    FontSize="14"
                    TextAlignment="Center"
@@ -38,6 +39,7 @@
                    Style="{StaticResource CardTitle}"
                    Foreground="{StaticResource ErrorBrush}" />
         <TextBlock x:Name="ErrorText"
+                   AutomationProperties.LiveSetting="Assertive"
                    TextWrapping="Wrap"
                    Foreground="{StaticResource TextBrush}"
                    Margin="0,8,0,0" />

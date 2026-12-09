@@ -28,6 +28,7 @@ public static class HtmlReport
         .good td { color: #176b2c; }
         .warn td, .warn th { background: #fff4d6; }
         .warn td { color: #7a4b00; }
+        .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         .mark { display: inline-block; width: 1.2em; font-weight: 700; }
         .attention { background: #fff4d6; border-left: .35rem solid #d98e00; padding: .75rem 1rem; border-radius: .5rem; margin-top: 1rem; }
         .attention ul { margin: .4rem 0 0; padding-left: 1.2rem; }
@@ -76,7 +77,7 @@ public static class HtmlReport
 
         foreach (var section in sections)
         {
-            AppendSection(html, section);
+            AppendSection(html, section, culture);
         }
 
         html.Append("</main>\n<footer>\n<p>").Append(Encode(Text.Get(TextKeys.ReportFooter, culture))).Append("</p>\n</footer>\n</body>\n</html>\n");
@@ -105,23 +106,25 @@ public static class HtmlReport
         html.Append("</ul>\n</div>\n");
     }
 
-    private static void AppendSection(StringBuilder html, ViewSection section)
+    private static void AppendSection(StringBuilder html, ViewSection section, CultureInfo culture)
     {
         html.Append("<section>\n<h2>").Append(Encode(section.Title)).Append("</h2>\n<table>\n");
         foreach (var row in section.Rows)
         {
-            var (css, mark) = row.Level switch
+            var (css, mark, statusKey) = row.Level switch
             {
-                RowLevel.Good => ("good", "✓"),
-                RowLevel.Warning => ("warn", "!"),
-                _ => (string.Empty, string.Empty),
+                RowLevel.Good => ("good", "✓", TextKeys.ReportStatusGood),
+                RowLevel.Warning => ("warn", "!", TextKeys.ReportStatusWarning),
+                _ => (string.Empty, string.Empty, string.Empty),
             };
 
             html.Append(css.Length == 0 ? "<tr>" : $"<tr class=\"{css}\">");
             html.Append("<th scope=\"row\">").Append(Encode(row.Label)).Append("</th><td>");
             if (mark.Length > 0)
             {
+                // The mark is only a picture: the status is also written for screen readers.
                 html.Append("<span class=\"mark\" aria-hidden=\"true\">").Append(mark).Append("</span>");
+                html.Append("<span class=\"sr\">").Append(Encode(Text.Get(statusKey, culture))).Append(". </span>");
             }
 
             html.Append(Encode(row.Value)).Append("</td></tr>\n");

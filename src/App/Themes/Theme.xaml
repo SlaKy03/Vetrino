@@ -10,7 +10,8 @@
   <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
   <SolidColorBrush x:Key="CardBorderBrush" Color="#E5E7EB" />
   <SolidColorBrush x:Key="TextBrush" Color="#111827" />
-  <SolidColorBrush x:Key="MutedTextBrush" Color="#6B7280" />
+  <SolidColorBrush x:Key="MutedTextBrush" Color="#4B5563" />
+  <SolidColorBrush x:Key="SidebarMutedBrush" Color="#9CA3AF" />
   <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
   <SolidColorBrush x:Key="AccentHoverBrush" Color="#1D4ED8" />
   <SolidColorBrush x:Key="SecondaryBrush" Color="#FFFFFF" />
@@ -55,6 +56,7 @@
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="18,8" />
+    <Setter Property="MinHeight" Value="36" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
@@ -84,7 +86,7 @@
   <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
     <Setter Property="Background" Value="{StaticResource SecondaryBrush}" />
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-    <Setter Property="BorderBrush" Value="#D1D5DB" />
+    <Setter Property="BorderBrush" Value="#6B7280" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">

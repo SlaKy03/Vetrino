@@ -595,4 +595,13 @@ Commands:
     <value>The event logs could not be analyzed: {0}</value>
     <comment>{0} = error message</comment>
   </data>
+  <data name="State.Working" xml:space="preserve">
+    <value>Working</value>
+  </data>
+  <data name="Report.Status.Good" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Report.Status.Warning" xml:space="preserve">
+    <value>Needs attention</value>
+  </data>
 </root>

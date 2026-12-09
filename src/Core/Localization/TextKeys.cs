@@ -105,6 +105,9 @@ public static class TextKeys
     public const string EventsScanning = "Events.Scanning";
     public const string EventsDone = "Events.Done";
     public const string EventsScanFailed = "Events.ScanFailed";
+    public const string StateWorking = "State.Working";
+    public const string ReportStatusGood = "Report.Status.Good";
+    public const string ReportStatusWarning = "Report.Status.Warning";
     public const string CliExamining = "Cli.Examining";
     public const string CliNotWindows = "Cli.NotWindows";
     public const string CliUnknownOption = "Cli.UnknownOption";
@@ -350,6 +353,9 @@ public static class TextKeys
         EventsCauseManual,
         CliEventsExamining,
         CliEventsInvalidDays,
+        StateWorking,
+        ReportStatusGood,
+        ReportStatusWarning,
         NavOverview,
         NavEvents,
         StateErrorTitle,
