@@ -5,6 +5,7 @@ using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
 using Vetrino.Core.Safety.Logging;
 using Vetrino.Core.Tests.Overview;
+using Vetrino.Core.Tests.Safety;
 
 namespace Vetrino.Core.Tests.Repairs;
 
