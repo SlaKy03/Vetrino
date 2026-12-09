@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Event log page in the window, using the same diagnosis as the command line, with a choice of period (7, 30 or 90 days).
+- Sidebar navigation between pages; results are kept when switching.
+
+### Changed
+
+- New look for the window: shared theme, cards for each section, clear states for empty, working and failed.
+- The saved report includes the event log diagnosis when it has been run in the same session.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added
