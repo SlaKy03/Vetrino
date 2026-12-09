@@ -129,6 +129,49 @@ public static class TextKeys
     public const string CliSummary = "Cli.Summary";
     public const string CliLogLocation = "Cli.LogLocation";
 
+    public const string EventsSectionDiagnosis = "Events.Section.Diagnosis";
+    public const string EventsSectionRecurring = "Events.Section.Recurring";
+    public const string EventsPeriod = "Events.Label.Period";
+    public const string EventsPeriodValue = "Events.Period.Value";
+    public const string EventsNoProblemsLabel = "Events.NoProblems.Label";
+    public const string EventsNoProblemsValue = "Events.NoProblems.Value";
+    public const string EventsNoteLabel = "Events.Label.Note";
+    public const string EventsTruncated = "Events.Truncated";
+    public const string EventsProblemLabel = "Events.Label.Problem";
+    public const string EventsProblemValue = "Events.Problem.Value";
+    public const string EventsCount = "Events.Count";
+    public const string EventsCause = "Events.Cause";
+    public const string EventsRecurringLabel = "Events.Recurring.Label";
+    public const string EventsBlueScreenTitle = "Events.BlueScreen.Title";
+    public const string EventsBlueScreenText = "Events.BlueScreen.Text";
+    public const string EventsShutdownTitle = "Events.Shutdown.Title";
+    public const string EventsShutdownText = "Events.Shutdown.Text";
+    public const string EventsDiskTitle = "Events.Disk.Title";
+    public const string EventsDiskText = "Events.Disk.Text";
+    public const string EventsHardwareTitle = "Events.Hardware.Title";
+    public const string EventsHardwareText = "Events.Hardware.Text";
+    public const string EventsDriverTitle = "Events.Driver.Title";
+    public const string EventsDriverText = "Events.Driver.Text";
+    public const string EventsGraphicsTitle = "Events.Graphics.Title";
+    public const string EventsGraphicsText = "Events.Graphics.Text";
+    public const string EventsServiceTitle = "Events.Service.Title";
+    public const string EventsServiceText = "Events.Service.Text";
+    public const string EventsApplicationTitle = "Events.Application.Title";
+    public const string EventsApplicationText = "Events.Application.Text";
+    public const string EventsUpdateTitle = "Events.Update.Title";
+    public const string EventsUpdateText = "Events.Update.Text";
+    public const string EventsCauseUnknown = "Events.Cause.Unknown";
+    public const string EventsCauseDriver = "Events.Cause.Driver";
+    public const string EventsCauseMemory = "Events.Cause.Memory";
+    public const string EventsCauseDisk = "Events.Cause.Disk";
+    public const string EventsCauseGraphics = "Events.Cause.Graphics";
+    public const string EventsCauseHardware = "Events.Cause.Hardware";
+    public const string EventsCauseSystemFiles = "Events.Cause.SystemFiles";
+    public const string EventsCausePower = "Events.Cause.Power";
+    public const string EventsCauseManual = "Events.Cause.Manual";
+    public const string CliEventsExamining = "Cli.Events.Examining";
+    public const string CliEventsInvalidDays = "Cli.Events.InvalidDays";
+
     /// <summary>All keys, used by tests to verify every resource file.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
@@ -251,5 +294,47 @@ public static class TextKeys
         CliCancelled,
         CliSummary,
         CliLogLocation,
+        EventsSectionDiagnosis,
+        EventsSectionRecurring,
+        EventsPeriod,
+        EventsPeriodValue,
+        EventsNoProblemsLabel,
+        EventsNoProblemsValue,
+        EventsNoteLabel,
+        EventsTruncated,
+        EventsProblemLabel,
+        EventsProblemValue,
+        EventsCount,
+        EventsCause,
+        EventsRecurringLabel,
+        EventsBlueScreenTitle,
+        EventsBlueScreenText,
+        EventsShutdownTitle,
+        EventsShutdownText,
+        EventsDiskTitle,
+        EventsDiskText,
+        EventsHardwareTitle,
+        EventsHardwareText,
+        EventsDriverTitle,
+        EventsDriverText,
+        EventsGraphicsTitle,
+        EventsGraphicsText,
+        EventsServiceTitle,
+        EventsServiceText,
+        EventsApplicationTitle,
+        EventsApplicationText,
+        EventsUpdateTitle,
+        EventsUpdateText,
+        EventsCauseUnknown,
+        EventsCauseDriver,
+        EventsCauseMemory,
+        EventsCauseDisk,
+        EventsCauseGraphics,
+        EventsCauseHardware,
+        EventsCauseSystemFiles,
+        EventsCausePower,
+        EventsCauseManual,
+        CliEventsExamining,
+        CliEventsInvalidDays,
     ];
 }

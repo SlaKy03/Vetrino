@@ -32,9 +32,14 @@ Commands:
              With --apply it asks for confirmation and saves a backup first.
   overview   Show hardware, Windows, disks, memory, startup and security status.
              Read-only: nothing is changed.
-  report [--output &lt;file&gt;] [--force]
-             Save the same overview as an HTML report to attach to a ticket.
+  report [--output &lt;file&gt;] [--force] [--days &lt;n&gt;] [--no-events]
+             Save the overview and the event log diagnosis as an HTML report
+             to attach to a ticket. --no-events leaves the diagnosis out.
              Default: a new file in %LOCALAPPDATA%\Vetrino\Reports.
+  events [--days &lt;n&gt;]
+             Read the Windows event logs and explain blue screens, unexpected
+             shutdowns, disk, driver and hardware errors. Default: last 30 days.
+             Read-only: nothing is changed.
   version    Show the version
   help       Show this help</value>
   </data>
@@ -411,5 +416,137 @@ Commands:
   <data name="Cli.Report.Failed" xml:space="preserve">
     <value>The report could not be saved: {0}</value>
     <comment>{0} = error message</comment>
+  </data>
+  <data name="Events.Section.Diagnosis" xml:space="preserve">
+    <value>Event log diagnosis</value>
+  </data>
+  <data name="Events.Section.Recurring" xml:space="preserve">
+    <value>Recurring errors</value>
+  </data>
+  <data name="Events.Label.Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Events.Period.Value" xml:space="preserve">
+    <value>Last {0} days, {1} events examined</value>
+    <comment>{0} = number of days, {1} = number of events</comment>
+  </data>
+  <data name="Events.NoProblems.Label" xml:space="preserve">
+    <value>No known problems</value>
+  </data>
+  <data name="Events.NoProblems.Value" xml:space="preserve">
+    <value>The System and Application logs contain nothing that points to a known problem.</value>
+  </data>
+  <data name="Events.Label.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Events.Truncated" xml:space="preserve">
+    <value>The log is very large, so only the most recent events were examined.</value>
+  </data>
+  <data name="Events.Label.Problem" xml:space="preserve">
+    <value>Log not read</value>
+  </data>
+  <data name="Events.Problem.Value" xml:space="preserve">
+    <value>Could not read the log: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Events.Count" xml:space="preserve">
+    <value>{0} time(s), last on {1}</value>
+    <comment>{0} = how many times, {1} = date and time of the last one</comment>
+  </data>
+  <data name="Events.Cause" xml:space="preserve">
+    <value>Probable cause: {0}</value>
+    <comment>{0} = explanation</comment>
+  </data>
+  <data name="Events.Recurring.Label" xml:space="preserve">
+    <value>{0} (event {1})</value>
+    <comment>{0} = event source, {1} = event id</comment>
+  </data>
+  <data name="Events.BlueScreen.Title" xml:space="preserve">
+    <value>Blue screens (system crashes)</value>
+  </data>
+  <data name="Events.BlueScreen.Text" xml:space="preserve">
+    <value>Windows stopped with a blue screen and restarted. The stop code tells what kind of failure it was.</value>
+  </data>
+  <data name="Events.Shutdown.Title" xml:space="preserve">
+    <value>Unexpected shutdowns</value>
+  </data>
+  <data name="Events.Shutdown.Text" xml:space="preserve">
+    <value>The PC went off or restarted without a normal shutdown: power loss, overheating, a crash or the power button held down.</value>
+  </data>
+  <data name="Events.Disk.Title" xml:space="preserve">
+    <value>Disk and file system errors</value>
+  </data>
+  <data name="Events.Disk.Text" xml:space="preserve">
+    <value>Windows had trouble reading or writing a disk, or found a damaged file system. It can be an early sign of a failing disk or a loose cable: back up important data and check the disk health.</value>
+  </data>
+  <data name="Events.Hardware.Title" xml:space="preserve">
+    <value>Hardware errors</value>
+  </data>
+  <data name="Events.Hardware.Text" xml:space="preserve">
+    <value>The processor, the memory or the motherboard reported a hardware error. Check temperatures, the memory modules and the BIOS version.</value>
+  </data>
+  <data name="Events.Driver.Title" xml:space="preserve">
+    <value>Drivers that failed to load</value>
+  </data>
+  <data name="Events.Driver.Text" xml:space="preserve">
+    <value>Windows could not load a device driver. Update or reinstall the driver of the device concerned.</value>
+  </data>
+  <data name="Events.Graphics.Title" xml:space="preserve">
+    <value>Graphics driver crashes</value>
+  </data>
+  <data name="Events.Graphics.Text" xml:space="preserve">
+    <value>The graphics driver stopped responding and Windows reset it. Reinstall the driver from the graphics card vendor and check temperatures.</value>
+  </data>
+  <data name="Events.Service.Title" xml:space="preserve">
+    <value>Windows services that failed</value>
+  </data>
+  <data name="Events.Service.Text" xml:space="preserve">
+    <value>A service failed to start or stopped unexpectedly. Check the program it belongs to.</value>
+  </data>
+  <data name="Events.Application.Title" xml:space="preserve">
+    <value>Program crashes and freezes</value>
+  </data>
+  <data name="Events.Application.Text" xml:space="preserve">
+    <value>Programs crashed or stopped responding. If it is always the same program, update or repair it.</value>
+  </data>
+  <data name="Events.Update.Title" xml:space="preserve">
+    <value>Windows Update failures</value>
+  </data>
+  <data name="Events.Update.Text" xml:space="preserve">
+    <value>Windows could not download or install an update. Resetting the Windows Update components often helps.</value>
+  </data>
+  <data name="Events.Cause.Unknown" xml:space="preserve">
+    <value>not known for this code: look it up in Microsoft's bug check reference</value>
+  </data>
+  <data name="Events.Cause.Driver" xml:space="preserve">
+    <value>a faulty, outdated or incompatible driver; update or roll back recently changed drivers</value>
+  </data>
+  <data name="Events.Cause.Memory" xml:space="preserve">
+    <value>faulty memory or a driver corrupting it; run a memory test and check the modules</value>
+  </data>
+  <data name="Events.Cause.Disk" xml:space="preserve">
+    <value>a failing disk, a bad cable or a damaged file system; check the disk health and run a disk check</value>
+  </data>
+  <data name="Events.Cause.Graphics" xml:space="preserve">
+    <value>the graphics driver or the graphics card; reinstall the driver and check temperatures</value>
+  </data>
+  <data name="Events.Cause.Hardware" xml:space="preserve">
+    <value>a hardware fault, overheating or an unstable overclock; check temperatures and the components</value>
+  </data>
+  <data name="Events.Cause.SystemFiles" xml:space="preserve">
+    <value>damaged Windows system files; run SFC and DISM</value>
+  </data>
+  <data name="Events.Cause.Power" xml:space="preserve">
+    <value>power management drivers or firmware; update the BIOS and the chipset drivers</value>
+  </data>
+  <data name="Events.Cause.Manual" xml:space="preserve">
+    <value>the crash was triggered on purpose (keyboard or debugger)</value>
+  </data>
+  <data name="Cli.Events.Examining" xml:space="preserve">
+    <value>Reading the Windows event logs (last {0} days). This can take a minute…</value>
+    <comment>{0} = number of days</comment>
+  </data>
+  <data name="Cli.Events.InvalidDays" xml:space="preserve">
+    <value>--days needs a number from 1 to 365.</value>
   </data>
 </root>
