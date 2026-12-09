@@ -34,7 +34,7 @@ public class WindowsEventSourceTests
             Assert.Contains(e.Log, WindowsEventSource.Logs);
             Assert.False(string.IsNullOrEmpty(e.Provider));
         });
-        Assert.Equal(result.Events.OrderByDescending(e => e.Time).ToList(), result.Events);
+        Assert.True(result.Events.Zip(result.Events.Skip(1), (a, b) => a.Time >= b.Time).All(ordered => ordered), "Newest first");
     }
 
     [Fact]
