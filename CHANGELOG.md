@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Event log page in the window, using the same diagnosis as the command line, with a choice of period (7, 30 or 90 days).
+- Light and dark themes: follows the Windows setting by default, with a manual choice in the sidebar that is remembered.
 - Sidebar navigation between pages; results are kept when switching.
 
 ### Changed
