@@ -166,6 +166,16 @@ public sealed class RepairPlannerTests : IDisposable
     }
 
     [Fact]
+    public void TempFiles_NeverTouchesTheFolderWhereDotNetUnpacksPrograms()
+    {
+        var unpacked = _fixture.Temp.CreateFile(@"UserTemp\.net\Vetrino\abc\Native.dll");
+        Directory.SetLastWriteTimeUtc(_fixture.Temp.Combine("UserTemp", ".net"), Now.UtcDateTime.AddDays(-30));
+        File.SetLastWriteTimeUtc(unpacked, Now.UtcDateTime.AddDays(-30));
+
+        Assert.Empty(_fixture.Planner.Plan(RepairId.TempFiles).Changes);
+    }
+
+    [Fact]
     public void TempFiles_DeletesThroughSafeDeletionWithABackup()
     {
         var oldFile = _fixture.Temp.CreateFile(@"UserTemp\old.tmp", "data");

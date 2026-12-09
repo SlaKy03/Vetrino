@@ -14,6 +14,12 @@ public sealed class RepairPlanner
     /// <summary>Temporary files younger than this are left alone: a program may still use them.</summary>
     public static readonly TimeSpan TempFileAge = TimeSpan.FromDays(1);
 
+    /// <summary>
+    /// Folders of Temp that are never cleaned. <c>.net</c> is where .NET unpacks single-file programs,
+    /// Vetrino included: removing it would break programs that are running.
+    /// </summary>
+    private static readonly string[] KeptTempNames = [".net"];
+
     private static readonly int[] ServiceCodes = [0, 2];
 
     private static readonly string[] UpdateServices = ["wuauserv", "cryptSvc", "bits", "msiserver"];
@@ -108,6 +114,11 @@ public sealed class RepairPlanner
 
             foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options))
             {
+                if (KeptTempNames.Contains(entry.Name, StringComparer.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 if (entry.LastWriteTimeUtc < cutoff && !(entry is FileInfo file && IsInUse(file)))
                 {
                     changes.Add(_deleter.DeletePath(entry.FullName));
