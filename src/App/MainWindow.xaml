@@ -146,6 +146,12 @@
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <RadioButton x:Name="CleanupNav"
+                       Tag="&#xEA99;"
+                       Content="{loc:Text Nav.Cleanup}"
+                       Style="{StaticResource NavButton}"
+                       GroupName="Pages"
+                       Checked="OnNavChecked" />
           <RadioButton x:Name="StartupNav"
                        Tag="&#xE7E8;"
                        Content="{loc:Text Nav.Startup}"
@@ -174,6 +180,7 @@
       <views:OverviewPage x:Name="OverviewView" />
       <views:EventsPage x:Name="EventsView" Visibility="Collapsed" />
       <views:RepairsPage x:Name="RepairsView" Visibility="Collapsed" />
+      <views:CleanupPage x:Name="CleanupView" Visibility="Collapsed" />
       <views:StartupPage x:Name="StartupView" Visibility="Collapsed" />
       <views:ProgramsPage x:Name="ProgramsView" Visibility="Collapsed" />
       <views:ActivityPage x:Name="ActivityView" Visibility="Collapsed" />

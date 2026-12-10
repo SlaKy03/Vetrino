@@ -72,7 +72,7 @@ public sealed class DeletePathChange : IChange
 
     // The protected paths compare names. A link in one of the parent folders, or a network drive, can make a
     // harmless-looking name lead into a protected folder or onto another PC, so such paths are refused.
-    private static string? LocationProblem(string path)
+    internal static string? LocationProblem(string path)
     {
         var root = Path.GetPathRoot(path);
         if (OperatingSystem.IsWindows() && !string.IsNullOrEmpty(root) && new DriveInfo(root).DriveType == DriveType.Network)

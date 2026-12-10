@@ -78,6 +78,40 @@ internal static class FileSystemOperations
         }
     }
 
+    /// <summary>
+    /// Deletes a file or folder that needs no backup (a cache that Windows fills again, an old backup of Vetrino),
+    /// the content of a folder before the folder. Links are removed as links: what they point to is never touched.
+    /// Returns the bytes freed.
+    /// </summary>
+    public static long DeleteWithoutBackup(FileSystemInfo item)
+    {
+        var items = new List<FileSystemInfo>();
+        var bytes = Collect(item, items);
+        for (var i = items.Count - 1; i >= 0; i--)
+        {
+            ClearReadOnly(items[i]);
+            items[i].Delete();
+        }
+
+        return bytes;
+    }
+
+    private static long Collect(FileSystemInfo info, List<FileSystemInfo> items)
+    {
+        items.Add(info);
+        if (IsLink(info))
+        {
+            return 0;
+        }
+
+        if (info is DirectoryInfo folder)
+        {
+            return folder.EnumerateFileSystemInfos("*", AllEntries).Sum(child => Collect(child, items));
+        }
+
+        return ((FileInfo)info).Length;
+    }
+
     private static void Add(ZipArchive zip, FileSystemInfo info, string entryPath, List<BackedUpItem> saved)
     {
         if (IsLink(info))

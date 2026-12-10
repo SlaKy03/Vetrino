@@ -1,0 +1,324 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Vetrino.Core.Cleanup;
+using Vetrino.Core.Localization;
+using Vetrino.Core.Overview;
+using Vetrino.Core.Repairs;
+using Vetrino.Core.Safety;
+
+namespace Vetrino.App.Views;
+
+/// <summary>
+/// Cleanup page: Analyze measures every place that can be cleaned, one row each with a tick box and the space it
+/// takes; Simulate and Clean up run the plan for the ticked rows. Places removed without a backup start unticked.
+/// </summary>
+public partial class CleanupPage : UserControl
+{
+    private readonly Dictionary<CleanupArea, CheckBox> _ticks = [];
+    private SessionState _session = new();
+    private CleanupScan? _scan;
+    private bool _busy;
+
+    public CleanupPage()
+    {
+        InitializeComponent();
+        AdminBanner.Visibility = RepairEnvironment.FromSystem().IsAdministrator ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    internal void Attach(SessionState session) => _session = session;
+
+    private async void OnAnalyzeClick(object sender, RoutedEventArgs e) => await AnalyzeAsync();
+
+    /// <summary>Measures every place again. Reads only.</summary>
+    internal async Task AnalyzeAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        SetBusy(true);
+        StatusText.Text = Text.Get(TextKeys.CleanupAnalyzing);
+        try
+        {
+            var scan = await Task.Run(() => CleanupPlanner.CreateDefault(SafetyServices.CreateDefault()).Scan());
+            ShowScan(scan);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = Text.Format(TextKeys.CleanupAnalyzeFailed, ex.Message);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    /// <summary>Draws an analysis. Also used by the screenshots, with one made up for them.</summary>
+    internal void ShowScan(CleanupScan scan)
+    {
+        // Keep what the user ticked when the same place can still be cleaned after a new analysis.
+        var ticked = _ticks.Where(t => t.Value.IsChecked == true).Select(t => t.Key).ToHashSet();
+        var first = _scan is null;
+        _scan = scan;
+        _ticks.Clear();
+
+        var list = new StackPanel();
+        foreach (var area in scan.Areas)
+        {
+            list.Children.Add(Row(area, first ? area.CanClean && area.Info.KeepsBackup : ticked.Contains(area.Area) && area.CanClean, list.Children.Count == 0));
+        }
+
+        AreasPanel.Children.Clear();
+        AreasPanel.Children.Add(new Border { Style = Res("Card"), Padding = new Thickness(20, 2, 20, 2), Child = list });
+        StatusText.Text = Text.Format(TextKeys.CleanupFreeable, ByteSize.Format(scan.FreeableBytes, System.Globalization.CultureInfo.CurrentCulture));
+        UpdateSelection();
+    }
+
+    // Tick box, icon, name with what it removes and whether it is backed up, and the space on the right.
+    private FrameworkElement Row(CleanupAreaScan area, bool isChecked, bool isFirst)
+    {
+        var info = area.Info;
+        var tick = new CheckBox
+        {
+            Style = Res("TickBox"),
+            IsChecked = isChecked,
+            IsEnabled = area.CanClean && !_busy,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 3, 14, 0),
+        };
+        AutomationProperties.SetName(tick, info.Title);
+        tick.Checked += OnTickChanged;
+        tick.Unchecked += OnTickChanged;
+        _ticks[area.Area] = tick;
+
+        var icon = new TextBlock
+        {
+            Text = Glyph(area.Area),
+            FontFamily = new FontFamily(RepairIcons.FontFamily),
+            FontSize = 20,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 2, 14, 0),
+        };
+        icon.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+        Grid.SetColumn(icon, 1);
+
+        var text = new StackPanel();
+        Grid.SetColumn(text, 2);
+        text.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle"), TextWrapping = TextWrapping.Wrap });
+        text.Children.Add(Muted(info.Description, new Thickness(0, 4, 0, 0)));
+
+        var backup = Muted(Text.Get(info.KeepsBackup ? TextKeys.CleanupKeepsBackup : TextKeys.CleanupNoBackup), new Thickness(0, 4, 0, 0));
+        backup.FontWeight = FontWeights.SemiBold;
+        backup.SetResourceReference(TextBlock.ForegroundProperty, info.KeepsBackup ? "GoodBrush" : "WarningBrush");
+        text.Children.Add(backup);
+
+        if (area.Problem is { } problem)
+        {
+            var block = Muted("! " + problem, new Thickness(0, 4, 0, 0));
+            block.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
+            text.Children.Add(block);
+        }
+
+        var size = new StackPanel { Margin = new Thickness(20, 0, 0, 0), MinWidth = 110 };
+        Grid.SetColumn(size, 3);
+        var bytes = new TextBlock
+        {
+            Text = area.Problem is not null ? "–" : area.Items == 0 ? Text.Get(TextKeys.CleanupNothing) : ByteSize.Format(area.Bytes, System.Globalization.CultureInfo.CurrentCulture),
+            Style = Res("CardTitle"),
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+        size.Children.Add(bytes);
+        if (area.Problem is null && area.Items > 0)
+        {
+            size.Children.Add(new TextBlock
+            {
+                Text = Text.Format(TextKeys.CleanupItemCount, area.Items),
+                Style = Res("MutedText"),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(0, 2, 0, 0),
+            });
+        }
+
+        var row = new Grid();
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.Children.Add(tick);
+        row.Children.Add(icon);
+        row.Children.Add(text);
+        row.Children.Add(size);
+
+        var cell = new Border
+        {
+            Padding = new Thickness(0, 14, 0, 14),
+            BorderThickness = new Thickness(0, isFirst ? 0 : 1, 0, 0),
+            Child = row,
+        };
+        cell.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
+        return cell;
+    }
+
+    private static string Glyph(CleanupArea area) => area switch
+    {
+        CleanupArea.UserTemp => "",
+        CleanupArea.WindowsTemp => "",
+        CleanupArea.UpdateDownloads => "",
+        CleanupArea.RecycleBin => "",
+        CleanupArea.OldBackups => "",
+        _ => "",
+    };
+
+    private void OnTickChanged(object sender, RoutedEventArgs e) => UpdateSelection();
+
+    private List<CleanupArea> Selected() =>
+        [.. _ticks.Where(t => t.Value.IsChecked == true && t.Value.IsEnabled).Select(t => t.Key)];
+
+    private void UpdateSelection()
+    {
+        var selected = Selected();
+        var any = selected.Count > 0 && !_busy;
+        SimulateButton.IsEnabled = any;
+        RunButton.IsEnabled = any;
+
+        if (_scan is null)
+        {
+            SelectionText.Text = string.Empty;
+            return;
+        }
+
+        SelectionText.Text = selected.Count == 0
+            ? Text.Get(TextKeys.CleanupNothingSelected)
+            : Text.Format(TextKeys.CleanupSelected, ByteSize.Format(selected.Sum(a => _scan.Get(a).Bytes), System.Globalization.CultureInfo.CurrentCulture));
+    }
+
+    private async void OnSimulateClick(object sender, RoutedEventArgs e) => await CleanAsync(ExecutionMode.Simulate);
+
+    private async void OnRunClick(object sender, RoutedEventArgs e) => await CleanAsync(ExecutionMode.Apply);
+
+    private async Task CleanAsync(ExecutionMode mode)
+    {
+        var areas = Selected();
+        if (_busy || areas.Count == 0)
+        {
+            return;
+        }
+
+        if (RunningChange.IsActive)
+        {
+            StatusText.Text = Text.Get(TextKeys.RepairsBusyWait);
+            return;
+        }
+
+        // The title bar switch wins over the button: with it on, even Clean up only simulates.
+        if (_session.Simulation)
+        {
+            mode = ExecutionMode.Simulate;
+        }
+
+        var owner = Window.GetWindow(this);
+        using var running = RunningChange.Begin();
+        SetBusy(true);
+        ResultPanel.Children.Clear();
+        StatusText.Text = Text.Get(mode == ExecutionMode.Simulate ? TextKeys.CleanupSimulating : TextKeys.CleanupRunning);
+        ScrollToStatus();
+
+        try
+        {
+            // Planning, confirmation and the deletions run on a worker thread; after a real cleanup the places are
+            // measured again, so the sizes shown are true.
+            var (report, scan) = await Task.Run(() =>
+            {
+                var safety = SafetyServices.CreateDefault();
+                var planner = CleanupPlanner.CreateDefault(safety);
+                var run = safety.CreateRunner(new WindowConfirmationPrompt(owner)).Run(planner.Plan(areas), mode);
+                return (run, mode == ExecutionMode.Apply && !run.WasCancelled ? planner.Scan() : null);
+            });
+
+            if (scan is not null)
+            {
+                ShowScan(scan);
+            }
+
+            if (!report.WasCancelled)
+            {
+                _session.Runs.Add(report);
+                SectionCards.Fill(ResultPanel, new RepairsViewBuilder().Build([report]));
+            }
+
+            StatusText.Text = Summary(report);
+            ScrollToStatus();
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = Text.Format(TextKeys.CleanupFailed, ex.Message);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    internal static string Summary(RunReport report)
+    {
+        if (report.WasCancelled)
+        {
+            return Text.Get(TextKeys.CleanupCancelled);
+        }
+
+        if (report.Mode == ExecutionMode.Simulate)
+        {
+            return Text.Get(TextKeys.CleanupSimulationDone);
+        }
+
+        return Text.Format(
+            TextKeys.CleanupDone,
+            report.Count(ChangeOutcome.Applied),
+            report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound),
+            report.Count(ChangeOutcome.Failed));
+    }
+
+    // The result appears below the list: once a cleanup starts or ends, scroll so the status line is in view.
+    private void ScrollToStatus() =>
+        Dispatcher.InvokeAsync(
+            () =>
+            {
+                if (PageScroll.Content is UIElement content && StatusText.IsVisible)
+                {
+                    var y = StatusText.TranslatePoint(new Point(0, 0), content).Y;
+                    PageScroll.ScrollToVerticalOffset(Math.Max(0, y - 8));
+                }
+            },
+            DispatcherPriority.Loaded);
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        AnalyzeButton.IsEnabled = !busy;
+        RestartButton.IsEnabled = !busy;
+        RunningCard.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var (area, tick) in _ticks)
+        {
+            tick.IsEnabled = !busy && _scan?.Get(area).CanClean == true;
+        }
+
+        UpdateSelection();
+    }
+
+    private void OnRestartClick(object sender, RoutedEventArgs e)
+    {
+        if (Elevation.RestartAsAdministrator() is { } problem)
+        {
+            StatusText.Text = Text.Format(TextKeys.RepairsRestartFailed, problem);
+        }
+    }
+
+    private static Style Res(string key) => (Style)Application.Current.FindResource(key);
+
+    private static TextBlock Muted(string text, Thickness margin) =>
+        new() { Text = text, Style = Res("MutedText"), Margin = margin };
+}

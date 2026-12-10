@@ -52,6 +52,11 @@ Commands:
              part of Windows. disable turns items off and enable turns them back
              on, without deleting anything. Without --apply it only shows what
              would change.
+  cleanup [&lt;area&gt;... [--apply]]
+             Free disk space: temp, wintemp, updates, bin, backups, or all.
+             Without an area it measures them. Temporary files are backed up
+             first; the others are removed for good. Without --apply it only
+             shows what would change.
   events [--days &lt;n&gt;]
              Read the Windows event logs and explain blue screens, unexpected
              shutdowns, disk, driver and hardware errors. Default: last 30 days.
@@ -1513,5 +1518,166 @@ Commands:
   </data>
   <data name="Startup.SelectedFine" xml:space="preserve">
     <value>Turning it off deletes nothing and can be undone at any time.</value>
+  </data>
+  <data name="Safety.Kind.EmptyRecycleBin" xml:space="preserve">
+    <value>Empty the Recycle Bin</value>
+  </data>
+  <data name="Nav.Cleanup" xml:space="preserve">
+    <value>Cleanup</value>
+  </data>
+  <data name="Cleanup.Title" xml:space="preserve">
+    <value>Cleanup</value>
+  </data>
+  <data name="Cleanup.Intro" xml:space="preserve">
+    <value>Frees disk space safely. Analyze first to see how much each place takes, then choose what to clean. Temporary files are saved in a backup before they are removed; the other places are removed for good.</value>
+  </data>
+  <data name="Cleanup.Analyze" xml:space="preserve">
+    <value>Analyze</value>
+  </data>
+  <data name="Cleanup.Analyzing" xml:space="preserve">
+    <value>Measuring the space…</value>
+  </data>
+  <data name="Cleanup.AnalyzeFailed" xml:space="preserve">
+    <value>The analysis failed: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Cleanup.EmptyHint" xml:space="preserve">
+    <value>Press Analyze to see how much space can be freed. Nothing is changed.</value>
+  </data>
+  <data name="Cleanup.Freeable" xml:space="preserve">
+    <value>{0} can be freed.</value>
+    <comment>{0} = size, for example 1.2 GB</comment>
+  </data>
+  <data name="Cleanup.Selected" xml:space="preserve">
+    <value>Selected: {0}.</value>
+    <comment>{0} = size, for example 1.2 GB</comment>
+  </data>
+  <data name="Cleanup.NothingSelected" xml:space="preserve">
+    <value>Select at least one place to clean.</value>
+  </data>
+  <data name="Cleanup.Simulate" xml:space="preserve">
+    <value>Simulate</value>
+  </data>
+  <data name="Cleanup.Run" xml:space="preserve">
+    <value>Clean up</value>
+  </data>
+  <data name="Cleanup.Items" xml:space="preserve">
+    <value>{0} in {1} items</value>
+    <comment>{0} = size, {1} = number of files and folders</comment>
+  </data>
+  <data name="Cleanup.Nothing" xml:space="preserve">
+    <value>Nothing to clean</value>
+  </data>
+  <data name="Cleanup.KeepsBackup" xml:space="preserve">
+    <value>Backed up first</value>
+  </data>
+  <data name="Cleanup.NoBackup" xml:space="preserve">
+    <value>No backup</value>
+  </data>
+  <data name="Cleanup.Simulating" xml:space="preserve">
+    <value>Simulating the cleanup…</value>
+  </data>
+  <data name="Cleanup.Running" xml:space="preserve">
+    <value>Cleaning up…</value>
+  </data>
+  <data name="Cleanup.SimulationDone" xml:space="preserve">
+    <value>Simulation finished: nothing was changed. The list below shows what the cleanup would do.</value>
+  </data>
+  <data name="Cleanup.Done" xml:space="preserve">
+    <value>Cleanup finished: {0} done, {1} skipped, {2} failed.</value>
+    <comment>{0}, {1}, {2} = numbers of changes</comment>
+  </data>
+  <data name="Cleanup.Cancelled" xml:space="preserve">
+    <value>Cleanup cancelled: nothing was changed.</value>
+  </data>
+  <data name="Cleanup.Failed" xml:space="preserve">
+    <value>The cleanup failed: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Cleanup.PlanTitle" xml:space="preserve">
+    <value>Cleanup</value>
+  </data>
+  <data name="Cleanup.UserTemp.Title" xml:space="preserve">
+    <value>Your temporary files</value>
+  </data>
+  <data name="Cleanup.UserTemp.Text" xml:space="preserve">
+    <value>Files that programs left in your Temp folder, older than one day and not in use.</value>
+  </data>
+  <data name="Cleanup.WindowsTemp.Title" xml:space="preserve">
+    <value>Windows temporary files</value>
+  </data>
+  <data name="Cleanup.WindowsTemp.Text" xml:space="preserve">
+    <value>The same rule for the shared Windows\Temp folder. Needs administrator rights.</value>
+  </data>
+  <data name="Cleanup.Updates.Title" xml:space="preserve">
+    <value>Windows Update downloads</value>
+  </data>
+  <data name="Cleanup.Updates.Text" xml:space="preserve">
+    <value>Update files already downloaded to SoftwareDistribution\Download. The update services are paused meanwhile, and Windows downloads again what it still needs.</value>
+  </data>
+  <data name="Cleanup.Bin.Title" xml:space="preserve">
+    <value>Recycle Bin</value>
+  </data>
+  <data name="Cleanup.Bin.Text" xml:space="preserve">
+    <value>Empties the Recycle Bin of every drive, through Windows. What is in it is gone for good.</value>
+  </data>
+  <data name="Cleanup.Backups.Title" xml:space="preserve">
+    <value>Old Vetrino backups</value>
+  </data>
+  <data name="Cleanup.Backups.Text" xml:space="preserve">
+    <value>Backups that Vetrino saved more than 7 days ago, before it deleted files or registry keys. Once they are removed, those deletions can no longer be undone.</value>
+  </data>
+  <data name="Cleanup.Unreadable" xml:space="preserve">
+    <value>Could not be measured: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Cleanup.Updates.RestartPending" xml:space="preserve">
+    <value>Windows is waiting for a restart to finish installing updates. Restart first, then clean this.</value>
+  </data>
+  <data name="Cleanup.Bin.Unreadable" xml:space="preserve">
+    <value>Windows did not say what the Recycle Bin holds.</value>
+  </data>
+  <data name="Cleanup.Bin.AlreadyEmpty" xml:space="preserve">
+    <value>The Recycle Bin is already empty.</value>
+  </data>
+  <data name="Cleanup.Detail.BinEmptied" xml:space="preserve">
+    <value>{0} items removed, {1}. No backup is kept</value>
+    <comment>{0} = number of items, {1} = size</comment>
+  </data>
+  <data name="Cleanup.Reason.NotCache" xml:space="preserve">
+    <value>Only items directly inside {0} can be removed without a backup.</value>
+    <comment>{0} = folder path</comment>
+  </data>
+  <data name="Cleanup.Detail.NoBackup" xml:space="preserve">
+    <value>{0} freed. No backup: Windows downloads it again if it is still needed</value>
+    <comment>{0} = size</comment>
+  </data>
+  <data name="Cleanup.Reason.NotBackupDay" xml:space="preserve">
+    <value>Only the day folders of Vetrino's own backups can be removed this way.</value>
+  </data>
+  <data name="Cleanup.Reason.BackupTooNew" xml:space="preserve">
+    <value>Backups younger than {0} days are kept.</value>
+    <comment>{0} = number of days</comment>
+  </data>
+  <data name="Cleanup.Detail.BackupRemoved" xml:space="preserve">
+    <value>{0} freed. The deletions this backup covered can no longer be undone</value>
+    <comment>{0} = size</comment>
+  </data>
+  <data name="Cli.Cleanup.Title" xml:space="preserve">
+    <value>Space that can be freed:</value>
+  </data>
+  <data name="Cli.Cleanup.Unknown" xml:space="preserve">
+    <value>Unknown area: {0}. Areas: temp, wintemp, updates, bin, backups, all.</value>
+    <comment>{0} = what was typed</comment>
+  </data>
+  <data name="Cli.Cleanup.Hint" xml:space="preserve">
+    <value>Clean with: vetrino cleanup &lt;area&gt;... [--apply]   (all = every area that can be cleaned)</value>
+  </data>
+  <data name="Cleanup.NeedsAdmin" xml:space="preserve">
+    <value>Windows temporary files and Windows Update downloads can only be measured and cleaned with administrator rights.</value>
+  </data>
+  <data name="Cleanup.ItemCount" xml:space="preserve">
+    <value>{0} items</value>
+    <comment>{0} = number of files and folders</comment>
   </data>
 </root>

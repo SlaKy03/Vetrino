@@ -1,3 +1,4 @@
+using Vetrino.Core.Cleanup;
 using Vetrino.Core.Events;
 using Vetrino.Core.Overview;
 using Vetrino.Core.Programs;
@@ -77,6 +78,24 @@ internal static class SampleData
                 new ChangeResult(ChangeKind.RenameFolder, @"C:\Windows\SoftwareDistribution", ChangeOutcome.Simulated, null),
             ]),
     ];
+
+    public static CleanupScan Cleanup() => new(
+    [
+        new(CleanupArea.UserTemp, 1_288_490_189, 412),
+        new(CleanupArea.WindowsTemp, 0, 0, "Administrator rights are needed. Restart Vetrino as administrator."),
+        new(CleanupArea.UpdateDownloads, 0, 0, "Administrator rights are needed. Restart Vetrino as administrator."),
+        new(CleanupArea.RecycleBin, 3_758_096_384, 1_204),
+        new(CleanupArea.OldBackups, 52_428_800, 3),
+    ]);
+
+    public static RunReport CleanupRun() => new(
+        "Cleanup",
+        ExecutionMode.Simulate,
+        [
+            new ChangeResult(ChangeKind.DeleteFolder, @"C:\Users\Ada\AppData\Local\Temp\setup-cache-2026", ChangeOutcome.Simulated, null),
+            new ChangeResult(ChangeKind.DeleteFile, @"C:\Users\Ada\AppData\Local\Temp\report-old.tmp", ChangeOutcome.Simulated, null),
+            new ChangeResult(ChangeKind.EmptyRecycleBin, "Recycle Bin", ChangeOutcome.Simulated, null),
+        ]);
 
     public static EventDiagnosis Events() => EventAnalyzer.Analyze(EventReadResult(), Now, 30);
 

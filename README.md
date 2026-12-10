@@ -23,6 +23,8 @@ safely and leave a report of the work done.
 - **Startup and scheduled tasks**: turn programs that start with Windows and
   scheduled tasks that are not part of Windows off and back on, deleting nothing.
 - **Programs**: list, uninstall and safe removal of leftovers (page in the window and `programs` command).
+- **Cleanup**: measure, then free space in temporary files, Windows Update downloads,
+  the Recycle Bin and old Vetrino backups (page in the window and `cleanup` command).
 - **HTML report** to attach to a ticket.
 - **Simulation mode and action log** for every action.
 
@@ -57,6 +59,7 @@ vetrino-cli events [--days <n>]
 vetrino-cli repair [<name> [--apply]]
 vetrino-cli startup [disable|enable <id>... [--apply]]
 vetrino-cli programs [uninstall <id> [--apply]]
+vetrino-cli cleanup [<area>... [--apply]]
 vetrino-cli report [--output <file>] [--force] [--days <n>] [--no-events] [--actions <n>]
 vetrino-cli delete <file, folder or registry key>... [--apply]
 ```
@@ -91,6 +94,17 @@ Manager uses, tasks their "enabled" flag. Windows Security, the tasks of Windows
 items Task Manager shows greyed out are never changed. Without `--apply` it only shows
 what would change; items for every user and scheduled tasks need a console run as
 administrator.
+
+`cleanup` measures the space that can be freed: `temp` (your temporary files older than a
+day and not in use), `wintemp` (the same in `Windows\Temp`), `updates` (the Windows Update
+downloads), `bin` (the Recycle Bin) and `backups` (Vetrino's own backups older than 7 days).
+`cleanup <area>...` cleans them (`all` = every area that can be cleaned now). Temporary files
+are saved in a backup first, like every deletion; the other areas are removed for good,
+because a copy would take the space it frees: Windows downloads updates again when it needs
+them, the Recycle Bin is emptied by Windows itself, and an old backup has no backup. The
+update services are stopped while the downloads are removed and started again only if they
+were running, and nothing is done while Windows waits for a restart to finish installing
+updates. `wintemp` and `updates` need a console run as administrator.
 
 `programs` lists the installed programs as "Installed apps" shows them, each with an id
 such as `HKLM:{GUID}`, `HKLM32:Tool` or `HKCU:Tool`. `programs uninstall <id>` removes one
