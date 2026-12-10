@@ -1388,13 +1388,13 @@ Commands:
     <value>Scope</value>
   </data>
   <data name="Programs.Scope.Machine" xml:space="preserve">
-    <value>Computer</value>
+    <value>All users</value>
   </data>
   <data name="Programs.Scope.Machine32" xml:space="preserve">
-    <value>Computer (32-bit)</value>
+    <value>All users (32)</value>
   </data>
   <data name="Programs.Scope.User" xml:space="preserve">
-    <value>Current user</value>
+    <value>Only me</value>
   </data>
   <data name="Programs.SelectOne" xml:space="preserve">
     <value>Select a program in the table to uninstall it.</value>

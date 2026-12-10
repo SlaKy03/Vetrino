@@ -230,13 +230,13 @@ public partial class ProgramsPage : UserControl
             grid.Columns.Add(column);
         }
 
-        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 320);
-        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 130);
-        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 220);
-        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 110);
-        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 90);
-        Column(Text.Get(TextKeys.ProgramsColType), nameof(ProgramRow.Type), width: 70);
-        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 150);
+        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 210);
+        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 100);
+        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 150);
+        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 92);
+        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 70);
+        Column(Text.Get(TextKeys.ProgramsColType), nameof(ProgramRow.Type), width: 52);
+        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 104);
 
         grid.SelectionChanged += (_, _) =>
         {
