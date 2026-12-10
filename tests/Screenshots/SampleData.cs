@@ -1,7 +1,9 @@
 using Vetrino.Core.Events;
 using Vetrino.Core.Overview;
 using Vetrino.Core.Repairs;
+using Vetrino.Core.Localization;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Startup;
 
 namespace Vetrino.Screenshots;
 
@@ -20,6 +22,22 @@ internal static class SampleData
         "Successfully reset the Winsock Catalog.",
         "You must restart the computer in order to complete the reset.",
     ];
+
+    private const string UserRun = @"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
+    private const string MachineRun = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
+
+    /// <summary>Startup programs and tasks of a typical PC: one protected, one off, one updater, one task off.</summary>
+    public static StartupList Startup() => new(
+    [
+        new("run:HKCU:CloudSync", StartupKind.RunKey, "CloudSync", @"""C:\Users\Ada\AppData\Local\CloudSync\CloudSync.exe"" /background", UserRun, false, true, "CloudSync"),
+        new("run:HKLM:SecurityHealth", StartupKind.RunKey, "SecurityHealth", @"C:\Windows\system32\SecurityHealthSystray.exe", MachineRun, true, true, "SecurityHealth"),
+        new("run:HKLM:AudioService", StartupKind.RunKey, "AudioService", @"""C:\Program Files\Audio\AudioService64.exe"" -background", MachineRun, true, true, "AudioService"),
+        new("run:HKCU:MusicPlayer", StartupKind.RunKey, "MusicPlayer", @"""C:\Users\Ada\AppData\Roaming\MusicPlayer\MusicPlayer.exe"" --minimized", UserRun, false, false, "MusicPlayer"),
+        new("folder:HKCU:Notes.lnk", StartupKind.StartupFolder, "Notes", @"C:\Users\Ada\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Notes.lnk", @"C:\Users\Ada\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup", false, true, "Notes.lnk"),
+        new(@"task:\BrowserUpdateTaskMachine", StartupKind.ScheduledTask, "BrowserUpdateTaskMachine", @"C:\Program Files (x86)\Browser\Update\BrowserUpdate.exe /ua /installsource scheduler", Text.Format(TextKeys.StartupLocationTask, @"\"), true, true, @"\BrowserUpdateTaskMachine"),
+        new(@"task:\Vendor\Nightly backup", StartupKind.ScheduledTask, "Nightly backup", @"C:\Program Files\Backup\backup.exe --quiet", Text.Format(TextKeys.StartupLocationTask, @"\Vendor"), true, false, @"\Vendor\Nightly backup"),
+    ],
+    []);
 
     /// <summary>A finished network reset and a simulated cleanup, as the repairs page would show them.</summary>
     public static IReadOnlyList<RunReport> Repairs() =>

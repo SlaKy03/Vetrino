@@ -96,6 +96,8 @@ public static partial class TextKeys
     public const string StateErrorTitle = "State.ErrorTitle";
     public const string StateRetry = "State.Retry";
     public const string OverviewEmpty = "Overview.Empty";
+    public const string OverviewQuickActions = "Overview.QuickActions";
+    public const string OverviewQuickActionsHint = "Overview.QuickActionsHint";
     public const string EventsTitle = "Events.Title";
     public const string EventsIntro = "Events.Intro";
     public const string EventsScan = "Events.Scan";
@@ -369,6 +371,8 @@ public static partial class TextKeys
         StateErrorTitle,
         StateRetry,
         OverviewEmpty,
+        OverviewQuickActions,
+        OverviewQuickActionsHint,
         EventsTitle,
         EventsIntro,
         EventsScan,
@@ -380,5 +384,6 @@ public static partial class TextKeys
         EventsScanFailed,
         .. RepairKeys(),
         .. ActivityKeys(),
+        .. StartupKeys(),
     ];
 }
