@@ -2,6 +2,7 @@ using Vetrino.Core.Localization;
 using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Repairs.RestorePoints;
+using Vetrino.Core.Repairs.Services;
 using Vetrino.Core.Safety;
 using Vetrino.Core.Safety.Deletion;
 
@@ -23,8 +24,6 @@ public sealed class RepairPlanner
     /// </summary>
     private static readonly string[] KeptTempNames = [".net"];
 
-    private static readonly int[] ServiceCodes = [0, 2];
-
     private static readonly string[] UpdateServices = ["wuauserv", "cryptSvc", "bits", "msiserver"];
 
     private static readonly EnumerationOptions AllEntries = new()
@@ -40,6 +39,7 @@ public sealed class RepairPlanner
     private readonly TimeProvider _time;
     private readonly IRestorePointService _restorePoints;
     private readonly ICbsLogReader _cbsLog;
+    private readonly IServiceControl _services;
 
     public RepairPlanner(
         RepairEnvironment environment,
@@ -47,7 +47,8 @@ public sealed class RepairPlanner
         SafeDeleter deleter,
         TimeProvider? time = null,
         IRestorePointService? restorePoints = null,
-        ICbsLogReader? cbsLog = null)
+        ICbsLogReader? cbsLog = null,
+        IServiceControl? services = null)
     {
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(executor);
@@ -59,6 +60,7 @@ public sealed class RepairPlanner
         _time = time ?? TimeProvider.System;
         _restorePoints = restorePoints ?? new UnavailableRestorePointService();
         _cbsLog = cbsLog ?? new FileCbsLogReader(Path.Combine(environment.WindowsDirectory, "Logs", "CBS", "CBS.log"));
+        _services = services ?? new UnavailableServiceControl();
     }
 
     /// <summary>A planner for the running system, deleting through the given safety services.</summary>
@@ -68,7 +70,10 @@ public sealed class RepairPlanner
         IRestorePointService restorePoints = OperatingSystem.IsWindows()
             ? new WindowsRestorePointService()
             : new UnavailableRestorePointService();
-        return new RepairPlanner(RepairEnvironment.FromSystem(), new ProcessCommandExecutor(), safety.Deleter, restorePoints: restorePoints);
+        IServiceControl services = OperatingSystem.IsWindows()
+            ? new WindowsServiceControl()
+            : new UnavailableServiceControl();
+        return new RepairPlanner(RepairEnvironment.FromSystem(), new ProcessCommandExecutor(), safety.Deleter, restorePoints: restorePoints, services: services);
     }
 
     /// <summary>Plans a repair. <paramref name="onOutput"/> receives the output of its commands while they run.</summary>
@@ -80,7 +85,7 @@ public sealed class RepairPlanner
             RepairId.RestorePoint => [new RestorePointChange(Text.Get(TextKeys.RepairRestorePointName), _restorePoints, _environment)],
             RepairId.SystemFiles => [new SfcChange(Command("sfc.exe", "/scannow", onOutput), _cbsLog, _time)],
             RepairId.ComponentStore => ComponentStore(onOutput),
-            RepairId.WindowsUpdate => WindowsUpdate(onOutput),
+            RepairId.WindowsUpdate => WindowsUpdate(),
             RepairId.DnsCache => [Command("ipconfig.exe", "/flushdns", onOutput)],
             RepairId.Network => Network(onOutput),
             RepairId.TempFiles => TempFiles(),
@@ -99,13 +104,13 @@ public sealed class RepairPlanner
         Command("dism.exe", "/Online /Cleanup-Image /RestoreHealth", onOutput),
     ];
 
-    // "net stop" ends with 2 when the service is not running and "net start" when it already runs: both are fine.
-    private List<IChange> WindowsUpdate(Action<string>? onOutput)
+    // Stop the services, rename their folders so Windows makes new ones, start the services again.
+    private List<IChange> WindowsUpdate()
     {
         var changes = new List<IChange>();
-        changes.AddRange(UpdateServices.Select(s => Command("net.exe", $"stop {s} /y", onOutput, ServiceCodes)));
+        changes.AddRange(UpdateServices.Select(s => ServiceChange.Stop(s, _services, _environment)));
         changes.AddRange(_environment.RenamableFolders.Select(f => new RenameFolderChange(f, _environment, _time)));
-        changes.AddRange(UpdateServices.Select(s => Command("net.exe", $"start {s}", onOutput, ServiceCodes)));
+        changes.AddRange(UpdateServices.Select(s => ServiceChange.Start(s, _services, _environment)));
         return changes;
     }
 

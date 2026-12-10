@@ -1,5 +1,6 @@
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Execution;
+using Vetrino.Core.Repairs.Services;
 using Vetrino.Core.Safety;
 
 namespace Vetrino.Core.Tests.Repairs;
@@ -38,10 +39,10 @@ public sealed class RepairPlannerTests : IDisposable
 
         var kinds = plan.Changes.Select(c => c.Kind).ToList();
         Assert.Equal(
-            [.. Enumerable.Repeat(ChangeKind.RunCommand, 4), ChangeKind.RenameFolder, ChangeKind.RenameFolder, .. Enumerable.Repeat(ChangeKind.RunCommand, 4)],
+            [.. Enumerable.Repeat(ChangeKind.StopService, 4), ChangeKind.RenameFolder, ChangeKind.RenameFolder, .. Enumerable.Repeat(ChangeKind.StartService, 4)],
             kinds);
-        Assert.Equal("net.exe stop wuauserv /y", plan.Changes[0].Target);
-        Assert.Equal("net.exe start msiserver", plan.Changes[^1].Target);
+        Assert.Equal("wuauserv", plan.Changes[0].Target);
+        Assert.Equal("msiserver", plan.Changes[^1].Target);
         Assert.EndsWith("SoftwareDistribution", plan.Changes[4].Target, StringComparison.Ordinal);
         Assert.EndsWith("catroot2", plan.Changes[5].Target, StringComparison.Ordinal);
     }
@@ -49,14 +50,21 @@ public sealed class RepairPlannerTests : IDisposable
     [Fact]
     public void WindowsUpdate_TreatsAServiceThatIsAlreadyStoppedAsFine()
     {
-        var executor = new FakeExecutor { Handler = call => call.StartsWith("net.exe", StringComparison.Ordinal) ? new CommandResult(2, "not started") : null };
-        using var fixture = new RepairFixture(executor: executor);
+        var services = new FakeServices();
+        foreach (var name in services.Services.Keys.ToList())
+        {
+            services.Services[name] = new ServiceStatus(ServiceState.Stopped, false);
+        }
+
+        using var fixture = new RepairFixture(services: services);
         fixture.Temp.CreateFile(@"Windows\SoftwareDistribution\a.txt");
 
         var report = fixture.Run(RepairId.WindowsUpdate, ExecutionMode.Apply);
 
         Assert.False(report.HasFailures);
-        Assert.Equal(8, report.Results.Count(r => r.Kind == ChangeKind.RunCommand && r.Outcome == ChangeOutcome.Applied));
+        Assert.All(report.Results.Where(r => r.Kind == ChangeKind.StopService), r => Assert.Equal("It was not running.", r.Detail));
+        Assert.DoesNotContain(services.Calls, c => c.StartsWith("stop", StringComparison.Ordinal));
+        Assert.Equal(4, services.Calls.Count(c => c.StartsWith("start", StringComparison.Ordinal)));
         Assert.True(Directory.Exists(fixture.Temp.Combine("Windows", "SoftwareDistribution.bak")));
     }
 
@@ -133,13 +141,13 @@ public sealed class RepairPlannerTests : IDisposable
     [Fact]
     public void ARepairKeepsGoingAfterAFailure_SoServicesAreStartedAgain()
     {
-        var executor = new FakeExecutor { Handler = call => call.Contains("stop cryptSvc", StringComparison.Ordinal) ? new CommandResult(5, "Access denied") : null };
-        using var fixture = new RepairFixture(executor: executor);
+        var services = new FakeServices { Failure = call => call == "stop cryptSvc" ? new InvalidOperationException("Access is denied") : null };
+        using var fixture = new RepairFixture(services: services);
 
         var report = fixture.Run(RepairId.WindowsUpdate, ExecutionMode.Apply);
 
         Assert.Equal(1, report.Count(ChangeOutcome.Failed));
-        Assert.Contains("net.exe start wuauserv", executor.Calls);
+        Assert.Contains("start wuauserv", services.Calls);
     }
 
     // Files made by a test are new on the real clock, so both of their times are set.
