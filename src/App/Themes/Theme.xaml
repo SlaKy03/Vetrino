@@ -30,8 +30,25 @@
     <Setter Property="Padding" Value="20,16" />
   </Style>
 
+  <!-- Keyboard focus: the default dotted black outline cannot be seen on the dark theme or on the accent colour -->
+  <Style x:Key="FocusRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="-3"
+                     RadiusX="8"
+                     RadiusY="8"
+                     StrokeThickness="2"
+                     Stroke="{DynamicResource TextBrush}"
+                     SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Buttons -->
   <Style x:Key="PrimaryButton" TargetType="Button">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
     <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
@@ -94,6 +111,7 @@
 
   <!-- Sidebar navigation: a RadioButton drawn as a menu entry -->
   <Style x:Key="NavButton" TargetType="RadioButton">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
     <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Cursor" Value="Hand" />
@@ -120,6 +138,7 @@
 
   <!-- Segmented choice: RadioButtons drawn as a row of small buttons -->
   <Style x:Key="SegmentButton" TargetType="RadioButton">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource SecondaryBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
