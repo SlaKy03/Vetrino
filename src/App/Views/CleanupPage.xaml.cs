@@ -309,19 +309,19 @@ public partial class CleanupPage : UserControl
             return Text.Get(TextKeys.CleanupCancelled);
         }
 
-        var skipped = Count(report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound));
+        var skipped = Number(report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound));
         if (report.Mode == ExecutionMode.Simulate)
         {
-            return Text.Format(TextKeys.CleanupSimulationCount, Count(report.Count(ChangeOutcome.Simulated)), skipped);
+            return Text.Format(TextKeys.CleanupSimulationCount, Number(report.Count(ChangeOutcome.Simulated)), skipped);
         }
 
-        var failed = Count(report.Count(ChangeOutcome.Failed));
+        var failed = Number(report.Count(ChangeOutcome.Failed));
         return removedBytes is { } removed
             ? Text.Format(TextKeys.CleanupDoneRemoved, ByteSize.Format(removed, CultureInfo.CurrentCulture), skipped, failed)
-            : Text.Format(TextKeys.CleanupDone, Count(report.Count(ChangeOutcome.Applied)), skipped, failed);
+            : Text.Format(TextKeys.CleanupDone, Number(report.Count(ChangeOutcome.Applied)), skipped, failed);
     }
 
-    private static string Count(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
+    private static string Number(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
 
     // The result appears below the list: once a cleanup starts or ends, scroll so the status line is at the top,
     // with the progress or the summary right below it.

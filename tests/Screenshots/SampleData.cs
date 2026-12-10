@@ -100,7 +100,7 @@ internal static class SampleData
         ]);
 
     /// <summary>Space the sample cleanup removed: the temporary files and the Recycle Bin of <see cref="Cleanup"/>.</summary>
-    public const long CleanupRemoved = 1_288_490_189 + 3_758_096_384;
+    public const long CleanupRemoved = 1_288_490_189L + 3_758_096_384L;
 
     /// <summary>The action log of a few days: a long cleanup with one file in use, a network reset, a startup item and an uninstall.</summary>
     public static IReadOnlyList<ActionLogEntry> Activity()
