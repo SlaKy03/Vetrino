@@ -10,7 +10,7 @@ using Vetrino.Core.Safety;
 namespace Vetrino.App.Views;
 
 /// <summary>
-/// Repairs page: one card per repair, each with Simulate and Run. Runs happen on a worker thread, the
+/// Repairs page: one row per repair, each with Simulate and Run. Runs happen on a worker thread, the
 /// confirmation is a dialog, and the output of the commands is shown while they work.
 /// </summary>
 public partial class RepairsPage : UserControl
@@ -32,14 +32,44 @@ public partial class RepairsPage : UserControl
 
     internal void Attach(SessionState session) => _session = session;
 
+    // The repairs as one list, a row each: icon, title and what it does, then Simulate and Run on the right. Every
+    // repair fits on one screen, the buttons sit in the same column, and the result appears right below.
     private void BuildCards()
     {
+        var list = new StackPanel();
+        var first = true;
         foreach (var info in RepairCatalog.All)
         {
-            // Text on the left, the two buttons on the right: a card stays short and the list easy to scan.
-            var text = new StackPanel();
-            text.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle") });
-            text.Children.Add(Muted(info.Description, new Thickness(0, 4, 0, 0)));
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 0, 0) };
+            buttons.Children.Add(MakeButton(info, ExecutionMode.Simulate, TextKeys.RepairsSimulate, "SecondaryButton"));
+            buttons.Children.Add(MakeButton(info, ExecutionMode.Apply, TextKeys.RepairsRun, "PrimaryButton"));
+            Grid.SetColumn(buttons, 2);
+
+            var icon = new TextBlock
+            {
+                Text = RepairIcons.Glyph(info.Id),
+                FontFamily = new System.Windows.Media.FontFamily(RepairIcons.FontFamily),
+                FontSize = 20,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(0, 2, 14, 0),
+            };
+            icon.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+
+            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(text, 1);
+            text.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle"), TextWrapping = TextWrapping.Wrap });
+            var description = info.IsSlow ? $"{info.Description} {Text.Get(TextKeys.RepairSlow)}" : info.Description;
+
+            // Two lines at most, so every repair fits on one screen; the whole text is in the tooltip and is read
+            // by screen readers.
+            var summary = Muted(description, new Thickness(0, 4, 0, 0));
+            summary.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+            summary.LineHeight = 18;
+            summary.MaxHeight = 36;
+            summary.TextTrimming = TextTrimming.WordEllipsis;
+            summary.ToolTip = new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap, MaxWidth = 480 };
+            AutomationProperties.SetName(summary, description);
+            text.Children.Add(summary);
 
             if (info.Warning is { } warning)
             {
@@ -48,31 +78,32 @@ public partial class RepairsPage : UserControl
                 text.Children.Add(block);
             }
 
-            if (info.IsSlow)
+            var row = new Grid();
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.Children.Add(icon);
+            row.Children.Add(text);
+            row.Children.Add(buttons);
+
+            // A thin line between rows; none above the first.
+            var cell = new Border
             {
-                text.Children.Add(Muted(Text.Get(TextKeys.RepairSlow), new Thickness(0, 4, 0, 0)));
-            }
-
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            buttons.Children.Add(MakeButton(info, ExecutionMode.Simulate, TextKeys.RepairsSimulate, "SecondaryButton"));
-            buttons.Children.Add(MakeButton(info, ExecutionMode.Apply, TextKeys.RepairsRun, "PrimaryButton"));
-
-            var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.Children.Add(text);
-            Grid.SetColumn(buttons, 1);
-            buttons.Margin = new Thickness(20, 0, 0, 0);
-            grid.Children.Add(buttons);
-
-            CardsPanel.Children.Add(new Border
-            {
-                Style = Res("Card"),
-                Padding = new Thickness(20, 14, 20, 14),
-                Margin = new Thickness(0, 0, 0, 10),
-                Child = grid,
-            });
+                Padding = new Thickness(0, 14, 0, 14),
+                BorderThickness = new Thickness(0, first ? 0 : 1, 0, 0),
+                Child = row,
+            };
+            cell.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
+            list.Children.Add(cell);
+            first = false;
         }
+
+        CardsPanel.Children.Add(new Border
+        {
+            Style = Res("Card"),
+            Padding = new Thickness(20, 2, 20, 2),
+            Child = list,
+        });
     }
 
     private Button MakeButton(RepairInfo info, ExecutionMode mode, string textKey, string styleKey)
@@ -127,6 +158,7 @@ public partial class RepairsPage : UserControl
         RunningCard.Visibility = Visibility.Visible;
         ResultPanel.Children.Clear();
         StatusText.Text = Text.Format(mode == ExecutionMode.Simulate ? TextKeys.RepairsSimulating : TextKeys.RepairsRunning, info.Title);
+        ScrollToProgress();
 
         try
         {
@@ -145,6 +177,7 @@ public partial class RepairsPage : UserControl
             }
 
             StatusText.Text = Summary(info, report);
+            ScrollToProgress();
         }
         catch (Exception ex)
         {
@@ -158,6 +191,20 @@ public partial class RepairsPage : UserControl
             await Dispatcher.InvokeAsync(ShowFinishedOutput, DispatcherPriority.Background);
         }
     }
+
+    // The repairs sit above the progress and the result: once a repair starts or ends, the page scrolls so the
+    // status line is at the top and what happens can be seen without looking for it.
+    private void ScrollToProgress() =>
+        Dispatcher.InvokeAsync(
+            () =>
+            {
+                if (PageScroll.Content is UIElement content && StatusText.IsVisible)
+                {
+                    var y = StatusText.TranslatePoint(new Point(0, 0), content).Y;
+                    PageScroll.ScrollToVerticalOffset(Math.Max(0, y - 8));
+                }
+            },
+            DispatcherPriority.Loaded);
 
     private void ShowFinishedOutput()
     {

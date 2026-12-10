@@ -41,6 +41,17 @@ public static partial class TextKeys
     public const string StartupDisable = "Startup.Disable";
     public const string StartupEnable = "Startup.Enable";
     public const string StartupNeedsAdmin = "Startup.NeedsAdmin";
+    public const string StartupColState = "Startup.Col.State";
+    public const string StartupColName = "Startup.Col.Name";
+    public const string StartupColType = "Startup.Col.Type";
+    public const string StartupColCommand = "Startup.Col.Command";
+    public const string StartupTypeProgram = "Startup.Type.Program";
+    public const string StartupTypeTask = "Startup.Type.Task";
+    public const string StartupFilterHint = "Startup.FilterHint";
+    public const string StartupSelectOne = "Startup.SelectOne";
+    public const string StartupNoMatch = "Startup.NoMatch";
+    public const string StartupDoneFiltered = "Startup.DoneFiltered";
+    public const string StartupSelectedFine = "Startup.SelectedFine";
     public const string CliStartupUnknownId = "Cli.Startup.UnknownId";
     public const string CliStartupMissingId = "Cli.Startup.MissingId";
     public const string CliStartupHint = "Cli.Startup.Hint";
@@ -86,6 +97,17 @@ public static partial class TextKeys
         StartupDisable,
         StartupEnable,
         StartupNeedsAdmin,
+        StartupColState,
+        StartupColName,
+        StartupColType,
+        StartupColCommand,
+        StartupTypeProgram,
+        StartupTypeTask,
+        StartupFilterHint,
+        StartupSelectOne,
+        StartupNoMatch,
+        StartupDoneFiltered,
+        StartupSelectedFine,
         CliStartupUnknownId,
         CliStartupMissingId,
         CliStartupHint,

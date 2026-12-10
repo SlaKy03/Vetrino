@@ -36,13 +36,66 @@
     </Border>
 
     <Border Grid.Row="2" Style="{StaticResource Card}" Padding="14,10" Margin="0,16,0,0">
-    <WrapPanel>
-      <Button x:Name="ReadButton"
-              Content="{loc:Text Startup.Read}"
-              Style="{StaticResource PrimaryButton}"
-              Margin="0,0,16,0"
-              Click="OnReadClick" />
-    </WrapPanel>
+      <WrapPanel>
+        <Button x:Name="ReadButton"
+                Style="{StaticResource PrimaryButton}"
+                Margin="0,0,16,6"
+                Click="OnReadClick">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE72C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,1,8,0" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text Startup.Read}" />
+          </StackPanel>
+        </Button>
+        <Grid Width="260" Margin="0,0,16,6">
+          <TextBox x:Name="FilterBox"
+                   Style="{StaticResource SearchBox}"
+                   Padding="30,6,8,6"
+                   VerticalContentAlignment="Center"
+                   AutomationProperties.Name="{loc:Text Startup.FilterHint}"
+                   ToolTip="{loc:Text Startup.FilterHint}"
+                   TextChanged="OnFilterChanged" />
+          <TextBlock Text="&#xE721;"
+                     FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                     IsHitTestVisible="False"
+                     Margin="10,1,0,0"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource MutedTextBrush}" />
+          <!-- Hint shown while the box is empty; it never takes the mouse or the focus -->
+          <TextBlock Text="{loc:Text Startup.FilterHint}"
+                     IsHitTestVisible="False"
+                     Margin="31,0,0,0"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource MutedTextBrush}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Text, ElementName=FilterBox}" Value="">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Grid>
+        <!-- Turns the selected item off, or on when it is off; the label follows the selection -->
+        <Button x:Name="SwitchButton"
+                Style="{StaticResource SecondaryButton}"
+                Margin="0,0,16,6"
+                MinWidth="120"
+                IsEnabled="False"
+                Click="OnSwitchClick">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE7E8;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,1,8,0" VerticalAlignment="Center" />
+            <TextBlock x:Name="SwitchText" Text="{loc:Text Startup.Disable}" />
+          </StackPanel>
+        </Button>
+        <TextBlock x:Name="SelectionText"
+                   Style="{StaticResource MutedText}"
+                   VerticalAlignment="Center"
+                   Margin="0,0,0,6"
+                   AutomationProperties.LiveSetting="Polite" />
+      </WrapPanel>
     </Border>
 
     <TextBlock x:Name="StatusText"

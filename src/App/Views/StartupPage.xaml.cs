@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
@@ -10,16 +9,18 @@ using Vetrino.Core.Startup;
 namespace Vetrino.App.Views;
 
 /// <summary>
-/// Startup page: programs that start with Windows and scheduled tasks that are not part of Windows, each
-/// with a button that turns it off or back on. Reading and changes run on a worker thread; a real change
-/// asks for confirmation first, and the list is read again afterwards so it always shows the PC as it is.
+/// Startup page: programs that start with Windows and scheduled tasks that are not part of Windows, in one
+/// table with a filter. One button turns the selected item off, or back on. Reading and changes run on a worker
+/// thread; a real change asks for confirmation first, and the list is read again afterwards.
 /// </summary>
 public partial class StartupPage : UserControl
 {
     private readonly bool _administrator = RepairEnvironment.FromSystem().IsAdministrator;
-    private readonly List<Button> _itemButtons = [];
     private SessionState _session = new();
+    private StartupList _list = StartupList.Empty;
+    private StartupEntry? _selected;
     private RunReport? _lastRun;
+    private bool _loaded;
     private bool _busy;
 
     public StartupPage()
@@ -61,9 +62,17 @@ public partial class StartupPage : UserControl
         }
     }
 
-    private async void OnItemClick(object sender, RoutedEventArgs e)
+    private void OnFilterChanged(object sender, TextChangedEventArgs e)
     {
-        if (_busy || ((Button)sender).Tag is not StartupEntry entry)
+        if (_loaded && !_busy)
+        {
+            ShowList(_list);
+        }
+    }
+
+    private async void OnSwitchClick(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _selected is not { } entry || WhyNot(entry) is not null)
         {
             return;
         }
@@ -114,9 +123,10 @@ public partial class StartupPage : UserControl
     /// <summary>Draws a list that was read. Also used by the screenshots, with a list made up for them.</summary>
     internal void ShowList(StartupList list, bool keepScroll = false)
     {
-        _itemButtons.Clear();
-        var programs = list.Entries.Where(e => !e.IsTask).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-        var tasks = list.Entries.Where(e => e.IsTask).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        _list = list;
+        _loaded = true;
+        _selected = null;
+        UpdateSelection();
 
         if (list.Entries.Count == 0 && list.Problems.Count == 0 && _lastRun is null)
         {
@@ -124,6 +134,16 @@ public partial class StartupPage : UserControl
             StatusText.Text = string.Empty;
             return;
         }
+
+        var filter = FilterBox.Text.Trim();
+        var shown = list.Entries
+            .Where(e => filter.Length == 0
+                || e.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
+                || e.Command.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+            // Programs first, then tasks; by name inside each group.
+            .OrderBy(e => e.IsTask)
+            .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
 
         var elements = new List<UIElement>();
         if (_lastRun is not null)
@@ -138,114 +158,184 @@ public partial class StartupPage : UserControl
             elements.Add(ProblemsCard(list.Problems));
         }
 
-        if (programs.Count > 0)
+        if (shown.Count > 0)
         {
-            elements.Add(GroupCard(Text.Get(TextKeys.StartupGroupPrograms), programs));
+            elements.Add(Table(shown));
         }
-
-        if (tasks.Count > 0)
+        else if (list.Entries.Count > 0)
         {
-            elements.Add(GroupCard(Text.Get(TextKeys.StartupGroupTasks), tasks));
+            elements.Add(new TextBlock { Text = Text.Get(TextKeys.StartupNoMatch), Style = Res("MutedText"), Margin = new Thickness(0, 8, 0, 0) });
         }
 
         Result.ShowElements(elements, keepScroll);
-        StatusText.Text = Text.Format(TextKeys.StartupDone, programs.Count, tasks.Count);
+        var programs = list.Entries.Count(e => !e.IsTask);
+        StatusText.Text = filter.Length == 0
+            ? Text.Format(TextKeys.StartupDone, programs, list.Entries.Count - programs)
+            : Text.Format(TextKeys.StartupDoneFiltered, shown.Count, list.Entries.Count);
     }
 
-    private Border GroupCard(string title, List<StartupEntry> entries)
+    /// <summary>One line of the table: what is shown, and the item behind it.</summary>
+    internal sealed record StartupRow(
+        StartupEntry Entry,
+        string Dot,
+        string State,
+        string Name,
+        string Type,
+        string Scope,
+        string Command,
+        string Details);
+
+    private static StartupRow ToRow(StartupEntry e)
     {
-        var stack = new StackPanel();
-        stack.Children.Add(new TextBlock
-        {
-            Text = $"{title} ({entries.Count})",
-            Style = Res("CardTitle"),
-            Margin = new Thickness(0, 0, 0, 4),
-        });
-
-        for (var i = 0; i < entries.Count; i++)
-        {
-            stack.Children.Add(Row(entries[i], first: i == 0));
-        }
-
-        return new Border { Style = Res("Card"), Margin = new Thickness(0, 0, 0, 12), Child = stack };
+        var command = e.Command.Length > 0 ? e.Command : Text.Get(TextKeys.StartupNoCommand);
+        var notes = string.Join(Environment.NewLine, StartupNotes.For(e));
+        var details = notes.Length > 0
+            ? $"{command}{Environment.NewLine}{e.Location}{Environment.NewLine}{notes}"
+            : $"{command}{Environment.NewLine}{e.Location}";
+        return new StartupRow(
+            e,
+            "\u25CF",
+            Text.Get(e.IsEnabled ? TextKeys.StartupStateEnabled : TextKeys.StartupStateDisabled),
+            e.Name,
+            Text.Get(e.IsTask ? TextKeys.StartupTypeTask : TextKeys.StartupTypeProgram),
+            Text.Get(e.IsMachineWide ? TextKeys.ProgramsScopeMachine : TextKeys.ProgramsScopeUser),
+            DisplayText.Shorten(command, 70),
+            details);
     }
 
-    private Border Row(StartupEntry entry, bool first)
+    private DataGrid Table(List<StartupEntry> entries)
     {
-        var details = new StackPanel();
-
-        var header = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 14 };
-        header.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-        header.Inlines.Add(new Run(entry.Name) { FontWeight = FontWeights.SemiBold });
-        var state = new Run("   ● " + Text.Get(entry.IsEnabled ? TextKeys.StartupStateEnabled : TextKeys.StartupStateDisabled));
-        state.SetResourceReference(TextElement.ForegroundProperty, entry.IsEnabled ? "GoodBrush" : "MutedTextBrush");
-        header.Inlines.Add(state);
-        details.Children.Add(header);
-
-        // Commands and locations are long paths: one line each, shortened in the middle, whole text in the tooltip.
-        details.Children.Add(OneLine(entry.Command.Length > 0 ? entry.Command : Text.Get(TextKeys.StartupNoCommand), new Thickness(0, 4, 0, 0)));
-        details.Children.Add(OneLine(entry.Location, new Thickness(0, 2, 0, 0)));
-
-        foreach (var note in StartupNotes.For(entry))
+        var grid = new DataGrid
         {
-            var block = Muted("! " + note, new Thickness(0, 4, 0, 0));
-            if (StartupNotes.CanChange(entry))
+            Style = Res("TableGrid"),
+            ItemsSource = entries.Select(ToRow).ToList(),
+        };
+
+        // The command column takes the room that is left, so the table never needs to scroll sideways.
+        ScrollViewer.SetHorizontalScrollBarVisibility(grid, ScrollBarVisibility.Disabled);
+
+        // Every cell shows the whole command, where it was found and any note in its tooltip.
+        var cellStyle = new Style(typeof(DataGridCell), Res("GridCell"));
+        cellStyle.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding(nameof(StartupRow.Details))));
+        grid.CellStyle = cellStyle;
+
+        void Column(string header, string path, double width, bool wrap = true)
+        {
+            grid.Columns.Add(new DataGridTextColumn
             {
-                // The only note on an item that can change is a warning about what turning it off costs.
-                block.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
-            }
-
-            details.Children.Add(block);
+                Header = header,
+                Binding = new System.Windows.Data.Binding(path),
+                Width = width > 0 ? new DataGridLength(width) : new DataGridLength(1, DataGridLengthUnitType.Star),
+                ElementStyle = wrap ? Res("WrapCell") : NoWrap(),
+            });
         }
 
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(details);
-        var button = ItemButton(entry);
-        Grid.SetColumn(button, 1);
-        grid.Children.Add(button);
+        grid.Columns.Add(StateColumn(Text.Get(TextKeys.StartupColState)));
+        Column(Text.Get(TextKeys.StartupColName), nameof(StartupRow.Name), 170);
+        Column(Text.Get(TextKeys.StartupColType), nameof(StartupRow.Type), 130);
+        Column(Text.Get(TextKeys.ProgramsColScope), nameof(StartupRow.Scope), 90);
+        Column(Text.Get(TextKeys.StartupColCommand), nameof(StartupRow.Command), 0, wrap: false);
 
-        var row = new Border
+        grid.SelectionChanged += (_, _) =>
         {
-            BorderThickness = new Thickness(0, first ? 0 : 1, 0, 0),
-            Padding = new Thickness(0, first ? 8 : 12, 0, 4),
-            Child = grid,
+            _selected = (grid.SelectedItem as StartupRow)?.Entry;
+            UpdateSelection();
         };
-        row.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
-        return row;
+
+        // The page scrolls, not the table: pass the mouse wheel on to the scroll viewer around it.
+        grid.PreviewMouseWheel += (_, e) =>
+        {
+            if (!e.Handled && grid.Parent is UIElement parent)
+            {
+                e.Handled = true;
+                parent.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+                {
+                    RoutedEvent = UIElement.MouseWheelEvent,
+                    Source = grid,
+                });
+            }
+        };
+
+        return grid;
     }
 
-    private Button ItemButton(StartupEntry entry)
+    // A coloured dot and the word On or Off: the colour is never the only sign.
+    private static DataGridTemplateColumn StateColumn(string header)
     {
-        var label = Text.Get(entry.IsEnabled ? TextKeys.StartupDisable : TextKeys.StartupEnable);
-        var button = new Button
+        var panel = new FrameworkElementFactory(typeof(StackPanel));
+        panel.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+
+        var dot = new FrameworkElementFactory(typeof(TextBlock), "Dot");
+        dot.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(StartupRow.Dot)));
+        dot.SetValue(TextBlock.MarginProperty, new Thickness(0, 0, 6, 0));
+        panel.AppendChild(dot);
+
+        var word = new FrameworkElementFactory(typeof(TextBlock));
+        word.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(StartupRow.State)));
+        panel.AppendChild(word);
+
+        var template = new DataTemplate { VisualTree = panel };
+        var on = new DataTrigger
         {
-            Content = label,
-            Style = Res("SecondaryButton"),
-            Tag = entry,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(16, 0, 0, 0),
-            MinWidth = 96,
+            Binding = new System.Windows.Data.Binding($"{nameof(StartupRow.Entry)}.{nameof(StartupEntry.IsEnabled)}"),
+            Value = true,
         };
-
-        // Every row has the same label, so a screen reader needs the name of the item too.
-        AutomationProperties.SetName(button, $"{label}: {entry.Name}");
-
-        if (WhyNot(entry) is { } reason)
+        on.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("GoodBrush"), "Dot"));
+        var off = new DataTrigger
         {
-            button.IsEnabled = false;
-            button.ToolTip = reason;
-            ToolTipService.SetShowOnDisabled(button, true);
-            AutomationProperties.SetHelpText(button, reason);
+            Binding = new System.Windows.Data.Binding($"{nameof(StartupRow.Entry)}.{nameof(StartupEntry.IsEnabled)}"),
+            Value = false,
+        };
+        off.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("MutedTextBrush"), "Dot"));
+        template.Triggers.Add(on);
+        template.Triggers.Add(off);
+
+        return new DataGridTemplateColumn
+        {
+            Header = header,
+            CellTemplate = template,
+            SortMemberPath = nameof(StartupRow.State),
+            Width = new DataGridLength(76),
+        };
+    }
+
+    private static Style NoWrap()
+    {
+        var style = new Style(typeof(TextBlock));
+        style.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.NoWrap));
+        style.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
+        return style;
+    }
+
+    // The button and the line next to it follow the selected row: why it cannot change, or what to know first.
+    private void UpdateSelection()
+    {
+        if (_selected is not { } entry)
+        {
+            SwitchButton.IsEnabled = false;
+            SwitchText.Text = Text.Get(TextKeys.StartupDisable);
+            SelectionText.Text = _loaded ? Text.Get(TextKeys.StartupSelectOne) : string.Empty;
+            SelectionText.ClearValue(TextBlock.ForegroundProperty);
+            return;
+        }
+
+        var label = Text.Get(entry.IsEnabled ? TextKeys.StartupDisable : TextKeys.StartupEnable);
+        var reason = WhyNot(entry);
+        SwitchText.Text = label;
+        SwitchButton.IsEnabled = reason is null && !_busy;
+        AutomationProperties.SetName(SwitchButton, $"{label}: {entry.Name}");
+
+        var note = StartupNotes.For(entry).FirstOrDefault();
+        SelectionText.Text = reason ?? note ?? Text.Get(TextKeys.StartupSelectedFine);
+        if (reason is null && note is not null)
+        {
+            // The only note on an item that can change is a warning about what turning it off costs.
+            SelectionText.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
         }
         else
         {
-            button.Click += OnItemClick;
-            _itemButtons.Add(button);
+            SelectionText.ClearValue(TextBlock.ForegroundProperty);
         }
-
-        return button;
     }
 
     // Why the button of an item does nothing, or null when it can be used.
@@ -304,10 +394,7 @@ public partial class StartupPage : UserControl
         _busy = busy;
         ReadButton.IsEnabled = !busy;
         RestartButton.IsEnabled = !busy;
-        foreach (var button in _itemButtons)
-        {
-            button.IsEnabled = !busy;
-        }
+        UpdateSelection();
     }
 
     private void OnRestartClick(object sender, RoutedEventArgs e)
@@ -319,21 +406,6 @@ public partial class StartupPage : UserControl
     }
 
     private static Style Res(string key) => (Style)Application.Current.FindResource(key);
-
-    private static TextBlock OneLine(string text, Thickness margin)
-    {
-        var shown = DisplayText.Shorten(text, 90);
-        var block = Muted(shown, margin);
-        block.TextWrapping = TextWrapping.NoWrap;
-        block.TextTrimming = TextTrimming.CharacterEllipsis;
-        if (shown != text)
-        {
-            block.ToolTip = text;
-            AutomationProperties.SetName(block, text);
-        }
-
-        return block;
-    }
 
     private static TextBlock Muted(string text, Thickness margin) =>
         new() { Text = text, Style = Res("MutedText"), Margin = margin };
