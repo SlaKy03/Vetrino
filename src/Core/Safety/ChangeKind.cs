@@ -10,6 +10,12 @@ public enum ChangeKind
     /// <summary>Runs a Windows command such as <c>sfc.exe /scannow</c>.</summary>
     RunCommand,
 
+    /// <summary>Stops a Windows service, and the services that depend on it.</summary>
+    StopService,
+
+    /// <summary>Starts a Windows service.</summary>
+    StartService,
+
     /// <summary>Renames a folder so that Windows creates it again, without deleting anything.</summary>
     RenameFolder,
 

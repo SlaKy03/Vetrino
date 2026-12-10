@@ -31,7 +31,13 @@ public sealed record PathEnvironment
             Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
 
         var profile = Folder(Environment.SpecialFolder.UserProfile);
-        var users = string.IsNullOrEmpty(profile) ? null : Path.GetDirectoryName(profile);
+
+        // Run as SYSTEM (for example from a deployment tool) the profile is
+        // Windows\System32\config\systemprofile, so its parent is not the folder
+        // of the user profiles: the registry says where they really are.
+        var registered = OperatingSystem.IsWindows() ? ProfileList.Read() : ProfileList.Empty;
+        var users = registered.ProfilesDirectory
+            ?? (string.IsNullOrEmpty(profile) ? null : Path.GetDirectoryName(profile));
 
         return new PathEnvironment
         {
@@ -45,7 +51,7 @@ public sealed record PathEnvironment
                 Folder(Environment.SpecialFolder.CommonApplicationData),
             ],
             UsersDirectory = users,
-            ProfileDirectories = [profile, .. ListFolders(users)],
+            ProfileDirectories = [profile, .. registered.Profiles, .. ListFolders(users)],
             PersonalDirectories =
             [
                 Folder(Environment.SpecialFolder.Desktop),

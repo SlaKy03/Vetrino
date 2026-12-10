@@ -6,7 +6,8 @@ namespace Vetrino.Core.Safety.Protection;
 /// Decides whether a registry key may be deleted, with the same two kinds of
 /// protection as <see cref="ProtectedPaths"/>: protected keys (the key and its
 /// parents can never be deleted, its subkeys may be) and protected trees
-/// (nothing inside can be deleted). Hive roots are always protected, and a key
+/// (nothing inside can be deleted, apart from the listed exceptions of that tree,
+/// such as the uninstall entries inside the Microsoft key). Hive roots are always protected, and a key
 /// in another user's hive (HKU\&lt;SID&gt;\...) follows the current-user rules.
 /// </summary>
 public sealed class ProtectedRegistryKeys
@@ -23,6 +24,16 @@ public sealed class ProtectedRegistryKeys
         @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate",
         @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies",
         @"HKCU\Software\Microsoft\Windows\CurrentVersion\Policies",
+        @"HKLM\SOFTWARE\Microsoft", @"HKCU\Software\Microsoft",
+    ];
+
+    // The keys of the Microsoft trees where other programs register themselves, so leftovers may be removed.
+    private static readonly (string Tree, string Exception)[] TreeExceptionKeys =
+    [
+        (@"HKLM\SOFTWARE\Microsoft", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (@"HKLM\SOFTWARE\Microsoft", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths"),
+        (@"HKCU\Software\Microsoft", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (@"HKCU\Software\Microsoft", @"HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths"),
     ];
 
     private static readonly string[] ProtectedKeys =
@@ -52,7 +63,10 @@ public sealed class ProtectedRegistryKeys
         @"HKLM\SOFTWARE\Classes", @"HKCU\Software\Classes",
     ];
 
-    private readonly RegistryKeyPath[] _trees = Parse(TreeKeys);
+    // Deepest first, so the reason names the most precise key.
+    private readonly RegistryKeyPath[] _trees = [.. Parse(TreeKeys).OrderByDescending(k => k.Segments.Count)];
+    private readonly (RegistryKeyPath Tree, RegistryKeyPath Exception)[] _treeExceptions =
+        [.. TreeExceptionKeys.Select(e => (Parse([e.Tree])[0], Parse([e.Exception])[0]))];
     private readonly RegistryKeyPath[] _keys = Parse(ProtectedKeys);
     private readonly RegistryKeyPath[] _childrenOf = Parse(ProtectedChildrenKeys);
 
@@ -90,6 +104,19 @@ public sealed class ProtectedRegistryKeys
                 : RegistryKeyPath.Create(RegistryHive.CurrentUser, rest);
         }
 
+        // A 32-bit view (WOW6432Node) holds the same kind of keys as the native
+        // one, so it is also checked as the key it mirrors.
+        var verdict = CheckEffective(key, effective);
+        if (verdict.IsAllowed && NativeEquivalent(effective) is { } native)
+        {
+            verdict = CheckEffective(key, native);
+        }
+
+        return verdict;
+    }
+
+    private ProtectionVerdict CheckEffective(RegistryKeyPath key, RegistryKeyPath effective)
+    {
         foreach (var protectedKey in _keys.Concat(_trees))
         {
             if (effective.Equals(protectedKey))
@@ -105,7 +132,7 @@ public sealed class ProtectedRegistryKeys
 
         foreach (var tree in _trees)
         {
-            if (effective.IsInside(tree))
+            if (effective.IsInside(tree) && !_treeExceptions.Any(e => e.Tree.Equals(tree) && effective.IsInside(e.Exception)))
             {
                 return Blocked(TextKeys.SafetyReasonInsideProtected, tree);
             }
@@ -120,6 +147,36 @@ public sealed class ProtectedRegistryKeys
         }
 
         return ProtectionVerdict.Allowed;
+    }
+
+    /// <summary>
+    /// The native key that a 32-bit view mirrors: <c>SOFTWARE\WOW6432Node\X</c>
+    /// and <c>Software\Classes\Wow6432Node\X</c> become <c>SOFTWARE\X</c> and
+    /// <c>Software\Classes\X</c>. Null when the key is not in a 32-bit view.
+    /// </summary>
+    internal static RegistryKeyPath? NativeEquivalent(RegistryKeyPath key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+
+        var segments = key.Segments;
+        for (var i = 1; i < segments.Count - 1; i++)
+        {
+            if (!string.Equals(segments[i], "WOW6432Node", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var inSoftware = i == 1 && string.Equals(segments[0], "Software", StringComparison.OrdinalIgnoreCase);
+            var inClasses = i == 2
+                && string.Equals(segments[0], "Software", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(segments[1], "Classes", StringComparison.OrdinalIgnoreCase);
+            if (inSoftware || inClasses)
+            {
+                return RegistryKeyPath.Create(key.Hive, segments.Where((_, index) => index != i));
+            }
+        }
+
+        return null;
     }
 
     private static ProtectionVerdict Blocked(string textKey, RegistryKeyPath key) =>

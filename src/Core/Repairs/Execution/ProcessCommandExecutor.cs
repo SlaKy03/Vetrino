@@ -21,6 +21,9 @@ public sealed class ProcessCommandExecutor : ICommandExecutor
 
         var info = new ProcessStartInfo(programPath, arguments)
         {
+            // The tools live in System32: running them there keeps a Downloads or USB folder that Vetrino
+            // was started from out of their search for files and libraries.
+            WorkingDirectory = Path.GetDirectoryName(programPath) ?? string.Empty,
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardInput = true,

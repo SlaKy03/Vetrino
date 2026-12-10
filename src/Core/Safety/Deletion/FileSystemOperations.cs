@@ -1,6 +1,10 @@
 using System.IO.Compression;
+using Vetrino.Core.Localization;
 
 namespace Vetrino.Core.Safety.Deletion;
+
+/// <summary>A file, folder or link saved in a backup, with the size and time it had when it was saved.</summary>
+internal sealed record BackedUpItem(FileSystemInfo Item, bool IsLink, long Length, DateTime LastWriteUtc);
 
 /// <summary>
 /// The low-level file work of safe deletion: zip backup and removal.
@@ -20,69 +24,86 @@ internal static class FileSystemOperations
     public static bool IsLink(FileSystemInfo info) => info.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
     /// <summary>
-    /// Copies a file or a whole folder into a new zip. Fails, without deleting
-    /// anything, if any file cannot be read.
+    /// Copies a file or a whole folder into a new zip and returns what was saved, each folder before its content.
+    /// Fails, without deleting anything, if any file cannot be read; the incomplete zip is then removed so it
+    /// can never be mistaken for a backup.
     /// </summary>
-    public static void Backup(FileSystemInfo item, string zipPath)
+    public static IReadOnlyList<BackedUpItem> Backup(FileSystemInfo item, string zipPath)
     {
-        using var stream = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None);
-        using var zip = new ZipArchive(stream, ZipArchiveMode.Create);
-        if (item is DirectoryInfo folder && !IsLink(folder))
+        var saved = new List<BackedUpItem>();
+        try
         {
-            AddFolder(zip, folder, folder.Name);
+            using var stream = new FileStream(zipPath, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var zip = new ZipArchive(stream, ZipArchiveMode.Create);
+            Add(zip, item, item.Name, saved);
         }
-        else if (!IsLink(item))
+        catch
         {
-            zip.CreateEntryFromFile(item.FullName, item.Name, CompressionLevel.Fastest);
+            TryDeleteIncompleteBackup(zipPath);
+            throw;
         }
-        else
-        {
-            AddLinkNote(zip, item, item.Name);
-        }
+
+        return saved;
     }
 
-    /// <summary>Deletes a file, a link or a folder with everything inside it.</summary>
-    public static void Delete(FileSystemInfo item)
+    /// <summary>
+    /// Deletes what <see cref="Backup"/> saved and nothing else, the content of a folder before the folder.
+    /// A file that changed after it was saved, or a folder that holds something new, stops the deletion:
+    /// what is not in the backup is never deleted.
+    /// </summary>
+    public static void Delete(IReadOnlyList<BackedUpItem> saved)
     {
-        if (item is DirectoryInfo folder)
+        for (var i = saved.Count - 1; i >= 0; i--)
         {
-            if (!IsLink(folder))
+            var (item, isLink, length, lastWriteUtc) = saved[i];
+            item.Refresh();
+            if (!item.Exists)
             {
-                foreach (var child in folder.EnumerateFileSystemInfos("*", AllEntries))
-                {
-                    Delete(child);
-                }
+                continue;
+            }
+
+            if (!isLink && item is FileInfo file && (file.Length != length || file.LastWriteTimeUtc != lastWriteUtc))
+            {
+                throw new IOException(Text.Format(TextKeys.SafetyReasonChangedSinceBackup, file.FullName));
+            }
+
+            if (!isLink && item is DirectoryInfo folder && folder.EnumerateFileSystemInfos("*", AllEntries).Any())
+            {
+                throw new IOException(Text.Format(TextKeys.SafetyReasonChangedSinceBackup, folder.FullName));
             }
 
             // For a junction or a folder link this removes only the link.
-            ClearReadOnly(folder);
-            folder.Delete(recursive: false);
-        }
-        else
-        {
             ClearReadOnly(item);
             item.Delete();
         }
     }
 
-    private static void AddFolder(ZipArchive zip, DirectoryInfo folder, string entryPath)
+    private static void Add(ZipArchive zip, FileSystemInfo info, string entryPath, List<BackedUpItem> saved)
     {
-        zip.CreateEntry(entryPath + "/");
-        foreach (var child in folder.EnumerateFileSystemInfos("*", AllEntries))
+        if (IsLink(info))
         {
-            var childPath = $"{entryPath}/{child.Name}";
-            if (IsLink(child))
+            AddLinkNote(zip, info, entryPath);
+            saved.Add(new BackedUpItem(info, IsLink: true, 0, default));
+        }
+        else if (info is DirectoryInfo folder)
+        {
+            zip.CreateEntry(entryPath + "/");
+            saved.Add(new BackedUpItem(folder, IsLink: false, 0, default));
+            foreach (var child in folder.EnumerateFileSystemInfos("*", AllEntries))
             {
-                AddLinkNote(zip, child, childPath);
+                Add(zip, child, $"{entryPath}/{child.Name}", saved);
             }
-            else if (child is DirectoryInfo subFolder)
-            {
-                AddFolder(zip, subFolder, childPath);
-            }
-            else
-            {
-                zip.CreateEntryFromFile(child.FullName, childPath, CompressionLevel.Fastest);
-            }
+        }
+        else
+        {
+            // Size and time are read from the file itself just before the copy: the values of a folder
+            // listing can lag behind on NTFS.
+            var file = (FileInfo)info;
+            file.Refresh();
+            var length = file.Length;
+            var lastWriteUtc = file.LastWriteTimeUtc;
+            zip.CreateEntryFromFile(file.FullName, entryPath, CompressionLevel.Fastest);
+            saved.Add(new BackedUpItem(file, IsLink: false, length, lastWriteUtc));
         }
     }
 
@@ -93,6 +114,18 @@ internal static class FileSystemOperations
         using var writer = new StreamWriter(entry.Open());
         writer.WriteLine($"Link: {link.FullName}");
         writer.WriteLine($"Target: {link.LinkTarget ?? "(unknown)"}");
+    }
+
+    private static void TryDeleteIncompleteBackup(string zipPath)
+    {
+        try
+        {
+            File.Delete(zipPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The original is untouched either way; a leftover empty or partial zip is only clutter.
+        }
     }
 
     private static void ClearReadOnly(FileSystemInfo item)

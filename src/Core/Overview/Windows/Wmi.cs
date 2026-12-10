@@ -35,10 +35,17 @@ internal sealed class WmiRow(IReadOnlyDictionary<string, object?> values)
 [SupportedOSPlatform("windows")]
 internal static class Wmi
 {
+    /// <summary>
+    /// How long one result may take. A WMI provider that hangs (a broken disk driver, a security
+    /// product) would otherwise keep the overview loading for ever; it now fails like an unavailable class.
+    /// </summary>
+    internal static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
+
     public static IReadOnlyList<WmiRow> Query(string wql, string scope = @"root\cimv2")
     {
         var rows = new List<WmiRow>();
-        using var searcher = new ManagementObjectSearcher(scope, wql);
+        var options = new System.Management.EnumerationOptions { Timeout = Timeout, Rewindable = false, ReturnImmediately = true };
+        using var searcher = new ManagementObjectSearcher(new ManagementScope(scope), new ObjectQuery(wql), options);
         using var results = searcher.Get();
         foreach (ManagementBaseObject item in results)
         {

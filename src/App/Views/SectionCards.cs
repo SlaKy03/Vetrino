@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
 
 namespace Vetrino.App.Views;
@@ -78,6 +80,9 @@ internal static class SectionCards
             VerticalAlignment = VerticalAlignment.Center,
         };
         glyph.SetResourceReference(TextBlock.ForegroundProperty, "MarkTextBrush");
+
+        // A screen reader would read the glyph as "check mark" or "exclamation mark": say what it means.
+        AutomationProperties.SetName(glyph, Text.Get(good ? TextKeys.ReportStatusGood : TextKeys.ReportStatusWarning));
         mark.Child = glyph;
 
         Grid.SetRow(mark, row);

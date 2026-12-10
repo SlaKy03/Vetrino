@@ -10,8 +10,6 @@ namespace Vetrino.Core.Overview.Windows;
 [SupportedOSPlatform("windows")]
 internal static class SecurityReader
 {
-    private const string FirewallPolicyKey = @"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy";
-
     public static IReadOnlyList<SecurityCheck> Read() =>
     [
         Safe(SecurityCheckKind.Antivirus, ReadAntivirus),
@@ -53,16 +51,18 @@ internal static class SecurityReader
 
     private static SecurityCheck ReadFirewall()
     {
-        using var policy = Registry.LocalMachine.OpenSubKey(FirewallPolicyKey)
+        using var local = Registry.LocalMachine.OpenSubKey(FirewallProfiles.LocalKey)
             ?? throw new InvalidOperationException("No firewall policy.");
+        using var policy = Registry.LocalMachine.OpenSubKey(FirewallProfiles.PolicyKey);
 
         var off = new List<string>();
-        foreach (var profile in new[] { "DomainProfile", "StandardProfile", "PublicProfile" })
+        foreach (var (name, localProfile, policyProfile) in FirewallProfiles.All)
         {
-            using var key = policy.OpenSubKey(profile);
-            if (key?.GetValue("EnableFirewall") is int value && value == 0)
+            using var localKey = local.OpenSubKey(localProfile);
+            using var policyKey = policy?.OpenSubKey(policyProfile);
+            if (FirewallProfiles.IsOff(policyKey?.GetValue("EnableFirewall") as int?, localKey?.GetValue("EnableFirewall") as int?))
             {
-                off.Add(profile.Replace("Profile", string.Empty, StringComparison.Ordinal));
+                off.Add(name);
             }
         }
 

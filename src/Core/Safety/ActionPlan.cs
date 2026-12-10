@@ -1,3 +1,5 @@
+using Vetrino.Core.Localization;
+
 namespace Vetrino.Core.Safety;
 
 /// <summary>A named list of changes that are shown, confirmed and run together.</summary>
@@ -19,7 +21,25 @@ public sealed class ActionPlan
 
     /// <summary>Checks every change without touching anything.</summary>
     public IReadOnlyList<PlannedChange> Preview() =>
-        [.. Changes.Select(change => new PlannedChange(change, change.Check()))];
+        [.. Changes.Select(change => new PlannedChange(change, SafeCheck(change)))];
+
+    /// <summary>
+    /// Checks one change. A check that throws (for example access denied while looking at a registry key)
+    /// means the change cannot be verified, so it is blocked with the reason instead of stopping the whole plan.
+    /// </summary>
+    public static ChangeCheck SafeCheck(IChange change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+
+        try
+        {
+            return change.Check();
+        }
+        catch (Exception ex)
+        {
+            return ChangeCheck.Blocked(Text.Format(TextKeys.SafetyReasonCheckFailed, ex.Message));
+        }
+    }
 }
 
 /// <summary>A change together with the result of its check.</summary>

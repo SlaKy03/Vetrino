@@ -2,6 +2,7 @@ using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Repairs.RestorePoints;
+using Vetrino.Core.Repairs.Services;
 using Vetrino.Core.Safety;
 using Vetrino.Core.Safety.Protection;
 using Vetrino.Core.Tests.Safety;
@@ -45,6 +46,44 @@ internal sealed class FakeRestorePoints : IRestorePointService
     }
 }
 
+/// <summary>
+/// Windows services in memory: the four Windows Update services exist and run, unless a test says
+/// otherwise. Records what it is asked to do.
+/// </summary>
+internal sealed class FakeServices : IServiceControl
+{
+    public Dictionary<string, ServiceStatus> Services { get; } = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["wuauserv"] = new(ServiceState.Running, false),
+        ["cryptSvc"] = new(ServiceState.Running, false),
+        ["bits"] = new(ServiceState.Running, false),
+        ["msiserver"] = new(ServiceState.Running, false),
+    };
+
+    public List<string> Calls { get; } = [];
+
+    /// <summary>Gives the exception to throw for a call such as "stop cryptSvc", or null.</summary>
+    public Func<string, Exception?>? Failure { get; init; }
+
+    public ServiceStatus? GetStatus(string name) => Services.GetValueOrDefault(name);
+
+    public void Stop(string name, TimeSpan timeout) => Change(name, "stop", ServiceState.Stopped);
+
+    public void Start(string name, TimeSpan timeout) => Change(name, "start", ServiceState.Running);
+
+    private void Change(string name, string verb, ServiceState state)
+    {
+        var call = $"{verb} {name}";
+        Calls.Add(call);
+        if (Failure?.Invoke(call) is { } failure)
+        {
+            throw failure;
+        }
+
+        Services[name] = Services[name] with { State = state };
+    }
+}
+
 /// <summary>Gives back chosen lines of CBS.log and remembers from when they were asked.</summary>
 internal sealed class FakeCbsLog : ICbsLogReader
 {
@@ -64,9 +103,9 @@ internal sealed class FakeCbsLog : ICbsLogReader
 /// <summary>A fake Windows folder with empty tools in it, a user Temp folder and safe deletion over them.</summary>
 internal sealed class RepairFixture : IDisposable
 {
-    private static readonly string[] Tools = ["sfc.exe", "dism.exe", "net.exe", "ipconfig.exe", "netsh.exe"];
+    private static readonly string[] Tools = ["sfc.exe", "dism.exe", "ipconfig.exe", "netsh.exe"];
 
-    public RepairFixture(bool administrator = true, bool windows = true, FakeExecutor? executor = null, TimeProvider? time = null, FakeRestorePoints? restorePoints = null, FakeCbsLog? cbsLog = null)
+    public RepairFixture(bool administrator = true, bool windows = true, FakeExecutor? executor = null, TimeProvider? time = null, FakeRestorePoints? restorePoints = null, FakeCbsLog? cbsLog = null, FakeServices? services = null)
     {
         foreach (var tool in Tools)
         {
@@ -89,7 +128,8 @@ internal sealed class RepairFixture : IDisposable
         Safety = SafetyServices.Create(Temp.Combine("Data"), new PathEnvironment { WindowsDirectory = Temp.Combine("Windows") }, new FakeRegistryStore());
         RestorePoints = restorePoints ?? new FakeRestorePoints();
         CbsLog = cbsLog ?? new FakeCbsLog();
-        Planner = new RepairPlanner(Environment, Executor, Safety.Deleter, time, RestorePoints, CbsLog);
+        Services = services ?? new FakeServices();
+        Planner = new RepairPlanner(Environment, Executor, Safety.Deleter, time, RestorePoints, CbsLog, Services);
     }
 
     public TempFolder Temp { get; } = new();
@@ -103,6 +143,8 @@ internal sealed class RepairFixture : IDisposable
     public FakeRestorePoints RestorePoints { get; }
 
     public FakeCbsLog CbsLog { get; }
+
+    public FakeServices Services { get; }
 
     public RepairPlanner Planner { get; }
 

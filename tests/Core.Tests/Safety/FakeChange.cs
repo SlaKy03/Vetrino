@@ -14,9 +14,20 @@ internal sealed class FakeChange(string target, ChangeCheck? check = null) : ICh
 
     public Exception? Failure { get; init; }
 
+    /// <summary>Thrown by every check, like a registry key that cannot be read.</summary>
+    public Exception? CheckFailure { get; init; }
+
     public int ApplyCount { get; private set; }
 
-    public ChangeCheck Check() => Checks.Count > 1 ? Checks.Dequeue() : Checks.Peek();
+    public ChangeCheck Check()
+    {
+        if (CheckFailure is not null)
+        {
+            throw CheckFailure;
+        }
+
+        return Checks.Count > 1 ? Checks.Dequeue() : Checks.Peek();
+    }
 
     public string? Apply()
     {

@@ -67,22 +67,29 @@ public sealed class ActionRunner
 
     private static void Execute(IChange change, Action<IChange, ChangeOutcome, string?> record)
     {
+        // The system may have changed since the user saw the list: check again.
+        var recheck = ActionPlan.SafeCheck(change);
+        if (!recheck.IsReady)
+        {
+            record(change, recheck.SkipOutcome!.Value, recheck.Reason);
+            return;
+        }
+
+        ChangeOutcome outcome;
+        string? detail;
         try
         {
-            // The system may have changed since the user saw the list: check again.
-            var recheck = change.Check();
-            if (!recheck.IsReady)
-            {
-                record(change, recheck.SkipOutcome!.Value, recheck.Reason);
-                return;
-            }
-
-            var detail = change.Apply();
-            record(change, ChangeOutcome.Applied, detail);
+            detail = change.Apply();
+            outcome = ChangeOutcome.Applied;
         }
         catch (Exception ex)
         {
-            record(change, ChangeOutcome.Failed, ex.Message);
+            detail = ex.Message;
+            outcome = ChangeOutcome.Failed;
         }
+
+        // Recorded outside the try: a log that cannot be written stops the run instead of
+        // being reported as a failure of a change that was in fact made.
+        record(change, outcome, detail);
     }
 }

@@ -85,6 +85,63 @@ Commands:
   <data name="Safety.Reason.NotFound" xml:space="preserve">
     <value>It does not exist.</value>
   </data>
+  <data name="Safety.Reason.CheckFailed" xml:space="preserve">
+    <value>It could not be checked, so it is left alone: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Safety.Reason.ChangedSinceBackup" xml:space="preserve">
+    <value>{0} changed after the backup was made, so it was left in place with whatever it still holds.</value>
+    <comment>{0} = path</comment>
+  </data>
+  <data name="Safety.Reason.ThroughLink" xml:space="preserve">
+    <value>It is reached through the link {0}, so where it really is cannot be checked. Use its real path instead.</value>
+    <comment>{0} = path of the folder link or junction</comment>
+  </data>
+  <data name="Safety.Reason.NetworkDrive" xml:space="preserve">
+    <value>{0} is a network drive. Only files on this PC can be deleted.</value>
+    <comment>{0} = drive, for example Z:\</comment>
+  </data>
+  <data name="Safety.Kind.StopService" xml:space="preserve">
+    <value>Stop service</value>
+  </data>
+  <data name="Safety.Kind.StartService" xml:space="preserve">
+    <value>Start service</value>
+  </data>
+  <data name="Repair.Service.Missing" xml:space="preserve">
+    <value>The service {0} does not exist on this PC.</value>
+    <comment>{0} = service name, for example wuauserv</comment>
+  </data>
+  <data name="Repair.Service.Disabled" xml:space="preserve">
+    <value>{0} is disabled, so it is not started. If it should run, turn it back on in Services (services.msc).</value>
+    <comment>{0} = service name</comment>
+  </data>
+  <data name="Repair.Service.AlreadyStopped" xml:space="preserve">
+    <value>It was not running.</value>
+  </data>
+  <data name="Repair.Service.AlreadyRunning" xml:space="preserve">
+    <value>It was already running.</value>
+  </data>
+  <data name="Repair.Service.Stopped" xml:space="preserve">
+    <value>Stopped.</value>
+  </data>
+  <data name="Repair.Service.Started" xml:space="preserve">
+    <value>Started.</value>
+  </data>
+  <data name="Repair.Service.StopTimeout" xml:space="preserve">
+    <value>{0} did not stop within {1} seconds.</value>
+    <comment>{0} = service name, {1} = number of seconds</comment>
+  </data>
+  <data name="Repair.Service.StartTimeout" xml:space="preserve">
+    <value>{0} did not start within {1} seconds.</value>
+    <comment>{0} = service name, {1} = number of seconds</comment>
+  </data>
+  <data name="Repair.Command.RestartNeeded" xml:space="preserve">
+    <value>Restart Windows to finish.</value>
+  </data>
+  <data name="Repair.Service.Refused" xml:space="preserve">
+    <value>Windows refused to change {0}: {1}</value>
+    <comment>{0} = service name, {1} = reason given by Windows</comment>
+  </data>
   <data name="Safety.Kind.DeleteFile" xml:space="preserve">
     <value>Delete file</value>
   </data>
