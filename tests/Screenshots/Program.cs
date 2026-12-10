@@ -101,7 +101,7 @@ internal static class Program
     private static void FillEvents(MainWindow window)
     {
         var diagnosis = SampleData.Events();
-        window.EventsView.Result.ShowSections(new Vetrino.Core.Events.EventsViewBuilder().Build(diagnosis));
+        window.EventsView.ShowDiagnosis(diagnosis);
         var problems = diagnosis.Findings.Count + diagnosis.Problems.Count + diagnosis.Recurring.Count;
         window.EventsView.StatusText.Text = Text.Format(TextKeys.EventsDone, problems);
     }

@@ -258,7 +258,7 @@
     </Setter>
   </Style>
 
-  <Style x:Key="ProgramsGrid" TargetType="DataGrid">
+  <Style x:Key="TableGrid" TargetType="DataGrid">
     <Setter Property="Background" Value="{DynamicResource CardBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />

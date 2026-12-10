@@ -12,6 +12,7 @@ public enum DashboardTileKind
     Security,
     Disk,
     Startup,
+    Events,
 }
 
 /// <summary>

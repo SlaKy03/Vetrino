@@ -103,6 +103,19 @@ public static partial class TextKeys
     public const string EventsScan = "Events.Scan";
     public const string EventsPeriodChoice = "Events.PeriodChoice";
     public const string EventsDaysChoice = "Events.DaysChoice";
+    public const string EventsTileNone = "Events.Tile.None";
+    public const string EventsTileTimes = "Events.Tile.Times";
+    public const string EventsTileLast = "Events.Tile.Last";
+    public const string EventsTableRecurring = "Events.Table.Recurring";
+    public const string EventsTableRecurringText = "Events.Table.RecurringText";
+    public const string EventsColKind = "Events.Col.Kind";
+    public const string EventsColDetail = "Events.Col.Detail";
+    public const string EventsColCount = "Events.Col.Count";
+    public const string EventsColLast = "Events.Col.Last";
+    public const string EventsColCause = "Events.Col.Cause";
+    public const string EventsFilterHint = "Events.FilterHint";
+    public const string EventsSelectRow = "Events.SelectRow";
+    public const string EventsTableTitle = "Events.Table.Title";
     public const string EventsEmpty = "Events.Empty";
     public const string EventsScanning = "Events.Scanning";
     public const string EventsDone = "Events.Done";
@@ -410,6 +423,19 @@ public static partial class TextKeys
         EventsScan,
         EventsPeriodChoice,
         EventsDaysChoice,
+        EventsTileNone,
+        EventsTileTimes,
+        EventsTileLast,
+        EventsTableRecurring,
+        EventsTableRecurringText,
+        EventsColKind,
+        EventsColDetail,
+        EventsColCount,
+        EventsColLast,
+        EventsColCause,
+        EventsFilterHint,
+        EventsSelectRow,
+        EventsTableTitle,
         EventsEmpty,
         EventsScanning,
         EventsDone,

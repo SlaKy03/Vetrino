@@ -214,7 +214,7 @@ public partial class ProgramsPage : UserControl
     {
         var grid = new DataGrid
         {
-            Style = Res("ProgramsGrid"),
+            Style = Res("TableGrid"),
             ItemsSource = programs.Select(ToRow).ToList(),
         };
 

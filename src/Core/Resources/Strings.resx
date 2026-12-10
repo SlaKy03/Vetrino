@@ -1399,4 +1399,43 @@ Commands:
   <data name="Programs.SelectOne" xml:space="preserve">
     <value>Select a program in the table to uninstall it.</value>
   </data>
+  <data name="Events.Tile.None" xml:space="preserve">
+    <value>None found</value>
+  </data>
+  <data name="Events.Tile.Times" xml:space="preserve">
+    <value>{0} time(s)</value>
+  </data>
+  <data name="Events.Tile.Last" xml:space="preserve">
+    <value>Last: {0}</value>
+  </data>
+  <data name="Events.Table.Recurring" xml:space="preserve">
+    <value>Repeating error</value>
+  </data>
+  <data name="Events.Table.RecurringText" xml:space="preserve">
+    <value>An error that keeps coming back and that Vetrino has no rule for.</value>
+  </data>
+  <data name="Events.Col.Kind" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="Events.Col.Detail" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="Events.Col.Count" xml:space="preserve">
+    <value>Times</value>
+  </data>
+  <data name="Events.Col.Last" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Events.Col.Cause" xml:space="preserve">
+    <value>Likely cause</value>
+  </data>
+  <data name="Events.FilterHint" xml:space="preserve">
+    <value>Filter by problem or detail</value>
+  </data>
+  <data name="Events.SelectRow" xml:space="preserve">
+    <value>Select a line to read what it means.</value>
+  </data>
+  <data name="Events.Table.Title" xml:space="preserve">
+    <value>Details</value>
+  </data>
 </root>
