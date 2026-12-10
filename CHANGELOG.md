@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Startup and scheduled tasks: a Startup page in the window and a `startup` console command list the programs that start with Windows (Run keys and Startup folders) and the scheduled tasks that are not part of Windows, and turn them off or back on. Nothing is deleted: programs use the same on/off flag as Task Manager, tasks their own "enabled" flag, so the change can be undone here, in Task Manager or in Task Scheduler. Windows Security, the tasks of Windows and items Task Manager shows greyed out are never changed; items for every user and tasks need administrator rights; updaters carry a note that turning them off stops their security fixes. Every change is simulated or confirmed, logged, and read back to check that Windows kept it.
 - Restore point: a repair that asks Windows for a System Restore point before the others (`repair restore`, and a card in the window). It checks that Windows really created the point, because Windows silently skips a second one within 24 hours.
 - The system file check (SFC) now ends with a summary read from `CBS.log`: which corrupted files were repaired and which could not be (the log is only read, and an unreadable log never fails the repair).
 - Basic repairs, each one planned, simulated, confirmed and logged through the safety foundations:
@@ -36,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - cleanup of temporary files older than one day, through safe deletion with a backup.
 - `repair` command in the console, and a Repairs page in the window with a confirmation dialog, live output and a button to restart as administrator.
 - The HTML report lists what was done: the repairs of the session from the window, or `report --actions <n>` from the console (read from the action log).
+- Quick actions on the overview page (restore point, clean temporary files, check system files): they open the Repairs page and show the full list of changes for confirmation before anything runs.
 - Activity page in the window: everything Vetrino did in the last 7, 30 or 90 days (repairs and deletions, simulated or real), newest first, read from the action log.
 - Event log page in the window, using the same diagnosis as the command line, with a choice of period (7, 30 or 90 days).
 - Light and dark themes (Catppuccin Latte and Mocha, with a few colors darkened for contrast): follows the Windows setting by default, with a manual choice in the sidebar that is remembered.
@@ -45,6 +47,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New look for the window: shared theme, cards for each section, clear states for empty, working and failed.
 - The saved report includes the event log diagnosis when it has been run in the same session.
+- The CBS.log summary reads the file names in every form Windows writes them (double quotes, single quotes, plain paths) and also lists files that "could not be reprojected".
+- When SFC itself ends with an error, the failure still lists the files that could not be repaired.
+- A restore point refused because System Restore is turned off says so and how to turn it on.
+- Only one change runs at a time in the window. While it runs, the window cannot be closed or restarted as administrator from any page: it says to wait, so no Windows tool is left running and every outcome reaches the log. A quick action pressed meanwhile says so instead of doing nothing.
+- The CBS.log summary keeps folders that contain " of " and names with brackets, such as `file[1].dll`.
+
+### Fixed
+
+- Overview: 32-bit programs started from `HKLM\...\WOW6432Node\...\Run` that were disabled in Task Manager were shown as enabled (their flag is kept in `StartupApproved\Run32`).
+- Console help: the list of repairs now includes `restore`.
 
 ## [0.1.0] - 2026-12-09
 

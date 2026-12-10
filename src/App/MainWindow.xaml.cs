@@ -1,7 +1,10 @@
+using System.ComponentModel;
 using System.Windows;
 using Vetrino.App.Theming;
 using Vetrino.Core;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Repairs;
+using Vetrino.Core.Safety;
 using Vetrino.Core.Settings;
 
 namespace Vetrino.App;
@@ -19,8 +22,10 @@ public partial class MainWindow : Window
         Title = Text.Format(TextKeys.MainWindowTitle, AppInfo.Version);
         VersionText.Text = AppInfo.Version;
         OverviewView.Attach(_session);
+        OverviewView.QuickActionRequested += OnQuickActionRequested;
         EventsView.Attach(_session);
         RepairsView.Attach(_session);
+        StartupView.Attach(_session);
 
         // Show the saved choice; the Checked events only react while the window is ready.
         (ThemeManager.Mode switch
@@ -32,6 +37,17 @@ public partial class MainWindow : Window
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
+
+    // A change that is running is never cut off by closing the window: the Windows tool it started
+    // (DISM, for example) would keep going and the log would miss its outcome.
+    private void OnClosing(object? sender, CancelEventArgs e)
+    {
+        if (RunningChange.IsActive)
+        {
+            e.Cancel = true;
+            MessageBox.Show(this, Text.Get(TextKeys.RepairsBusyClosing), Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
 
     private void OnThemeChecked(object sender, RoutedEventArgs e)
     {
@@ -49,10 +65,17 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnQuickActionRequested(object? sender, RepairId id)
+    {
+        // Show the Repairs page first, so the confirmation and the progress appear where the user expects them.
+        RepairsNav.IsChecked = true;
+        await RepairsView.StartAsync(RepairCatalog.Get(id), ExecutionMode.Apply);
+    }
+
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
         // Checked also fires while the window is being built, before every page exists.
-        if (OverviewView is null || EventsView is null || RepairsView is null || ActivityView is null)
+        if (OverviewView is null || EventsView is null || RepairsView is null || StartupView is null || ActivityView is null)
         {
             return;
         }
@@ -60,6 +83,7 @@ public partial class MainWindow : Window
         OverviewView.Visibility = OverviewNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         EventsView.Visibility = EventsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RepairsView.Visibility = RepairsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        StartupView.Visibility = StartupNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ActivityView.Visibility = ActivityNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 }

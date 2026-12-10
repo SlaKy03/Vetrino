@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -21,6 +19,7 @@ public partial class RepairsPage : UserControl
     private readonly List<string> _outputLines = [];
     private readonly List<Button> _repairButtons = [];
     private SessionState _session = new();
+    private bool _busy;
 
     public RepairsPage()
     {
@@ -85,12 +84,24 @@ public partial class RepairsPage : UserControl
 
     private async void OnRepairClick(object sender, RoutedEventArgs e)
     {
-        if (((Button)sender).Tag is not RepairAction(var info, var mode))
+        if (((Button)sender).Tag is RepairAction(var info, var mode))
         {
+            await StartAsync(info, mode);
+        }
+    }
+
+    /// <summary>Runs a repair as if its button had been pressed. Ignored while another repair is running.</summary>
+    internal async Task StartAsync(RepairInfo info, ExecutionMode mode)
+    {
+        if (_busy || RunningChange.IsActive)
+        {
+            // A quick action or a button pressed while another change runs: say so instead of doing nothing.
+            StatusText.Text = Text.Get(TextKeys.RepairsBusyWait);
             return;
         }
 
         var owner = Window.GetWindow(this);
+        using var running = RunningChange.Begin();
         SetBusy(true);
         _outputLines.Clear();
         OutputBox.Clear();
@@ -169,6 +180,7 @@ public partial class RepairsPage : UserControl
 
     private void SetBusy(bool busy)
     {
+        _busy = busy;
         foreach (var button in _repairButtons)
         {
             button.IsEnabled = !busy;
@@ -180,16 +192,9 @@ public partial class RepairsPage : UserControl
 
     private void OnRestartClick(object sender, RoutedEventArgs e)
     {
-        try
+        if (Elevation.RestartAsAdministrator() is { } problem)
         {
-            var exe = Environment.ProcessPath ?? throw new InvalidOperationException();
-            Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });
-            Application.Current.Shutdown();
-        }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
-        {
-            // The user may have declined the Windows prompt.
-            StatusText.Text = Text.Format(TextKeys.RepairsRestartFailed, ex.Message);
+            StatusText.Text = Text.Format(TextKeys.RepairsRestartFailed, problem);
         }
     }
 
