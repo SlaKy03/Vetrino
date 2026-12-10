@@ -214,9 +214,18 @@ public partial class ProgramsPage : UserControl
             _ => TextKeys.ProgramsScopeUser,
         }),
         ProgramRisk.Assess(p).Level,
-        "\u25CF",
+        Mark(ProgramRisk.Assess(p).Level),
         ProgramRisk.Assess(p).RestartLikely ? "\u21BB" : string.Empty,
         RiskText(p));
+
+    // A different shape for each level, so the colour is never the only sign: a dot when it is safe, a triangle
+    // when care is needed, a cross when removing it is not advised.
+    private static string Mark(ProgramRiskLevel level) => level switch
+    {
+        ProgramRiskLevel.Caution => "\u25B2",
+        ProgramRiskLevel.Avoid => "\u2716",
+        _ => "\u25CF",
+    };
 
     // The sentence behind the coloured dot, plus the restart note when one is likely.
     private static string RiskText(InstalledProgram p)
@@ -280,7 +289,7 @@ public partial class ProgramsPage : UserControl
         return grid;
     }
 
-    // A coloured dot: green safe, yellow careful, red not advised. The tooltip says why.
+    // A coloured mark: green dot safe, orange triangle careful, red cross not advised. The tooltip says why.
     private static DataGridTextColumn DotColumn(string header)
     {
         var style = new Style(typeof(TextBlock));

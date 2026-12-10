@@ -1699,4 +1699,7 @@ Commands:
     <value>Removed from the chosen areas: {0}.</value>
     <comment>{0} = size</comment>
   </data>
+  <data name="Startup.Col.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
 </root>

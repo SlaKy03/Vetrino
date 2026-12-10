@@ -161,4 +161,13 @@ public class StartupRulesTests
         Assert.True((Program("x.exe") with { IsMachineWide = true }).NeedsAdministrator);
         Assert.True(Task(@"\Vendor\Task").NeedsAdministrator);
     }
+
+    [Fact]
+    public void NoteKind_ProtectedBeforeLockedBeforeUpdater()
+    {
+        Assert.Equal(StartupNoteKind.Protected, StartupNotes.Kind(Program(@"C:\Windows\system32\SecurityHealthSystray.exe", "SecurityHealth")));
+        Assert.Equal(StartupNoteKind.Locked, StartupNotes.Kind(Program(@"C:\Apps\Updater\updater.exe", "Updater") with { IsLocked = true }));
+        Assert.Equal(StartupNoteKind.Updater, StartupNotes.Kind(Program(@"C:\Apps\Updater\updater.exe", "Updater")));
+        Assert.Equal(StartupNoteKind.None, StartupNotes.Kind(Program(@"C:\Apps\Chat\chat.exe", "Chat")));
+    }
 }

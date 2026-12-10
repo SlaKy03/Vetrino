@@ -45,6 +45,7 @@ public static partial class TextKeys
     public const string StartupColName = "Startup.Col.Name";
     public const string StartupColType = "Startup.Col.Type";
     public const string StartupColCommand = "Startup.Col.Command";
+    public const string StartupColNote = "Startup.Col.Note";
     public const string StartupTypeProgram = "Startup.Type.Program";
     public const string StartupTypeTask = "Startup.Type.Task";
     public const string StartupFilterHint = "Startup.FilterHint";
@@ -101,6 +102,7 @@ public static partial class TextKeys
         StartupColName,
         StartupColType,
         StartupColCommand,
+        StartupColNote,
         StartupTypeProgram,
         StartupTypeTask,
         StartupFilterHint,

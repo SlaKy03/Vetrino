@@ -186,7 +186,10 @@ public partial class StartupPage : UserControl
         string Type,
         string Scope,
         string Command,
-        string Details);
+        string Details,
+        StartupNoteKind NoteKind,
+        string NoteMark,
+        string Note);
 
     private static StartupRow ToRow(StartupEntry e)
     {
@@ -203,8 +206,21 @@ public partial class StartupPage : UserControl
             Text.Get(e.IsTask ? TextKeys.StartupTypeTask : TextKeys.StartupTypeProgram),
             Text.Get(e.IsMachineWide ? TextKeys.ProgramsScopeMachine : TextKeys.ProgramsScopeUser),
             DisplayText.Shorten(command, 70),
-            details);
+            details,
+            StartupNotes.Kind(e),
+            NoteMark(StartupNotes.Kind(e)),
+            notes);
     }
+
+    // An icon for the note, so the items to think twice about stand out in the list: a warning for updaters,
+    // a shield for Windows security, a lock for items Task Manager greys out.
+    private static string NoteMark(StartupNoteKind kind) => kind switch
+    {
+        StartupNoteKind.Updater => "\uE7BA",
+        StartupNoteKind.Protected => "\uEA18",
+        StartupNoteKind.Locked => "\uE72E",
+        _ => string.Empty,
+    };
 
     private DataGrid Table(List<StartupEntry> entries, string? selectedId)
     {
@@ -235,6 +251,7 @@ public partial class StartupPage : UserControl
         }
 
         grid.Columns.Add(StateColumn(Text.Get(TextKeys.StartupColState)));
+        grid.Columns.Add(NoteColumn(Text.Get(TextKeys.StartupColNote)));
         Column(Text.Get(TextKeys.StartupColName), nameof(StartupRow.Name), 170);
         Column(Text.Get(TextKeys.StartupColType), nameof(StartupRow.Type), 130);
         Column(Text.Get(TextKeys.ProgramsColScope), nameof(StartupRow.Scope), 90);
@@ -307,6 +324,36 @@ public partial class StartupPage : UserControl
             CellTemplate = template,
             SortMemberPath = nameof(StartupRow.State),
             Width = new DataGridLength(76),
+        };
+    }
+
+    // The note as an icon: orange for an updater, muted for items that are never changed. The text of the
+    // note is its tooltip and its spoken name, and it is also shown next to the button when the row is selected.
+    private static DataGridTextColumn NoteColumn(string header)
+    {
+        var style = new Style(typeof(TextBlock));
+        style.Setters.Add(new Setter(TextBlock.FontFamilyProperty, new System.Windows.Media.FontFamily(RepairIcons.FontFamily)));
+        style.Setters.Add(new Setter(TextBlock.FontSizeProperty, 15.0));
+        style.Setters.Add(new Setter(TextBlock.HorizontalAlignmentProperty, HorizontalAlignment.Center));
+        style.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding(nameof(StartupRow.Note))));
+        style.Setters.Add(new Setter(AutomationProperties.NameProperty, new System.Windows.Data.Binding(nameof(StartupRow.Note))));
+        style.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("MutedTextBrush")));
+        var updater = new DataTrigger { Binding = new System.Windows.Data.Binding(nameof(StartupRow.NoteKind)), Value = StartupNoteKind.Updater };
+        updater.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("WarningBrush")));
+        style.Triggers.Add(updater);
+
+        // No note: no tooltip of its own, so the cell's tooltip with the whole command shows instead.
+        var none = new DataTrigger { Binding = new System.Windows.Data.Binding(nameof(StartupRow.NoteKind)), Value = StartupNoteKind.None };
+        none.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, null));
+        style.Triggers.Add(none);
+
+        return new DataGridTextColumn
+        {
+            Header = header,
+            Binding = new System.Windows.Data.Binding(nameof(StartupRow.NoteMark)),
+            SortMemberPath = nameof(StartupRow.NoteKind),
+            Width = new DataGridLength(52),
+            ElementStyle = style,
         };
     }
 

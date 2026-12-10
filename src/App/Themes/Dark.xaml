@@ -19,7 +19,7 @@
   <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#313244" />
   <SolidColorBrush x:Key="SecondaryBorderBrush" Color="#7F849C" />
   <SolidColorBrush x:Key="GoodBrush" Color="#A6E3A1" />
-  <SolidColorBrush x:Key="WarningBrush" Color="#F9E2AF" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#FAB387" />
   <SolidColorBrush x:Key="ErrorBrush" Color="#F38BA8" />
   <SolidColorBrush x:Key="ErrorSoftBrush" Color="#3E2E40" />
   <SolidColorBrush x:Key="MarkTextBrush" Color="#11111B" />
