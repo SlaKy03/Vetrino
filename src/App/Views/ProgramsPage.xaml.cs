@@ -248,13 +248,13 @@ public partial class ProgramsPage : UserControl
         }
 
         grid.Columns.Add(DotColumn(Text.Get(TextKeys.ProgramsColSafety)));
-        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 160);
-        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 80);
-        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 116);
-        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 80);
-        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 62);
+        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 164);
+        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 100);
+        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 112);
+        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 84);
+        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 70);
         grid.Columns.Add(RestartColumn(Text.Get(TextKeys.ProgramsColRestart)));
-        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 84);
+        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 80);
 
         grid.SelectionChanged += (_, _) =>
         {
@@ -299,7 +299,7 @@ public partial class ProgramsPage : UserControl
             Header = header,
             Binding = new System.Windows.Data.Binding(nameof(ProgramRow.Dot)),
             SortMemberPath = nameof(ProgramRow.Level),
-            Width = new DataGridLength(52),
+            Width = new DataGridLength(46),
             ElementStyle = style,
         };
     }
@@ -314,7 +314,7 @@ public partial class ProgramsPage : UserControl
             Header = header,
             Binding = new System.Windows.Data.Binding(nameof(ProgramRow.Restart)),
             SortMemberPath = nameof(ProgramRow.Restart),
-            Width = new DataGridLength(62),
+            Width = new DataGridLength(68),
             ElementStyle = style,
         };
     }

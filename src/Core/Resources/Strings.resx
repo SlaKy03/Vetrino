@@ -1376,7 +1376,7 @@ Commands:
     <value>Publisher</value>
   </data>
   <data name="Programs.Col.Installed" xml:space="preserve">
-    <value>Installed on</value>
+    <value>Installed</value>
   </data>
   <data name="Programs.Col.Size" xml:space="preserve">
     <value>Size</value>
@@ -1460,7 +1460,7 @@ Commands:
     <value>A restart is likely.</value>
   </data>
   <data name="Programs.Col.Safety" xml:space="preserve">
-    <value>Safety</value>
+    <value>Risk</value>
   </data>
   <data name="Programs.Col.Restart" xml:space="preserve">
     <value>Restart</value>
