@@ -31,7 +31,7 @@ public partial class OverviewPage : UserControl
             var info = RepairCatalog.Get(id);
             var button = new Button
             {
-                Content = new TextBlock { Text = info.Title, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center },
+                Content = TileContent(id, info.Title),
                 ToolTip = info.Description,
                 Style = (Style)Application.Current.FindResource("ActionTile"),
                 Tag = id,
@@ -40,6 +40,32 @@ public partial class OverviewPage : UserControl
             button.Click += (_, _) => QuickActionRequested?.Invoke(this, id);
             tiles.Children.Add(button);
         }
+    }
+
+    // A small icon above the title, so the four actions can be told apart at a glance.
+    private static StackPanel TileContent(RepairId id, string title)
+    {
+        var icon = new TextBlock
+        {
+            Text = id switch
+            {
+                RepairId.RestorePoint => "\uE777",
+                RepairId.TempFiles => "\uEA99",
+                RepairId.SystemFiles => "\uEA18",
+                RepairId.ComponentStore => "\uE7B8",
+                _ => "\uE90F",
+            },
+            FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+            FontSize = 18,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 4),
+        };
+        icon.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+
+        var panel = new StackPanel();
+        panel.Children.Add(icon);
+        panel.Children.Add(new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
+        return panel;
     }
 
     /// <summary>Raised when the user picks a quick action; the window opens the repair with its confirmation.</summary>
