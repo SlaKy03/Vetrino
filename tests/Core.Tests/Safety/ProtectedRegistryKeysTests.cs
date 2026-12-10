@@ -34,6 +34,13 @@ public class ProtectedRegistryKeysTests
     [InlineData(@"HKU\S-1-5-21-1-2-3-1001_Classes\.txt")]
     [InlineData(@"HKCC\System")]
     [InlineData(@"Computer\HKEY_LOCAL_MACHINE\SOFTWARE")]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\app.exe")]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\RunOnce")]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Policies\Vendor")]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Classes\.txt")]
+    [InlineData(@"HKLM\SOFTWARE\Classes\Wow6432Node\CLSID")]
+    [InlineData(@"HKCU\Software\Classes\Wow6432Node\exefile")]
+    [InlineData(@"HKU\S-1-5-21-1-2-3-1001_Classes\Wow6432Node\CLSID")]
     public void ProtectedKeys_AreBlocked(string key)
     {
         var verdict = Keys.Check(key, out _);
@@ -52,9 +59,25 @@ public class ProtectedRegistryKeysTests
     [InlineData(@"HKU\S-1-5-21-1-2-3-1001\Software\Old Vendor")]
     [InlineData(@"HKU\S-1-5-21-1-2-3-1001_Classes\CLSID\{12345678-ABCD}")]
     [InlineData(@"Computer\HKEY_CURRENT_USER\Software\Old Vendor")]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Classes\CLSID\{12345678-ABCD}")]
+    [InlineData(@"HKLM\SOFTWARE\Classes\Wow6432Node\CLSID\{12345678-ABCD}")]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{12345678-ABCD}")]
     public void LeftoverKeys_AreAllowed(string key)
     {
         Assert.True(Keys.Check(key, out _).IsAllowed, key);
+    }
+
+    [Theory]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Vendor\App", @"HKLM\SOFTWARE\Vendor\App")]
+    [InlineData(@"HKCU\Software\Classes\Wow6432Node\CLSID\{1}", @"HKCU\Software\Classes\CLSID\{1}")]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node", null)]
+    [InlineData(@"HKLM\SOFTWARE\Vendor\WOW6432Node\App", null)]
+    [InlineData(@"HKLM\SOFTWARE\Vendor", null)]
+    public void NativeEquivalent_RemovesTheThirtyTwoBitView(string key, string? expected)
+    {
+        var native = ProtectedRegistryKeys.NativeEquivalent(RegistryKeyPath.TryParse(key)!);
+
+        Assert.Equal(expected, native?.ToString());
     }
 
     [Theory]
