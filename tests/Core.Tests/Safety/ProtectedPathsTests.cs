@@ -64,6 +64,14 @@ public class ProtectedPathsTests
     [InlineData(@"D:\Profiles\Marco\NTUSER.DAT")]
     [InlineData(@"D:\Profiles\Marco\ntuser.dat.LOG1")]
     [InlineData(@"D:\Profiles\Marco\AppData\Local\Microsoft\Windows\UsrClass.dat")]
+    [InlineData(@"C:\Users\Anna\Projects\invoice-tool\main.cs")]
+    [InlineData(@"C:\Users\Anna\.ssh")]
+    [InlineData(@"C:\Users\Anna\.ssh\id_ed25519")]
+    [InlineData(@"C:\Users\Anna\AppData\Old Vendor")]
+    [InlineData(@"C:\Users\Anna\AppData\Local\Microsoft\Edge\User Data")]
+    [InlineData(@"C:\Users\Anna\AppData\Roaming\Microsoft\Credentials\x")]
+    [InlineData(@"C:\Users\Anna\AppData\Local\Packages\App_8wekyb3d8bbwe")]
+    [InlineData(@"C:\Users\Public\Old Vendor")]
     public void ProtectedPaths_AreBlocked(string path)
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
@@ -83,6 +91,7 @@ public class ProtectedPathsTests
     [InlineData(@"C:\Users\Anna\AppData\Local\Old Vendor")]
     [InlineData(@"C:\Users\Anna\AppData\Roaming\Old Vendor\settings.ini")]
     [InlineData(@"C:\Users\Anna\AppData\Local\Temp\tmp123.tmp")]
+    [InlineData(@"C:\Users\Anna\AppData\LocalLow\Old Vendor")]
     [InlineData(@"D:\Old Stuff")]
     [InlineData(@"D:\Old Stuff\Boot\splash.png")]
     [InlineData(@"C:\Program Files\Old Vendor\Recovery")]
@@ -115,6 +124,21 @@ public class ProtectedPathsTests
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
 
         Assert.False(Allowed(path), path);
+    }
+
+    [Fact]
+    public void AnExceptionOpensOnlyItsOwnTree()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
+
+        // Windows\Temp is open inside Windows, but a profile kept inside Windows stays closed.
+        var paths = new ProtectedPaths(Fake with
+        {
+            ProfileDirectories = [@"C:\Windows\ServiceProfiles\LocalService"],
+        });
+
+        Assert.True(paths.Check(@"C:\Windows\Temp\old.log", out _).IsAllowed);
+        Assert.False(paths.Check(@"C:\Windows\ServiceProfiles\LocalService\AppData\Local\x.log", out _).IsAllowed);
     }
 
     [Fact]
