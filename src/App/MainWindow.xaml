@@ -63,28 +63,36 @@
         </StackPanel>
 
         <StackPanel>
+          <TextBlock Text="{loc:Text Nav.GroupDiagnose}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="OverviewNav"
+                       Tag="&#xE80F;"
                        Content="{loc:Text Nav.Overview}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        IsChecked="True"
                        Checked="OnNavChecked" />
           <RadioButton x:Name="EventsNav"
+                       Tag="&#xE9D9;"
                        Content="{loc:Text Nav.Events}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <TextBlock Text="{loc:Text Nav.GroupFix}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="RepairsNav"
+                       Tag="&#xE713;"
                        Content="{loc:Text Nav.Repairs}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
           <RadioButton x:Name="StartupNav"
+                       Tag="&#xE7E8;"
                        Content="{loc:Text Nav.Startup}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <TextBlock Text="{loc:Text Nav.GroupHistory}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="ActivityNav"
+                       Tag="&#xE81C;"
                        Content="{loc:Text Nav.Activity}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"

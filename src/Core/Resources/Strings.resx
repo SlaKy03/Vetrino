@@ -1111,4 +1111,13 @@ Commands:
   <data name="Repairs.Available" xml:space="preserve">
     <value>Available repairs</value>
   </data>
+  <data name="Nav.GroupDiagnose" xml:space="preserve">
+    <value>DIAGNOSE</value>
+  </data>
+  <data name="Nav.GroupFix" xml:space="preserve">
+    <value>REPAIR</value>
+  </data>
+  <data name="Nav.GroupHistory" xml:space="preserve">
+    <value>HISTORY</value>
+  </data>
 </root>

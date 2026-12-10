@@ -119,8 +119,25 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Border x:Name="Bd" CornerRadius="6" Padding="14,10" Background="Transparent">
-            <ContentPresenter VerticalAlignment="Center" />
+          <Border x:Name="Bd" CornerRadius="6" Padding="0,9,10,9" Background="Transparent">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3" />
+                <ColumnDefinition Width="40" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <!-- Bar on the left of the page that is open -->
+              <Border x:Name="Bar" CornerRadius="2" Background="Transparent" Margin="0,-3" />
+              <!-- Decorative icon: the text next to it already names the page -->
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                         FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                         FontSize="16"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         AutomationProperties.AccessibilityView="Raw" />
+              <ContentPresenter Grid.Column="2" VerticalAlignment="Center" />
+            </Grid>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -128,12 +145,22 @@
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SidebarActiveBrush}" />
+              <Setter TargetName="Bar" Property="Background" Value="{DynamicResource AccentBrush}" />
               <Setter Property="Foreground" Value="{DynamicResource SidebarTitleBrush}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+
+  <!-- Small heading above a group of sidebar entries -->
+  <Style x:Key="NavGroup" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarMutedBrush}" />
+    <Setter Property="Margin" Value="6,16,0,6" />
   </Style>
 
   <!-- Segmented choice: RadioButtons drawn as a row of small buttons -->
