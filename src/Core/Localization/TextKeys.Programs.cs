@@ -43,6 +43,18 @@ public static partial class TextKeys
     public const string ProgramsNoMatch = "Programs.NoMatch";
     public const string ProgramsFailed = "Programs.Failed";
     public const string ProgramsUninstall = "Programs.Uninstall";
+    public const string ProgramsUninstallSelected = "Programs.UninstallSelected";
+    public const string ProgramsColName = "Programs.Col.Name";
+    public const string ProgramsColVersion = "Programs.Col.Version";
+    public const string ProgramsColPublisher = "Programs.Col.Publisher";
+    public const string ProgramsColInstalled = "Programs.Col.Installed";
+    public const string ProgramsColSize = "Programs.Col.Size";
+    public const string ProgramsColType = "Programs.Col.Type";
+    public const string ProgramsColScope = "Programs.Col.Scope";
+    public const string ProgramsScopeMachine = "Programs.Scope.Machine";
+    public const string ProgramsScopeMachine32 = "Programs.Scope.Machine32";
+    public const string ProgramsScopeUser = "Programs.Scope.User";
+    public const string ProgramsSelectOne = "Programs.SelectOne";
 
     private static string[] ProgramKeys() =>
     [
@@ -86,5 +98,17 @@ public static partial class TextKeys
         ProgramsNoMatch,
         ProgramsFailed,
         ProgramsUninstall,
+        ProgramsUninstallSelected,
+        ProgramsColName,
+        ProgramsColVersion,
+        ProgramsColPublisher,
+        ProgramsColInstalled,
+        ProgramsColSize,
+        ProgramsColType,
+        ProgramsColScope,
+        ProgramsScopeMachine,
+        ProgramsScopeMachine32,
+        ProgramsScopeUser,
+        ProgramsSelectOne,
     ];
 }

@@ -1363,4 +1363,40 @@ Commands:
   <data name="Status.Simulating" xml:space="preserve">
     <value>Simulation is on: nothing will be changed</value>
   </data>
+  <data name="Programs.UninstallSelected" xml:space="preserve">
+    <value>Uninstall selected</value>
+  </data>
+  <data name="Programs.Col.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Programs.Col.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Programs.Col.Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="Programs.Col.Installed" xml:space="preserve">
+    <value>Installed on</value>
+  </data>
+  <data name="Programs.Col.Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Programs.Col.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Programs.Col.Scope" xml:space="preserve">
+    <value>Scope</value>
+  </data>
+  <data name="Programs.Scope.Machine" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="Programs.Scope.Machine32" xml:space="preserve">
+    <value>Computer (32-bit)</value>
+  </data>
+  <data name="Programs.Scope.User" xml:space="preserve">
+    <value>Current user</value>
+  </data>
+  <data name="Programs.SelectOne" xml:space="preserve">
+    <value>Select a program in the table to uninstall it.</value>
+  </data>
 </root>
