@@ -165,14 +165,15 @@ public partial class EventsPage : UserControl
                 Binding = new System.Windows.Data.Binding(path) { StringFormat = path == nameof(EventTableRow.Last) ? "g" : null },
                 SortMemberPath = sortPath ?? path,
                 Width = new DataGridLength(width),
+                ElementStyle = (Style)Application.Current.FindResource("WrapCell"),
             });
         }
 
-        Column(Text.Get(TextKeys.EventsColKind), nameof(EventTableRow.Kind), null, 190);
+        Column(Text.Get(TextKeys.EventsColKind), nameof(EventTableRow.Kind), null, 150);
         Column(Text.Get(TextKeys.EventsColDetail), nameof(EventTableRow.Name), null, 190);
-        Column(Text.Get(TextKeys.EventsColCount), nameof(EventTableRow.Count), null, 60);
-        Column(Text.Get(TextKeys.EventsColLast), nameof(EventTableRow.Last), null, 150);
-        Column(Text.Get(TextKeys.EventsColCause), nameof(EventTableRow.Cause), null, 130);
+        Column(Text.Get(TextKeys.EventsColCount), nameof(EventTableRow.Count), null, 56);
+        Column(Text.Get(TextKeys.EventsColLast), nameof(EventTableRow.Last), null, 130);
+        Column(Text.Get(TextKeys.EventsColCause), nameof(EventTableRow.Cause), null, 170);
 
         grid.SelectionChanged += (_, _) =>
         {

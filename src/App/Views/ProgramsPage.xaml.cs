@@ -226,6 +226,7 @@ public partial class ProgramsPage : UserControl
                 Binding = new System.Windows.Data.Binding(path),
                 SortMemberPath = sortPath ?? path,
                 Width = width > 0 ? new DataGridLength(width) : DataGridLength.Auto,
+                ElementStyle = (Style)Application.Current.FindResource("WrapCell"),
             };
             grid.Columns.Add(column);
         }
