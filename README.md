@@ -22,7 +22,7 @@ safely and leave a report of the work done.
   file cleanup.
 - **Startup and scheduled tasks**: turn programs that start with Windows and
   scheduled tasks that are not part of Windows off and back on, deleting nothing.
-- **Programs**: list, uninstall and safe removal of leftovers.
+- **Programs**: list, uninstall and safe removal of leftovers (page in the window and `programs` command).
 - **HTML report** to attach to a ticket.
 - **Simulation mode and action log** for every action.
 

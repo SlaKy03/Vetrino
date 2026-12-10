@@ -122,6 +122,8 @@ the removal is done by the program's own uninstaller, as "Installed apps" does.
   confirmation. Never in a simulation. Registry keys and `AppData`/`ProgramData` folders are not touched:
   guessing them by name is not safe enough.
 
+- **Window**: the Programs page (`src/App/Views/ProgramsPage`) reads the list when the window opens, filters it by name or publisher and puts an Uninstall button on every program; a button that cannot be used is disabled with its reason in a tooltip. Like Startup, a change runs on a worker thread under `RunningChange`, asks in a dialog and re-reads the list; the leftover folder is a second plan with its own dialog.
+
 Known limits: when the uninstaller is started elevated by Windows itself and Vetrino is not, the job
 cannot follow it, so only the first process is waited for.
 
@@ -273,6 +275,6 @@ All of it lives in `src/Core/Events` and only reads:
    tested on a real PC (done: v0.1.0, 9 December 2026).
 6. Next features one at a time: event log diagnosis (done, with its own page in
    the window), basic repairs and restore point (done), activity page (done),
-   startup items and scheduled tasks (done), programs (list, uninstall and install-folder leftovers done in Core and console; window page next).
+   startup items and scheduled tasks (done), programs (list, uninstall and install-folder leftovers, with a page in the window and a console command).
 7. Visibility and signing: README with screenshots and a short video, winget,
    then code signing.

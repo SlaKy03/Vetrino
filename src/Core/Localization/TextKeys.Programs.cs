@@ -29,6 +29,21 @@ public static partial class TextKeys
     public const string CliProgramsMissingId = "Cli.Programs.MissingId";
     public const string CliProgramsOneAtATime = "Cli.Programs.OneAtATime";
 
+    public const string NavPrograms = "Nav.Programs";
+    public const string ProgramsIntro = "Programs.Intro";
+    public const string ProgramsRead = "Programs.Read";
+    public const string ProgramsFilterHint = "Programs.FilterHint";
+    public const string ProgramsModeLabel = "Programs.ModeLabel";
+    public const string ProgramsModeApply = "Programs.ModeApply";
+    public const string ProgramsSimulateOnly = "Programs.SimulateOnly";
+    public const string ProgramsEmpty = "Programs.Empty";
+    public const string ProgramsLoading = "Programs.Loading";
+    public const string ProgramsDone = "Programs.Done";
+    public const string ProgramsDoneFiltered = "Programs.DoneFiltered";
+    public const string ProgramsNoMatch = "Programs.NoMatch";
+    public const string ProgramsFailed = "Programs.Failed";
+    public const string ProgramsUninstall = "Programs.Uninstall";
+
     private static string[] ProgramKeys() =>
     [
         SafetyKindUninstallProgram,
@@ -57,5 +72,19 @@ public static partial class TextKeys
         CliProgramsUnknownId,
         CliProgramsMissingId,
         CliProgramsOneAtATime,
+        NavPrograms,
+        ProgramsIntro,
+        ProgramsRead,
+        ProgramsFilterHint,
+        ProgramsModeLabel,
+        ProgramsModeApply,
+        ProgramsSimulateOnly,
+        ProgramsEmpty,
+        ProgramsLoading,
+        ProgramsDone,
+        ProgramsDoneFiltered,
+        ProgramsNoMatch,
+        ProgramsFailed,
+        ProgramsUninstall,
     ];
 }

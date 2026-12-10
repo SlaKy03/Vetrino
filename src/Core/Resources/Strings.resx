@@ -1034,6 +1034,48 @@ Commands:
   <data name="Cli.Programs.LeftoversFound" xml:space="preserve">
     <value>The uninstaller left this folder behind. It is backed up before it is deleted.</value>
   </data>
+  <data name="Nav.Programs" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="Programs.Intro" xml:space="preserve">
+    <value>The programs Windows lists in "Installed apps". Uninstall opens the program's own uninstaller, where you can still cancel; Vetrino then checks the program is really gone and offers to delete the folder it left behind.</value>
+  </data>
+  <data name="Programs.Read" xml:space="preserve">
+    <value>Read programs</value>
+  </data>
+  <data name="Programs.FilterHint" xml:space="preserve">
+    <value>Filter by name or publisher</value>
+  </data>
+  <data name="Programs.ModeLabel" xml:space="preserve">
+    <value>Uninstall buttons:</value>
+  </data>
+  <data name="Programs.ModeApply" xml:space="preserve">
+    <value>Uninstall (asks first)</value>
+  </data>
+  <data name="Programs.SimulateOnly" xml:space="preserve">
+    <value>Simulate only</value>
+  </data>
+  <data name="Programs.Empty" xml:space="preserve">
+    <value>Press "Read programs" to see what is installed.</value>
+  </data>
+  <data name="Programs.Loading" xml:space="preserve">
+    <value>Reading the installed programs…</value>
+  </data>
+  <data name="Programs.Done" xml:space="preserve">
+    <value>{0} programs.</value>
+  </data>
+  <data name="Programs.DoneFiltered" xml:space="preserve">
+    <value>{0} of {1} programs.</value>
+  </data>
+  <data name="Programs.NoMatch" xml:space="preserve">
+    <value>No program matches the filter.</value>
+  </data>
+  <data name="Programs.Failed" xml:space="preserve">
+    <value>The installed programs could not be read: {0}</value>
+  </data>
+  <data name="Programs.Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
   <data name="Programs.Problem" xml:space="preserve">
     <value>Part of the installed programs could not be read: {0}</value>
     <comment>{0} = where and error message</comment>
