@@ -11,6 +11,7 @@
         FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen"
         SourceInitialized="OnSourceInitialized"
+        Loaded="OnLoaded"
         Closing="OnClosing">
   <Grid>
     <Grid.ColumnDefinitions>

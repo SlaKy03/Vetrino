@@ -31,7 +31,10 @@ public partial class StartupPage : UserControl
 
     internal void Attach(SessionState session) => _session = session;
 
-    private async void OnReadClick(object? sender, EventArgs e)
+    private async void OnReadClick(object? sender, EventArgs e) => await ReadAsync();
+
+    /// <summary>Reads the startup list in the background. Also used when the window opens.</summary>
+    internal async Task ReadAsync()
     {
         if (_busy)
         {

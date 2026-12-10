@@ -16,6 +16,12 @@ public partial class MainWindow : Window
 {
     private readonly SessionState _session = new();
 
+    /// <summary>
+    /// Reads the PC when the window opens, so every page already shows data. The screenshot tool turns it off,
+    /// because it fills the pages with made-up data.
+    /// </summary>
+    internal static bool LoadOnOpen { get; set; } = true;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -37,6 +43,21 @@ public partial class MainWindow : Window
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (!LoadOnOpen)
+        {
+            return;
+        }
+
+        // One after the other: the overview first, because it is the page that opens, and the slow event logs last.
+        // Each page reports its own failure, so a failed read never stops the next one.
+        await OverviewView.RefreshAsync();
+        await StartupView.ReadAsync();
+        await ActivityView.RefreshAsync();
+        await EventsView.RefreshAsync();
+    }
 
     // A change that is running is never cut off by closing the window: the Windows tool it started
     // (DISM, for example) would keep going and the log would miss its outcome.

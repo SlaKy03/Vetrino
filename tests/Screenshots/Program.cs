@@ -33,6 +33,7 @@ internal static class Program
         var outputFolder = Path.GetFullPath(args[0]);
         Directory.CreateDirectory(outputFolder);
 
+        MainWindow.LoadOnOpen = false;
         var app = new Vetrino.App.App();
         app.InitializeComponent();
         ThemeManager.Initialize();
@@ -79,10 +80,12 @@ internal static class Program
 
     private static void FillOverview(MainWindow window)
     {
-        var sections = new OverviewViewBuilder().Build(SampleData.Overview());
-        window.OverviewView.Result.ShowSections(sections);
-        var attention = sections.Sum(s => s.Rows.Count(r => r.Level == RowLevel.Warning));
-        window.OverviewView.StatusText.Text = Text.Format(TextKeys.OverviewDone, attention);
+        for (var i = 0; i < 30; i++)
+        {
+            window.OverviewView.SampleLive();
+        }
+
+        window.OverviewView.ShowOverview(SampleData.Overview());
         window.OverviewView.SaveButton.IsEnabled = true;
     }
 

@@ -13,6 +13,30 @@ public static partial class TextKeys
     public const string NavGroupHistory = "Nav.GroupHistory";
     public const string RepairsAvailable = "Repairs.Available";
 
+    public const string DashboardComputer = "Dashboard.Computer";
+    public const string DashboardWindows = "Dashboard.Windows";
+    public const string DashboardBuild = "Dashboard.Build";
+    public const string DashboardUptime = "Dashboard.Uptime";
+    public const string DashboardUptimeDays = "Dashboard.UptimeDays";
+    public const string DashboardUptimeHours = "Dashboard.UptimeHours";
+    public const string DashboardLastBoot = "Dashboard.LastBoot";
+    public const string DashboardSecurity = "Dashboard.Security";
+    public const string DashboardSecurityAllOk = "Dashboard.SecurityAllOk";
+    public const string DashboardSecurityAttention = "Dashboard.SecurityAttention";
+    public const string DashboardSecurityDetail = "Dashboard.SecurityDetail";
+    public const string DashboardDisk = "Dashboard.Disk";
+    public const string DashboardDiskFree = "Dashboard.DiskFree";
+    public const string DashboardDiskDetail = "Dashboard.DiskDetail";
+    public const string DashboardStartup = "Dashboard.Startup";
+    public const string DashboardStartupCount = "Dashboard.StartupCount";
+    public const string DashboardStartupEnabled = "Dashboard.StartupEnabled";
+    public const string DashboardMemoryChart = "Dashboard.MemoryChart";
+    public const string DashboardMemoryLive = "Dashboard.MemoryLive";
+    public const string DashboardCpuChart = "Dashboard.CpuChart";
+    public const string DashboardCpuLive = "Dashboard.CpuLive";
+    public const string DashboardDetails = "Dashboard.Details";
+    public const string DashboardChartName = "Dashboard.ChartName";
+
     private static string[] LayoutKeys() =>
     [
         SummaryAttention,
@@ -25,5 +49,28 @@ public static partial class TextKeys
         NavGroupFix,
         NavGroupHistory,
         RepairsAvailable,
+        DashboardComputer,
+        DashboardWindows,
+        DashboardBuild,
+        DashboardUptime,
+        DashboardUptimeDays,
+        DashboardUptimeHours,
+        DashboardLastBoot,
+        DashboardSecurity,
+        DashboardSecurityAllOk,
+        DashboardSecurityAttention,
+        DashboardSecurityDetail,
+        DashboardDisk,
+        DashboardDiskFree,
+        DashboardDiskDetail,
+        DashboardStartup,
+        DashboardStartupCount,
+        DashboardStartupEnabled,
+        DashboardMemoryChart,
+        DashboardMemoryLive,
+        DashboardCpuChart,
+        DashboardCpuLive,
+        DashboardDetails,
+        DashboardChartName,
     ];
 }
