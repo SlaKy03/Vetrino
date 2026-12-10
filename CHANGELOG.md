@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Startup and scheduled tasks: a Startup page in the window and a `startup` console command list the programs that start with Windows (Run keys and Startup folders) and the scheduled tasks that are not part of Windows, and turn them off or back on. Nothing is deleted: programs use the same on/off flag as Task Manager, tasks their own "enabled" flag, so the change can be undone here, in Task Manager or in Task Scheduler. Windows Security, the tasks of Windows and items Task Manager shows greyed out are never changed; items for every user and tasks need administrator rights; updaters carry a note that turning them off stops their security fixes. Every change is simulated or confirmed, logged, and read back to check that Windows kept it.
 - Restore point: a repair that asks Windows for a System Restore point before the others (`repair restore`, and a card in the window). It checks that Windows really created the point, because Windows silently skips a second one within 24 hours.
 - The system file check (SFC) now ends with a summary read from `CBS.log`: which corrupted files were repaired and which could not be (the log is only read, and an unreadable log never fails the repair).
 - Basic repairs, each one planned, simulated, confirmed and logged through the safety foundations:

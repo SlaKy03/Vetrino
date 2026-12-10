@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Vetrino.Core.Localization;
 
@@ -141,12 +140,14 @@ public sealed class WindowsScheduledTasks
             var folder = Com.Required(Com.Call(Connect(), "GetFolder", StartupRules.TaskFolder(taskPath)), "GetFolder");
             return Com.Call(folder, "GetTask", taskPath[(taskPath.LastIndexOf('\\') + 1)..]);
         }
-        catch (COMException ex) when (NotFoundCodes.Contains(ex.HResult))
+        catch (Exception ex) when (NotFoundCodes.Contains(ex.HResult))
         {
+            // .NET turns these codes into FileNotFoundException and DirectoryNotFoundException, not COMException.
             return null;
         }
     }
 
-    private static bool IsReadError(Exception ex) =>
-        ex is COMException or UnauthorizedAccessException or InvalidCastException or FormatException or InvalidOperationException;
+    // While listing, any error of one task or folder (COM codes arrive as many .NET exception types)
+    // only skips that entry; it is reported, never hidden.
+    private static bool IsReadError(Exception ex) => ex is not OutOfMemoryException;
 }

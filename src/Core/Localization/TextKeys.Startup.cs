@@ -31,6 +31,8 @@ public static partial class TextKeys
     public const string StartupIntro = "Startup.Intro";
     public const string StartupRead = "Startup.Read";
     public const string StartupSimulateOnly = "Startup.SimulateOnly";
+    public const string StartupModeLabel = "Startup.ModeLabel";
+    public const string StartupModeApply = "Startup.ModeApply";
     public const string StartupEmpty = "Startup.Empty";
     public const string StartupLoading = "Startup.Loading";
     public const string StartupDone = "Startup.Done";
@@ -74,6 +76,8 @@ public static partial class TextKeys
         StartupIntro,
         StartupRead,
         StartupSimulateOnly,
+        StartupModeLabel,
+        StartupModeApply,
         StartupEmpty,
         StartupLoading,
         StartupDone,

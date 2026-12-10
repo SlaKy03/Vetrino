@@ -881,7 +881,13 @@ Commands:
     <value>Read startup items</value>
   </data>
   <data name="Startup.SimulateOnly" xml:space="preserve">
-    <value>Simulation only: show what would change, change nothing</value>
+    <value>Simulate only</value>
+  </data>
+  <data name="Startup.ModeLabel" xml:space="preserve">
+    <value>Buttons:</value>
+  </data>
+  <data name="Startup.ModeApply" xml:space="preserve">
+    <value>Make the change (asks first)</value>
   </data>
   <data name="Startup.Empty" xml:space="preserve">
     <value>Press "Read startup items" to see what starts with Windows.</value>

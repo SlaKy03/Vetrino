@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -191,16 +189,9 @@ public partial class RepairsPage : UserControl
 
     private void OnRestartClick(object sender, RoutedEventArgs e)
     {
-        try
+        if (Elevation.RestartAsAdministrator() is { } problem)
         {
-            var exe = Environment.ProcessPath ?? throw new InvalidOperationException();
-            Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });
-            Application.Current.Shutdown();
-        }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
-        {
-            // The user may have declined the Windows prompt.
-            StatusText.Text = Text.Format(TextKeys.RepairsRestartFailed, ex.Message);
+            StatusText.Text = Text.Format(TextKeys.RepairsRestartFailed, problem);
         }
     }
 

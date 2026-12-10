@@ -9,8 +9,8 @@ Vetrino is a tool for Windows 10 and 11 that a technician can launch on a
 customer's PC to understand in a few minutes what is wrong, fix common problems
 safely and leave a report of the work done.
 
-> **Status:** early development. The first release, 0.1, will bring the PC
-> overview with an HTML report.
+> **Status:** early development. Version 0.1 brought the PC overview with an
+> HTML report; the next features are added one at a time and are not released yet.
 
 ## Planned for 1.0
 
@@ -19,6 +19,8 @@ safely and leave a report of the work done.
   unexpected shutdowns, disk, driver and hardware errors.
 - **Basic repairs**: SFC, DISM, Windows Update reset, network reset, temporary
   file cleanup.
+- **Startup and scheduled tasks**: turn programs that start with Windows and
+  scheduled tasks that are not part of Windows off and back on, deleting nothing.
 - **Programs**: list, uninstall and safe removal of leftovers.
 - **HTML report** to attach to a ticket.
 - **Simulation mode and action log** for every action.
@@ -49,6 +51,7 @@ vetrino-cli version
 vetrino-cli overview
 vetrino-cli events [--days <n>]
 vetrino-cli repair [<name> [--apply]]
+vetrino-cli startup [disable|enable <id>... [--apply]]
 vetrino-cli report [--output <file>] [--force] [--days <n>] [--no-events] [--actions <n>]
 vetrino-cli delete <file, folder or registry key>... [--apply]
 ```
@@ -71,6 +74,15 @@ Like `delete`, it only shows what would run unless `--apply` is given, and then 
 you to type `yes`. The commands need a console run as administrator, and their output
 is shown while they work. `report --actions <n>` adds what was done in the last `n`
 days (repairs and deletions, from the action log) to the HTML report.
+
+`startup` lists the programs that start with Windows and the scheduled tasks that
+are not part of Windows, each with an id such as `run:HKCU:OneDrive` or
+`task:\Vendor\Updater`. `startup disable <id>...` turns them off and `startup enable <id>...`
+turns them back on, without deleting anything: programs get the same on/off flag Task
+Manager uses, tasks their "enabled" flag. Windows Security, the tasks of Windows and
+items Task Manager shows greyed out are never changed. Without `--apply` it only shows
+what would change; items for every user and scheduled tasks need a console run as
+administrator.
 
 ## Building from source
 
