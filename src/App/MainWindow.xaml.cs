@@ -42,7 +42,7 @@ public partial class MainWindow : Window
     // (DISM, for example) would keep going and the log would miss its outcome.
     private void OnClosing(object? sender, CancelEventArgs e)
     {
-        if (RepairsView.IsBusy || StartupView.IsBusy)
+        if (RunningChange.IsActive)
         {
             e.Cancel = true;
             MessageBox.Show(this, Text.Get(TextKeys.RepairsBusyClosing), Title, MessageBoxButton.OK, MessageBoxImage.Information);

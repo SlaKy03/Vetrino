@@ -16,8 +16,12 @@ public static partial class CbsLogParser
     private const string Repairing = "[SR] Repairing corrupted file";
 
     /// <summary>Length tokens that CBS writes before names, for example <c>[l:24{12}]</c> or <c>[ml:520{260},l:94{47}]</c>.</summary>
-    [GeneratedRegex(@"\[[^\]]*\]", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\[m?l:[^\]]*\]", RegexOptions.CultureInvariant)]
     private static partial Regex LengthTokens();
+
+    /// <summary>A name in double or single quotes. Brackets inside a name, such as <c>file[1].dll</c>, are kept.</summary>
+    [GeneratedRegex(@"""([^""]*)""|'([^']*)'", RegexOptions.CultureInvariant)]
+    private static partial Regex Quoted();
 
     public static CbsSummary Parse(IEnumerable<string> lines)
     {
@@ -47,31 +51,43 @@ public static partial class CbsLogParser
         return new CbsSummary(repaired, notRepaired);
     }
 
-    /// <summary>The name of a component member: <c>[l:24{12}]"ntdll.dll" of Microsoft-Windows-...</c> gives <c>ntdll.dll</c>.</summary>
+    /// <summary>
+    /// The name of a component member: <c>[l:24{12}]"ntdll.dll" of Microsoft-Windows-...</c> gives <c>ntdll.dll</c>.
+    /// A quoted name is taken as it is; without quotes the name ends at " of ".
+    /// </summary>
     internal static string? MemberName(string text)
     {
-        var name = LengthTokens().Replace(text, string.Empty).TrimStart();
-        var of = name.IndexOf(" of ", StringComparison.Ordinal);
-        return LastPart(of >= 0 ? name[..of] : name);
+        var name = LengthTokens().Replace(text, string.Empty).Trim();
+        var quoted = Quoted().Match(name);
+        return LastPart(quoted.Success ? Value(quoted) : Cut(name, " of ", ";"));
     }
 
     /// <summary>
     /// The file name of a path: <c>[ml:..]"\??\C:\Windows\inf"\[l:..]"x.inf" from store</c> and
-    /// <c>\??\C:\Windows\System32\\x.dll from store</c> both give the last name of the path.
+    /// <c>\??\C:\Windows\System32\\x.dll from store</c> both give the last name of the path. Folders
+    /// may contain " of ", so only " from store" and ";" end a path.
     /// </summary>
     internal static string? FileName(string text)
     {
-        var path = LengthTokens().Replace(text, string.Empty);
-        foreach (var end in new[] { " from store", ";", " of " })
+        var path = Cut(LengthTokens().Replace(text, string.Empty), " from store", ";");
+        var quoted = Quoted().Matches(path);
+        return LastPart(quoted.Count > 0 ? Value(quoted[quoted.Count - 1]) : path);
+    }
+
+    private static string Value(Match match) => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
+
+    private static string Cut(string text, params string[] ends)
+    {
+        foreach (var end in ends)
         {
-            var at = path.IndexOf(end, StringComparison.Ordinal);
+            var at = text.IndexOf(end, StringComparison.Ordinal);
             if (at >= 0)
             {
-                path = path[..at];
+                text = text[..at];
             }
         }
 
-        return LastPart(path);
+        return text;
     }
 
     private static string? After(string line, string marker)

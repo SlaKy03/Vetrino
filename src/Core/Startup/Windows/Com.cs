@@ -37,15 +37,20 @@ internal static class Com
     /// <summary>The items of an automation collection, which counts from 1.</summary>
     public static IEnumerable<object> Items(object collection)
     {
-        var count = Convert.ToInt32(Get(collection, "Count"), CultureInfo.InvariantCulture);
+        var count = Count(collection);
         for (var i = 1; i <= count; i++)
         {
-            if (Get(collection, "Item", i) is { } item)
+            if (Item(collection, i) is { } item)
             {
                 yield return item;
             }
         }
     }
+
+    public static int Count(object collection) => Convert.ToInt32(Get(collection, "Count"), CultureInfo.InvariantCulture);
+
+    /// <summary>One item of an automation collection; the first is 1.</summary>
+    public static object? Item(object collection, int index) => Get(collection, "Item", index);
 
     private static object? Invoke(object target, string name, BindingFlags flags, object?[] args)
     {

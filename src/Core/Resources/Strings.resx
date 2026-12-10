@@ -982,6 +982,9 @@ Commands:
     <value>Vetrino could not restart as administrator: {0}</value>
     <comment>{0} = error message</comment>
   </data>
+  <data name="Repairs.BusyWait" xml:space="preserve">
+    <value>Another change is still running: wait until it ends.</value>
+  </data>
   <data name="Repairs.BusyClosing" xml:space="preserve">
     <value>Vetrino is still making a change. Wait until it ends before closing, so that no Windows tool is left running and the log is complete.</value>
   </data>

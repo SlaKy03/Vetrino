@@ -101,4 +101,21 @@ public class CbsLogParserTests
 
         Assert.True(summary.IsEmpty);
     }
+
+    [Fact]
+    public void AFolderWithOfInItsName_DoesNotCutThePath()
+    {
+        var summary = CbsLogParser.Parse([Prefix + @"[SR] Repairing corrupted file \??\C:\Program Files\Kit of Tools\x.dll from store"]);
+
+        Assert.Equal(["x.dll"], summary.Repaired);
+    }
+
+    [Fact]
+    public void BracketsInAName_AreKept()
+    {
+        var summary = CbsLogParser.Parse([NotRepaired("file[1].dll"), Repaired(@"C:\Windows\system32", "data[2].bin")]);
+
+        Assert.Equal(["file[1].dll"], summary.NotRepaired);
+        Assert.Equal(["data[2].bin"], summary.Repaired);
+    }
 }

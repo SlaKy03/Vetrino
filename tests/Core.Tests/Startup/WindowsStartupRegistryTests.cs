@@ -78,7 +78,7 @@ public sealed class WindowsStartupRegistryTests : IDisposable
         File.WriteAllText(Path.Combine(_layout.UserStartupFolder, "desktop.ini"), "x");
         File.WriteAllText(Path.Combine(_layout.CommonStartupFolder, "Sync.lnk"), "x");
 
-        var entries = Registry64().Read();
+        var entries = Registry64().Read([]);
 
         Assert.Equal(5, entries.Count);
         var chat = Assert.Single(entries, e => e.Id == "run:HKCU:Chat");
@@ -109,7 +109,7 @@ public sealed class WindowsStartupRegistryTests : IDisposable
 
         SetValue("HKCU", RunKey, "Chat", "chat.exe");
         var registry = Registry64();
-        var chat = Assert.Single(registry.Read());
+        var chat = Assert.Single(registry.Read([]));
 
         registry.SetEnabled(chat, false);
 
@@ -117,7 +117,7 @@ public sealed class WindowsStartupRegistryTests : IDisposable
         var flag = Assert.IsType<byte[]>(GetValue("HKCU", Approved + @"\Run", "Chat"));
         Assert.Equal(StartupRules.Approval(false, new DateTimeOffset(2026, 12, 9, 21, 0, 0, TimeSpan.Zero)), flag);
         Assert.Equal(new StartupStatus(false), registry.ReadStatus(chat));
-        Assert.False(Assert.Single(registry.Read()).IsEnabled);
+        Assert.False(Assert.Single(registry.Read([])).IsEnabled);
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class WindowsStartupRegistryTests : IDisposable
 
         SetValue("HKLM", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "Old", "old.exe");
         var registry = Registry64();
-        var old = Assert.Single(registry.Read());
+        var old = Assert.Single(registry.Read([]));
 
         registry.SetEnabled(old, false);
         registry.SetEnabled(old, true);
@@ -144,7 +144,7 @@ public sealed class WindowsStartupRegistryTests : IDisposable
         var file = Path.Combine(_layout.CommonStartupFolder, "Sync.lnk");
         File.WriteAllText(file, "x");
         var registry = Registry64();
-        var sync = Assert.Single(registry.Read());
+        var sync = Assert.Single(registry.Read([]));
 
         registry.SetEnabled(sync, false);
 
@@ -161,7 +161,7 @@ public sealed class WindowsStartupRegistryTests : IDisposable
 
         SetValue("HKCU", RunKey, "Chat", "chat.exe");
         var registry = Registry64();
-        var chat = Assert.Single(registry.Read());
+        var chat = Assert.Single(registry.Read([]));
         using (var run = Registry.CurrentUser.OpenSubKey($@"{_root}\HKCU\{RunKey}", writable: true))
         {
             run!.DeleteValue("Chat");
@@ -180,7 +180,7 @@ public sealed class WindowsStartupRegistryTests : IDisposable
         SetValue("HKCU", RunKey, "Managed", "managed.exe");
         SetValue("HKCU", Approved + @"\Run", "Managed", Flag(0x08), RegistryValueKind.Binary);
         var registry = Registry64();
-        var managed = Assert.Single(registry.Read());
+        var managed = Assert.Single(registry.Read([]));
 
         Assert.Equal(new StartupStatus(true, true), registry.ReadStatus(managed));
         Assert.Throws<InvalidOperationException>(() => registry.SetEnabled(managed, false));
@@ -194,7 +194,7 @@ public sealed class WindowsStartupRegistryTests : IDisposable
 
         SetValue("HKLM", RunKey, "SecurityHealth", @"%windir%\system32\SecurityHealthSystray.exe", RegistryValueKind.ExpandString);
         var registry = Registry64();
-        var security = Assert.Single(registry.Read());
+        var security = Assert.Single(registry.Read([]));
 
         Assert.True(security.IsProtected);
         Assert.Throws<InvalidOperationException>(() => registry.SetEnabled(security, false));

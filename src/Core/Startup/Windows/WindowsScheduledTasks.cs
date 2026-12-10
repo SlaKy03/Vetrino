@@ -71,7 +71,9 @@ public sealed class WindowsScheduledTasks
             return;
         }
 
-        foreach (var task in Com.Items(Com.Required(Com.Call(folder, "GetTasks", IncludeHidden), "GetTasks")))
+        // Every item is fetched on its own: a task deleted or unreadable while the list is walked
+        // is reported and skipped, and the rest of the folder is still read.
+        foreach (var task in Each(folder, "GetTasks", IncludeHidden, folderPath, problems))
         {
             try
             {
@@ -79,11 +81,11 @@ public sealed class WindowsScheduledTasks
             }
             catch (Exception ex) when (IsReadError(ex))
             {
-                problems.Add(Text.Format(TextKeys.StartupProblemTasks, $"{folderPath}: {ex.Message}"));
+                Report(problems, folderPath, ex);
             }
         }
 
-        foreach (var subFolder in Com.Items(Com.Required(Com.Call(folder, "GetFolders", 0), "GetFolders")))
+        foreach (var subFolder in Each(folder, "GetFolders", 0, folderPath, problems))
         {
             var path = folderPath;
             try
@@ -93,10 +95,48 @@ public sealed class WindowsScheduledTasks
             }
             catch (Exception ex) when (IsReadError(ex))
             {
-                problems.Add(Text.Format(TextKeys.StartupProblemTasks, $"{path}: {ex.Message}"));
+                Report(problems, path, ex);
             }
         }
     }
+
+    // The items of GetTasks or GetFolders. A list that cannot be had, or an item that cannot be read, is reported.
+    private static List<object> Each(object folder, string method, int flags, string folderPath, ICollection<string> problems)
+    {
+        var items = new List<object>();
+        object collection;
+        int count;
+        try
+        {
+            collection = Com.Required(Com.Call(folder, method, flags), method);
+            count = Com.Count(collection);
+        }
+        catch (Exception ex) when (IsReadError(ex))
+        {
+            Report(problems, folderPath, ex);
+            return items;
+        }
+
+        for (var i = 1; i <= count; i++)
+        {
+            try
+            {
+                if (Com.Item(collection, i) is { } item)
+                {
+                    items.Add(item);
+                }
+            }
+            catch (Exception ex) when (IsReadError(ex))
+            {
+                Report(problems, folderPath, ex);
+            }
+        }
+
+        return items;
+    }
+
+    private static void Report(ICollection<string> problems, string folderPath, Exception ex) =>
+        problems.Add(Text.Format(TextKeys.StartupProblemTasks, $"{folderPath}: {ex.Message}"));
 
     private static StartupEntry ToEntry(object task, string folderPath)
     {

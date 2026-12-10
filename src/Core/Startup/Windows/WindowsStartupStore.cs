@@ -17,7 +17,7 @@ public sealed class WindowsStartupStore(WindowsStartupRegistry? registry = null,
 
         try
         {
-            entries.AddRange(_registry.Read());
+            entries.AddRange(_registry.Read(problems));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

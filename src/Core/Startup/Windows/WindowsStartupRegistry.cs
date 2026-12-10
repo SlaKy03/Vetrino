@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.Versioning;
 using Microsoft.Win32;
+using Vetrino.Core.Localization;
 
 namespace Vetrino.Core.Startup.Windows;
 
@@ -14,15 +15,33 @@ public sealed class WindowsStartupRegistry(StartupRegistryLayout layout, TimePro
 {
     private readonly TimeProvider _time = time ?? TimeProvider.System;
 
-    public IReadOnlyList<StartupEntry> Read()
+    /// <summary>
+    /// Reads the three Run keys and the two Startup folders. A source that cannot be read is skipped and
+    /// reported in <paramref name="problems"/>, so it does not hide the others.
+    /// </summary>
+    public IReadOnlyList<StartupEntry> Read(ICollection<string> problems)
     {
+        ArgumentNullException.ThrowIfNull(problems);
+
         var entries = new List<StartupEntry>();
-        ReadRunKey(entries, StartupKind.RunKey, machineWide: true, layout.RunKey);
-        ReadRunKey(entries, StartupKind.RunKey32, machineWide: true, layout.RunKey32);
-        ReadRunKey(entries, StartupKind.RunKey, machineWide: false, layout.RunKey);
-        ReadFolder(entries, machineWide: true, layout.CommonStartupFolder);
-        ReadFolder(entries, machineWide: false, layout.UserStartupFolder);
+        ReadSource(problems, $@"HKLM\{layout.RunKey}", () => ReadRunKey(entries, StartupKind.RunKey, machineWide: true, layout.RunKey));
+        ReadSource(problems, $@"HKLM\{layout.RunKey32}", () => ReadRunKey(entries, StartupKind.RunKey32, machineWide: true, layout.RunKey32));
+        ReadSource(problems, $@"HKCU\{layout.RunKey}", () => ReadRunKey(entries, StartupKind.RunKey, machineWide: false, layout.RunKey));
+        ReadSource(problems, layout.CommonStartupFolder, () => ReadFolder(entries, machineWide: true, layout.CommonStartupFolder));
+        ReadSource(problems, layout.UserStartupFolder, () => ReadFolder(entries, machineWide: false, layout.UserStartupFolder));
         return entries;
+    }
+
+    private static void ReadSource(ICollection<string> problems, string source, Action read)
+    {
+        try
+        {
+            read();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            problems.Add(Text.Format(TextKeys.StartupProblemPrograms, $"{source}: {ex.Message}"));
+        }
     }
 
     public StartupStatus? ReadStatus(StartupEntry entry)

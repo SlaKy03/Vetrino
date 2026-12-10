@@ -30,9 +30,6 @@ public partial class RepairsPage : UserControl
 
     internal void Attach(SessionState session) => _session = session;
 
-    /// <summary>True while a repair runs: the window must not close then.</summary>
-    internal bool IsBusy => _busy;
-
     private void BuildCards()
     {
         foreach (var info in RepairCatalog.All)
@@ -96,12 +93,15 @@ public partial class RepairsPage : UserControl
     /// <summary>Runs a repair as if its button had been pressed. Ignored while another repair is running.</summary>
     internal async Task StartAsync(RepairInfo info, ExecutionMode mode)
     {
-        if (_busy)
+        if (_busy || RunningChange.IsActive)
         {
+            // A quick action or a button pressed while another change runs: say so instead of doing nothing.
+            StatusText.Text = Text.Get(TextKeys.RepairsBusyWait);
             return;
         }
 
         var owner = Window.GetWindow(this);
+        using var running = RunningChange.Begin();
         SetBusy(true);
         _outputLines.Clear();
         OutputBox.Clear();
