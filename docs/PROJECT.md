@@ -108,7 +108,11 @@ a backup is kept where it makes sense.
 - **Old Vetrino backups**: day folders of `Backups` older than 7 days, removed by a change that accepts only
   those folders. There is no backup of a backup, so the page says that those deletions can no longer be undone.
 
-The places removed without a backup start unticked on the page; the temporary files start ticked.
+The places removed without a backup start unticked on the page; the temporary files start ticked. Because
+temporary files go to a zip first, the page says that their space comes back only when that backup is removed,
+and a real cleanup reports how much left the chosen places (measured before and after). The temporary files
+repair stays in the console (`repair temp`); in the window the Cleanup page replaces it, and the overview tile
+opens that page.
 
 ### Programs
 

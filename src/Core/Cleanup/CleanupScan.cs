@@ -19,4 +19,16 @@ public sealed record CleanupScan(IReadOnlyList<CleanupAreaScan> Areas)
     public long FreeableBytes => Areas.Where(a => a.CanClean).Sum(a => a.Bytes);
 
     public CleanupAreaScan Get(CleanupArea area) => Areas.First(a => a.Area == area);
+
+    /// <summary>
+    /// Space that left the chosen areas between two measures. Never negative: an area that grew meanwhile (a
+    /// program writing to Temp) counts as zero rather than hiding what was removed elsewhere.
+    /// </summary>
+    public static long Removed(CleanupScan before, CleanupScan after, IEnumerable<CleanupArea> areas)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        ArgumentNullException.ThrowIfNull(areas);
+        return areas.Distinct().Sum(a => Math.Max(0, before.Get(a).Bytes - after.Get(a).Bytes));
+    }
 }

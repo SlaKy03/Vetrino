@@ -28,15 +28,17 @@ public partial class OverviewPage : UserControl
         QuickActionsHost.Children.Add(tiles);
         foreach (var id in QuickActions.All)
         {
+            // The temporary files tile opens the Cleanup page, which measures first and can do more.
             var info = RepairCatalog.Get(id);
+            var title = id == RepairId.TempFiles ? Text.Get(TextKeys.CleanupQuickTitle) : info.Title;
             var button = new Button
             {
-                Content = TileContent(id, info.Title),
-                ToolTip = info.Description,
+                Content = TileContent(id, title),
+                ToolTip = id == RepairId.TempFiles ? Text.Get(TextKeys.CleanupIntro) : info.Description,
                 Style = (Style)Application.Current.FindResource("ActionTile"),
                 Tag = id,
             };
-            AutomationProperties.SetName(button, info.Title);
+            AutomationProperties.SetName(button, title);
             button.Click += (_, _) => QuickActionRequested?.Invoke(this, id);
             tiles.Children.Add(button);
         }
@@ -61,7 +63,10 @@ public partial class OverviewPage : UserControl
         return panel;
     }
 
-    /// <summary>Raised when the user picks a quick action; the window opens the repair with its confirmation.</summary>
+    /// <summary>
+    /// Raised when the user picks a quick action; the window opens the repair with its confirmation, or the Cleanup
+    /// page for the temporary files.
+    /// </summary>
     internal event EventHandler<RepairId>? QuickActionRequested;
 
     internal void Attach(SessionState session) => _session = session;

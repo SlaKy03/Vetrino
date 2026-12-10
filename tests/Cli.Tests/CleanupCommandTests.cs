@@ -88,6 +88,7 @@ public sealed class CleanupCommandTests : IDisposable
     {
         Assert.Equal(CommandRunner.Success, Run("yes", "bin", "--apply"));
         Assert.Equal(1, _bin.Emptied);
+        Assert.Contains("Removed from the chosen areas: 4 KB.", _output.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

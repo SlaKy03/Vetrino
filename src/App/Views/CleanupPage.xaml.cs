@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -74,7 +75,7 @@ public partial class CleanupPage : UserControl
 
         AreasPanel.Children.Clear();
         AreasPanel.Children.Add(new Border { Style = Res("Card"), Padding = new Thickness(20, 2, 20, 2), Child = list });
-        StatusText.Text = Text.Format(TextKeys.CleanupFreeable, ByteSize.Format(scan.FreeableBytes, System.Globalization.CultureInfo.CurrentCulture));
+        StatusText.Text = Text.Format(TextKeys.CleanupFreeable, ByteSize.Format(scan.FreeableBytes, CultureInfo.CurrentCulture));
         UpdateSelection();
     }
 
@@ -90,7 +91,7 @@ public partial class CleanupPage : UserControl
             VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(0, 3, 14, 0),
         };
-        AutomationProperties.SetName(tick, info.Title);
+        AutomationProperties.SetName(tick, Text.Format(TextKeys.CleanupTickName, info.Title, SizeText(area), BackupText(info)));
         tick.Checked += OnTickChanged;
         tick.Unchecked += OnTickChanged;
         _ticks[area.Area] = tick;
@@ -111,7 +112,7 @@ public partial class CleanupPage : UserControl
         text.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle"), TextWrapping = TextWrapping.Wrap });
         text.Children.Add(Muted(info.Description, new Thickness(0, 4, 0, 0)));
 
-        var backup = Muted(Text.Get(info.KeepsBackup ? TextKeys.CleanupKeepsBackup : TextKeys.CleanupNoBackup), new Thickness(0, 4, 0, 0));
+        var backup = Muted(BackupText(info), new Thickness(0, 4, 0, 0));
         backup.FontWeight = FontWeights.SemiBold;
         backup.SetResourceReference(TextBlock.ForegroundProperty, info.KeepsBackup ? "GoodBrush" : "WarningBrush");
         text.Children.Add(backup);
@@ -127,7 +128,7 @@ public partial class CleanupPage : UserControl
         Grid.SetColumn(size, 3);
         var bytes = new TextBlock
         {
-            Text = area.Problem is not null ? "–" : area.Items == 0 ? Text.Get(TextKeys.CleanupNothing) : ByteSize.Format(area.Bytes, System.Globalization.CultureInfo.CurrentCulture),
+            Text = area.Problem is not null ? "–" : SizeText(area),
             Style = Res("CardTitle"),
             HorizontalAlignment = HorizontalAlignment.Right,
         };
@@ -136,7 +137,7 @@ public partial class CleanupPage : UserControl
         {
             size.Children.Add(new TextBlock
             {
-                Text = Text.Format(TextKeys.CleanupItemCount, area.Items),
+                Text = Text.Format(TextKeys.CleanupItemCount, area.Items.ToString("N0", CultureInfo.CurrentCulture)),
                 Style = Res("MutedText"),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Margin = new Thickness(0, 2, 0, 0),
@@ -162,6 +163,12 @@ public partial class CleanupPage : UserControl
         cell.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
         return cell;
     }
+
+    private static string SizeText(CleanupAreaScan area) =>
+        area.Problem ?? (area.Items == 0 ? Text.Get(TextKeys.CleanupNothing) : ByteSize.Format(area.Bytes, CultureInfo.CurrentCulture));
+
+    private static string BackupText(CleanupAreaInfo info) =>
+        Text.Get(info.KeepsBackup ? TextKeys.CleanupKeepsBackup : TextKeys.CleanupNoBackup);
 
     private static string Glyph(CleanupArea area) => area switch
     {
@@ -191,9 +198,11 @@ public partial class CleanupPage : UserControl
             return;
         }
 
+        // Temporary files go to a backup zip first, so their space is not free yet: say so instead of promising it.
+        var size = ByteSize.Format(selected.Sum(a => _scan.Get(a).Bytes), CultureInfo.CurrentCulture);
         SelectionText.Text = selected.Count == 0
             ? Text.Get(TextKeys.CleanupNothingSelected)
-            : Text.Format(TextKeys.CleanupSelected, ByteSize.Format(selected.Sum(a => _scan.Get(a).Bytes), System.Globalization.CultureInfo.CurrentCulture));
+            : Text.Format(selected.Any(a => CleanupCatalog.Get(a).KeepsBackup) ? TextKeys.CleanupSelectedWithBackup : TextKeys.CleanupSelected, size);
     }
 
     private async void OnSimulateClick(object sender, RoutedEventArgs e) => await CleanAsync(ExecutionMode.Simulate);
@@ -231,12 +240,15 @@ public partial class CleanupPage : UserControl
         {
             // Planning, confirmation and the deletions run on a worker thread; after a real cleanup the places are
             // measured again, so the sizes shown are true.
-            var (report, scan) = await Task.Run(() =>
+            var (report, before, scan) = await Task.Run(() =>
             {
                 var safety = SafetyServices.CreateDefault();
                 var planner = CleanupPlanner.CreateDefault(safety);
+
+                // A real cleanup is measured just before and after, so the result says how much was removed.
+                var measuredBefore = mode == ExecutionMode.Apply ? planner.Scan() : null;
                 var run = safety.CreateRunner(new WindowConfirmationPrompt(owner)).Run(planner.Plan(areas), mode);
-                return (run, mode == ExecutionMode.Apply && !run.WasCancelled ? planner.Scan() : null);
+                return (run, measuredBefore, mode == ExecutionMode.Apply && !run.WasCancelled ? planner.Scan() : null);
             });
 
             if (scan is not null)
@@ -250,7 +262,9 @@ public partial class CleanupPage : UserControl
                 SectionCards.Fill(ResultPanel, new RepairsViewBuilder().Build([report]));
             }
 
-            StatusText.Text = Summary(report);
+            StatusText.Text = before is not null && scan is not null && !report.WasCancelled
+                ? Summary(report, CleanupScan.Removed(before, scan, areas))
+                : Summary(report);
             ScrollToStatus();
         }
         catch (Exception ex)
@@ -263,7 +277,7 @@ public partial class CleanupPage : UserControl
         }
     }
 
-    internal static string Summary(RunReport report)
+    internal static string Summary(RunReport report, long? removedBytes = null)
     {
         if (report.WasCancelled)
         {
@@ -275,11 +289,11 @@ public partial class CleanupPage : UserControl
             return Text.Get(TextKeys.CleanupSimulationDone);
         }
 
-        return Text.Format(
-            TextKeys.CleanupDone,
-            report.Count(ChangeOutcome.Applied),
-            report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound),
-            report.Count(ChangeOutcome.Failed));
+        var skipped = report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound);
+        var failed = report.Count(ChangeOutcome.Failed);
+        return removedBytes is { } removed
+            ? Text.Format(TextKeys.CleanupDoneRemoved, ByteSize.Format(removed, CultureInfo.CurrentCulture), skipped, failed)
+            : Text.Format(TextKeys.CleanupDone, report.Count(ChangeOutcome.Applied), skipped, failed);
     }
 
     // The result appears below the list: once a cleanup starts or ends, scroll so the status line is in view.

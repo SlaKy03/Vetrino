@@ -123,6 +123,9 @@ public partial class StartupPage : UserControl
     /// <summary>Draws a list that was read. Also used by the screenshots, with a list made up for them.</summary>
     internal void ShowList(StartupList list, bool keepScroll = false)
     {
+        // The selected item stays selected while the filter changes and after it is turned off or on,
+        // so turning it back is one click away. It is found again by its id: the list may have been read again.
+        var keep = _selected?.Id;
         _list = list;
         _loaded = true;
         _selected = null;
@@ -160,7 +163,7 @@ public partial class StartupPage : UserControl
 
         if (shown.Count > 0)
         {
-            elements.Add(Table(shown));
+            elements.Add(Table(shown, keep));
         }
         else if (list.Entries.Count > 0)
         {
@@ -203,12 +206,13 @@ public partial class StartupPage : UserControl
             details);
     }
 
-    private DataGrid Table(List<StartupEntry> entries)
+    private DataGrid Table(List<StartupEntry> entries, string? selectedId)
     {
+        var rows = entries.Select(ToRow).ToList();
         var grid = new DataGrid
         {
             Style = Res("TableGrid"),
-            ItemsSource = entries.Select(ToRow).ToList(),
+            ItemsSource = rows,
         };
 
         // The command column takes the room that is left, so the table never needs to scroll sideways.
@@ -241,6 +245,13 @@ public partial class StartupPage : UserControl
             _selected = (grid.SelectedItem as StartupRow)?.Entry;
             UpdateSelection();
         };
+
+        if (selectedId is not null && rows.FirstOrDefault(r => r.Entry.Id == selectedId) is { } again)
+        {
+            grid.SelectedItem = again;
+            _selected = again.Entry;
+            UpdateSelection();
+        }
 
         // The page scrolls, not the table: pass the mouse wheel on to the scroll viewer around it.
         grid.PreviewMouseWheel += (_, e) =>
