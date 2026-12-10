@@ -237,11 +237,12 @@
   <Style x:Key="GridRow" TargetType="DataGridRow">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="34" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="DataGridRow">
-          <Border x:Name="Bd" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+          <!-- Rounded hover and selection, with a little air around each row, like the Windows 11 lists -->
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Margin="4,1" SnapsToDevicePixels="True">
             <DataGridCellsPresenter />
           </Border>
           <ControlTemplate.Triggers>

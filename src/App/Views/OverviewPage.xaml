@@ -23,15 +23,23 @@
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
         <Button x:Name="SaveButton"
-                Content="{loc:Text Overview.SaveReport}"
                 Style="{StaticResource SecondaryButton}"
                 IsEnabled="False"
-                Click="OnSaveClick" />
+                Click="OnSaveClick">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,1,8,0" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text Overview.SaveReport}" />
+          </StackPanel>
+        </Button>
         <Button x:Name="ScanButton"
-                Content="{loc:Text Overview.Scan}"
                 Style="{StaticResource PrimaryButton}"
                 Margin="10,0,0,0"
-                Click="OnScanClick" />
+                Click="OnScanClick">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE72C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,1,8,0" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text Overview.Scan}" />
+          </StackPanel>
+        </Button>
       </StackPanel>
     </Grid>
 
