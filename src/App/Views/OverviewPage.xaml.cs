@@ -27,20 +27,10 @@ public partial class OverviewPage : UserControl
         foreach (var id in QuickActions.All)
         {
             var info = RepairCatalog.Get(id);
-            var content = new StackPanel();
-            content.Children.Add(new TextBlock { Text = info.Title, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-            content.Children.Add(new TextBlock
-            {
-                Text = info.Description,
-                ToolTip = info.Description,
-                FontSize = 12,
-                Margin = new Thickness(0, 2, 0, 0),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                Foreground = (Brush)Application.Current.FindResource("MutedTextBrush"),
-            });
             var button = new Button
             {
-                Content = content,
+                Content = info.Title,
+                ToolTip = info.Description,
                 Style = (Style)Application.Current.FindResource("ActionTile"),
                 Tag = id,
             };
