@@ -238,6 +238,6 @@ All of it lives in `src/Core/Events` and only reads:
    tested on a real PC (done: v0.1.0, 9 December 2026).
 6. Next features one at a time: event log diagnosis (done, with its own page in
    the window), basic repairs and restore point (done), activity page (done),
-   startup items and scheduled tasks (done), then programs.
+   startup items and scheduled tasks (done), programs.
 7. Visibility and signing: README with screenshots and a short video, winget,
    then code signing.

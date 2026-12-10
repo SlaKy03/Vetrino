@@ -11,8 +11,7 @@ safely and leave a report of the work done.
 
 > **Status:** early development. [Release 0.1.0](https://github.com/SlaKy03/Vetrino/releases/tag/v0.1.0)
 > brings the PC overview with an HTML report; the event log diagnosis, the basic
-> repairs and the startup items are in `main` or in review and will come in the
-> next release.
+> repairs and the startup items are in `main` and will come in the next release.
 
 ## Planned for 1.0
 
