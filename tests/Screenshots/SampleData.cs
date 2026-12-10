@@ -1,5 +1,6 @@
 using Vetrino.Core.Events;
 using Vetrino.Core.Overview;
+using Vetrino.Core.Programs;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Safety;
@@ -22,6 +23,24 @@ internal static class SampleData
         "Successfully reset the Winsock Catalog.",
         "You must restart the computer in order to complete the reset.",
     ];
+
+    /// <summary>Installed programs of a typical PC: ordinary ones, a shared runtime, a protected program and one that cannot be removed.</summary>
+    public static ProgramList Programs()
+    {
+        static InstalledProgram Program(string key, string name, string version, string publisher, DateOnly? date, string location, long? size, bool noRemove = false, ProgramScope scope = ProgramScope.Machine) =>
+            new(InstalledProgram.MakeId(scope, key), scope, key, name, version, publisher, date, location, size, $@"""{location}\uninstall.exe""", false, noRemove);
+
+        return new ProgramList(
+        [
+            Program("CloudSync", "CloudSync", "4.2.1", "Example Software", new DateOnly(2026, 11, 3), @"C:\Users\Ada\AppData\Local\Programs\CloudSync", 245_000, scope: ProgramScope.User),
+            Program("Notes", "Notes", "2.8", "Example Apps", new DateOnly(2026, 9, 14), @"C:\Program Files\Notes", 58_000),
+            Program("MusicPlayer", "Music Player", "1.19.4", "Example Audio", new DateOnly(2026, 6, 30), @"C:\Program Files (x86)\Music Player", 132_000),
+            Program("VC", "Microsoft Visual C++ 2015-2022 Redistributable (x64)", "14.40.33810", "Microsoft Corporation", new DateOnly(2026, 5, 2), string.Empty, 20_000),
+            Program("Edge", "Microsoft Edge", "142.0.3595.53", "Microsoft Corporation", null, @"C:\Program Files (x86)\Microsoft\Edge\Application", 550_000),
+            Program("Vendor", "Vendor Driver Manager", "7.1", "Vendor", new DateOnly(2026, 1, 20), @"C:\Program Files\Vendor", 41_000, noRemove: true),
+        ],
+        []);
+    }
 
     private const string UserRun = @"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
     private const string MachineRun = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run";

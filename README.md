@@ -22,7 +22,7 @@ safely and leave a report of the work done.
   file cleanup.
 - **Startup and scheduled tasks**: turn programs that start with Windows and
   scheduled tasks that are not part of Windows off and back on, deleting nothing.
-- **Programs**: list, uninstall and safe removal of leftovers.
+- **Programs**: list, uninstall and safe removal of leftovers (page in the window and `programs` command).
 - **HTML report** to attach to a ticket.
 - **Simulation mode and action log** for every action.
 
@@ -56,6 +56,7 @@ vetrino-cli overview
 vetrino-cli events [--days <n>]
 vetrino-cli repair [<name> [--apply]]
 vetrino-cli startup [disable|enable <id>... [--apply]]
+vetrino-cli programs [uninstall <id> [--apply]]
 vetrino-cli report [--output <file>] [--force] [--days <n>] [--no-events] [--actions <n>]
 vetrino-cli delete <file, folder or registry key>... [--apply]
 ```
@@ -90,6 +91,14 @@ Manager uses, tasks their "enabled" flag. Windows Security, the tasks of Windows
 items Task Manager shows greyed out are never changed. Without `--apply` it only shows
 what would change; items for every user and scheduled tasks need a console run as
 administrator.
+
+`programs` lists the installed programs as "Installed apps" shows them, each with an id
+such as `HKLM:{GUID}`, `HKLM32:Tool` or `HKCU:Tool`. `programs uninstall <id>` removes one
+program with its own uninstaller, which opens its own window: MSI packages always go through
+`msiexec.exe /x`, and Vetrino checks afterwards that the program is really gone. Microsoft
+Edge and WebView2, the update health tools, driver packages and programs that ask not to be
+removed are never removed. Without `--apply` it only shows what would run; programs for every
+user need a console run as administrator. After a real removal, if the install folder is still there, Vetrino shows it and asks again before deleting it (with a backup); a folder that another program uses is never offered.
 
 ## Building from source
 

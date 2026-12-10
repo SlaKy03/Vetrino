@@ -42,6 +42,11 @@ Commands:
              to attach to a ticket. --no-events leaves the diagnosis out.
              --actions adds what was done (repairs, deletions) in the last n days.
              Default: a new file in %LOCALAPPDATA%\Vetrino\Reports.
+  programs [uninstall &lt;id&gt; [--apply]]
+             Installed programs, as Windows lists them. uninstall runs the
+             program's own uninstaller (msiexec for MSI packages) and checks
+             that the program is gone. Without --apply it only shows what would
+             run. Programs for every user need a console run as administrator.
   startup [disable|enable &lt;id&gt;... [--apply]]
              Programs that start with Windows and scheduled tasks that are not
              part of Windows. disable turns items off and enable turns them back
@@ -981,6 +986,134 @@ Commands:
   </data>
   <data name="Cli.Startup.Hint" xml:space="preserve">
     <value>Turn one off with "startup disable &lt;id&gt;" or back on with "startup enable &lt;id&gt;"; add --apply to make the change.</value>
+  </data>
+  <data name="Safety.Kind.UninstallProgram" xml:space="preserve">
+    <value>Uninstall program</value>
+  </data>
+  <data name="Programs.Reason.Protected" xml:space="preserve">
+    <value>Part of Windows or needed by other programs to work: Vetrino never removes it.</value>
+  </data>
+  <data name="Programs.Reason.NoRemove" xml:space="preserve">
+    <value>The program asks not to be removed: Windows does not offer to uninstall it either.</value>
+  </data>
+  <data name="Programs.Reason.NoUninstaller" xml:space="preserve">
+    <value>Its uninstall command cannot be run safely: {0}</value>
+    <comment>{0} = uninstall command from the registry</comment>
+  </data>
+  <data name="Programs.Reason.UninstallerMissing" xml:space="preserve">
+    <value>Its uninstaller is missing: {0}</value>
+    <comment>{0} = path of the uninstaller</comment>
+  </data>
+  <data name="Programs.Reason.Unreadable" xml:space="preserve">
+    <value>Its registration could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Programs.Reason.Gone" xml:space="preserve">
+    <value>It is no longer installed.</value>
+  </data>
+  <data name="Programs.CancelledByUser" xml:space="preserve">
+    <value>The uninstall was cancelled in the uninstaller's window: nothing was removed.</value>
+  </data>
+  <data name="Programs.UninstallerFailed" xml:space="preserve">
+    <value>The uninstaller ended with exit code {0}.</value>
+    <comment>{0} = exit code</comment>
+  </data>
+  <data name="Programs.StillInstalled" xml:space="preserve">
+    <value>The uninstaller ended, but the program is still installed: it may have been cancelled, or it may still be finishing in its own window. Read the list again once that window has closed.</value>
+  </data>
+  <data name="Programs.Detail.Removed" xml:space="preserve">
+    <value>Removed by its own uninstaller.</value>
+  </data>
+  <data name="Programs.Plan.Uninstall" xml:space="preserve">
+    <value>Uninstall {0}</value>
+    <comment>{0} = program name</comment>
+  </data>
+  <data name="Programs.Plan.Leftovers" xml:space="preserve">
+    <value>Remove what {0} left behind</value>
+  </data>
+  <data name="Cli.Programs.LeftoversFound" xml:space="preserve">
+    <value>The uninstaller left this folder behind. It is backed up before it is deleted.</value>
+  </data>
+  <data name="Nav.Programs" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="Programs.Intro" xml:space="preserve">
+    <value>The programs Windows lists in "Installed apps". Uninstall opens the program's own uninstaller, where you can still cancel; Vetrino then checks the program is really gone and offers to delete the folder it left behind.</value>
+  </data>
+  <data name="Programs.Read" xml:space="preserve">
+    <value>Read programs</value>
+  </data>
+  <data name="Programs.FilterHint" xml:space="preserve">
+    <value>Filter by name or publisher</value>
+  </data>
+  <data name="Programs.ModeLabel" xml:space="preserve">
+    <value>Uninstall buttons:</value>
+  </data>
+  <data name="Programs.ModeApply" xml:space="preserve">
+    <value>Uninstall (asks first)</value>
+  </data>
+  <data name="Programs.SimulateOnly" xml:space="preserve">
+    <value>Simulate only</value>
+  </data>
+  <data name="Programs.Empty" xml:space="preserve">
+    <value>Press "Read programs" to see what is installed.</value>
+  </data>
+  <data name="Programs.Loading" xml:space="preserve">
+    <value>Reading the installed programs…</value>
+  </data>
+  <data name="Programs.Done" xml:space="preserve">
+    <value>{0} programs.</value>
+  </data>
+  <data name="Programs.DoneFiltered" xml:space="preserve">
+    <value>{0} of {1} programs.</value>
+  </data>
+  <data name="Programs.NoMatch" xml:space="preserve">
+    <value>No program matches the filter.</value>
+  </data>
+  <data name="Programs.Failed" xml:space="preserve">
+    <value>The installed programs could not be read: {0}</value>
+  </data>
+  <data name="Programs.Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="Programs.Problem" xml:space="preserve">
+    <value>Part of the installed programs could not be read: {0}</value>
+    <comment>{0} = where and error message</comment>
+  </data>
+  <data name="Programs.ProtectedShort" xml:space="preserve">
+    <value>Part of Windows or needed by other programs, never removed</value>
+  </data>
+  <data name="Programs.NoUninstallerShort" xml:space="preserve">
+    <value>No uninstall command that Vetrino can run safely</value>
+  </data>
+  <data name="Programs.SharedRuntimeHint" xml:space="preserve">
+    <value>Other programs may need it: remove it only if you are sure.</value>
+  </data>
+  <data name="Programs.Title" xml:space="preserve">
+    <value>Installed programs</value>
+  </data>
+  <data name="Programs.InstalledOn" xml:space="preserve">
+    <value>installed {0}</value>
+    <comment>{0} = date</comment>
+  </data>
+  <data name="Programs.None" xml:space="preserve">
+    <value>No installed programs were found.</value>
+  </data>
+  <data name="Programs.NeedsAdmin" xml:space="preserve">
+    <value>Programs for every user can only be removed when Vetrino runs as administrator.</value>
+  </data>
+  <data name="Cli.Programs.Hint" xml:space="preserve">
+    <value>Remove one with "programs uninstall &lt;id&gt;"; add --apply to run its uninstaller.</value>
+  </data>
+  <data name="Cli.Programs.UnknownId" xml:space="preserve">
+    <value>Unknown program: {0}. Run "programs" to see the ids.</value>
+    <comment>{0} = id typed by the user</comment>
+  </data>
+  <data name="Cli.Programs.MissingId" xml:space="preserve">
+    <value>Give the id of one program, as shown by "programs".</value>
+  </data>
+  <data name="Cli.Programs.OneAtATime" xml:space="preserve">
+    <value>Give one program at a time: every uninstaller has its own window and questions.</value>
   </data>
   <data name="Repair.Temp.Title" xml:space="preserve">
     <value>Clean temporary files</value>

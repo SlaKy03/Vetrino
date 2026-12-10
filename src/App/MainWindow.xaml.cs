@@ -32,6 +32,7 @@ public partial class MainWindow : Window
         EventsView.Attach(_session);
         RepairsView.Attach(_session);
         StartupView.Attach(_session);
+        ProgramsView.Attach(_session);
 
         // Show the saved choice; the Checked events only react while the window is ready.
         (ThemeManager.Mode switch
@@ -83,6 +84,7 @@ public partial class MainWindow : Window
         // Each page reports its own failure, so a failed read never stops the next one.
         await OverviewView.RefreshAsync();
         await StartupView.ReadAsync();
+        await ProgramsView.ReadAsync();
         await ActivityView.RefreshAsync();
         await EventsView.RefreshAsync();
     }
@@ -124,7 +126,7 @@ public partial class MainWindow : Window
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
         // Checked also fires while the window is being built, before every page exists.
-        if (OverviewView is null || EventsView is null || RepairsView is null || StartupView is null || ActivityView is null)
+        if (OverviewView is null || EventsView is null || RepairsView is null || StartupView is null || ProgramsView is null || ActivityView is null)
         {
             return;
         }
@@ -133,6 +135,7 @@ public partial class MainWindow : Window
         EventsView.Visibility = EventsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         RepairsView.Visibility = RepairsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         StartupView.Visibility = StartupNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        ProgramsView.Visibility = ProgramsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ActivityView.Visibility = ActivityNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 }

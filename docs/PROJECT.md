@@ -90,6 +90,43 @@ or back on, so the change can be undone in Vetrino, Task Manager or Task Schedul
 Known limit: when Vetrino runs under another administrator account, the HKCU items and the user
 Startup folder shown are that account's, not the logged-on user's.
 
+### Programs
+
+`src/Core/Programs` lists the installed programs and removes them, one at a time, through the same
+action plans (simulation, confirmation, log). Vetrino never deletes files or keys of a program itself:
+the removal is done by the program's own uninstaller, as "Installed apps" does.
+
+- **List**: the `Uninstall` keys of HKLM (64-bit view and `WOW6432Node`) and HKCU. Entries without a
+  name or a way to be removed, system components (`SystemComponent = 1`), updates of another program
+  (`ParentKeyName`, `ReleaseType` Update, Hotfix, Security Update...) are left out, as Windows does.
+  An entry or a key that cannot be read is reported and the others are still listed.
+- **Uninstaller**: MSI packages (`WindowsInstaller = 1` or `msiexec` in the command) always run
+  `msiexec.exe /x {product code}` from the Windows system folder, whatever their command says. Other
+  programs run their `UninstallString` only when it names an `.exe` by full path (scripts, shortcuts
+  and relative paths are refused). The uninstaller is started through the shell with its own window,
+  so it can still be cancelled there, and put in a job object: Vetrino waits until every process it
+  started has ended, because many uninstallers start a copy of themselves and exit at once. The job
+  never ends those processes.
+- **Result**: the registry decides. Exit code 1602 is "cancelled by the user"; a program still listed
+  afterwards is a failure; a program gone with an error code is a success that shows the code; 3010
+  and 1641 ask for a restart.
+- **Never removed**: Microsoft Edge and its WebView2 runtime, the update health tools, driver packages,
+  and programs that ask not to be removed (`NoRemove = 1`). Shared runtimes (Visual C++, .NET, Java,
+  DirectX) carry a warning. Programs for every user need administrator rights.
+
+- **Leftovers**: after a removal that succeeded, `ProgramLeftovers` looks at the program's
+  `InstallLocation` only. It is offered when it still exists, is one or two levels below Program Files,
+  Program Files (x86) or `AppData\Local\Programs` (never the root itself), and no program still
+  installed has its install folder or its uninstaller inside, or around, it. The folder is deleted with
+  a second plan, through `SafeDeleter` (protected paths refused, zip backup first), after its own
+  confirmation. Never in a simulation. Registry keys and `AppData`/`ProgramData` folders are not touched:
+  guessing them by name is not safe enough.
+
+- **Window**: the Programs page (`src/App/Views/ProgramsPage`) reads the list when the window opens, filters it by name or publisher and puts an Uninstall button on every program; a button that cannot be used is disabled with its reason in a tooltip. Like Startup, a change runs on a worker thread under `RunningChange`, asks in a dialog and re-reads the list; the leftover folder is a second plan with its own dialog.
+
+Known limits: when the uninstaller is started elevated by Windows itself and Vetrino is not, the job
+cannot follow it, so only the first process is waited for.
+
 ## What Vetrino must never do
 
 - Change the system without explicit confirmation and without first showing the
@@ -238,6 +275,6 @@ All of it lives in `src/Core/Events` and only reads:
    tested on a real PC (done: v0.1.0, 9 December 2026).
 6. Next features one at a time: event log diagnosis (done, with its own page in
    the window), basic repairs and restore point (done), activity page (done),
-   startup items and scheduled tasks (done), programs.
+   startup items and scheduled tasks (done), programs (list, uninstall and install-folder leftovers, with a page in the window and a console command).
 7. Visibility and signing: README with screenshots and a short video, winget,
    then code signing.

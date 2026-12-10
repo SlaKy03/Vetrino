@@ -418,5 +418,6 @@ public static partial class TextKeys
         .. ActivityKeys(),
         .. StartupKeys(),
         .. LayoutKeys(),
+        .. ProgramKeys(),
     ];
 }

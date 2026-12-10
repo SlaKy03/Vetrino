@@ -65,6 +65,23 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Publish console tool
+        run: >
+          dotnet publish src/Cli/Vetrino.Cli.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained
+          -p:PublishSingleFile=true
+          --output publish-cli
+
+      - name: Upload console tool
+        uses: actions/upload-artifact@v7
+        with:
+          name: vetrino-cli-win-x64
+          path: publish-cli/vetrino-cli.exe
+          if-no-files-found: error
+          retention-days: 30
+
   screenshots:
     # Draws the real window with made-up sample data, so a change to the look can be checked
     # without a Windows PC. Nothing is read from the runner.
