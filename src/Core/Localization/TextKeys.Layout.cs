@@ -37,6 +37,11 @@ public static partial class TextKeys
     public const string DashboardDetails = "Dashboard.Details";
     public const string DashboardChartName = "Dashboard.ChartName";
 
+    public const string WindowMinimize = "Window.Minimize";
+    public const string WindowMaximize = "Window.Maximize";
+    public const string WindowRestore = "Window.Restore";
+    public const string WindowClose = "Window.Close";
+
     private static string[] LayoutKeys() =>
     [
         SummaryAttention,
@@ -49,6 +54,10 @@ public static partial class TextKeys
         NavGroupFix,
         NavGroupHistory,
         RepairsAvailable,
+        WindowMinimize,
+        WindowMaximize,
+        WindowRestore,
+        WindowClose,
         DashboardComputer,
         DashboardWindows,
         DashboardBuild,

@@ -8,11 +8,9 @@ namespace Vetrino.App.Views;
 /// <summary>Draws the dashboard tiles: a small title, one big value, a line of detail and sometimes a bar.</summary>
 internal static class DashboardCards
 {
-    private const double TileWidth = 228;
-
     public static UIElement BuildTiles(IReadOnlyList<DashboardTile> tiles)
     {
-        var panel = new WrapPanel();
+        var panel = new TilePanel { Margin = new Thickness(0, 0, 0, 12) };
         foreach (var tile in tiles)
         {
             panel.Children.Add(BuildTile(tile));
@@ -73,8 +71,6 @@ internal static class DashboardCards
         {
             Style = (Style)Application.Current.FindResource("Card"),
             Padding = new Thickness(16, 12, 16, 12),
-            Width = TileWidth,
-            Margin = new Thickness(0, 0, 12, 12),
             Child = stack,
         };
         AutomationProperties.SetName(border, $"{tile.Title}: {tile.Value}. {tile.Detail}");

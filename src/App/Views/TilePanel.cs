@@ -1,0 +1,92 @@
+using System.Windows;
+using System.Windows.Controls;
+
+namespace Vetrino.App.Views;
+
+/// <summary>
+/// Lays tiles out in rows that fill the whole width: as many columns as fit, but never more than leave a
+/// ragged last row when a better split exists. Every tile in a row has the height of the tallest one.
+/// </summary>
+internal sealed class TilePanel : Panel
+{
+    public double MinTileWidth { get; init; } = 200;
+
+    public double Gap { get; init; } = 12;
+
+    private int Columns(double width)
+    {
+        var count = InternalChildren.Count;
+        var most = Math.Max(1, (int)((width + Gap) / (MinTileWidth + Gap)));
+        most = Math.Min(most, Math.Max(1, count));
+
+        // Fewest empty places in the last row; on a tie, the wider split.
+        var best = most;
+        var bestEmpty = int.MaxValue;
+        for (var columns = most; columns >= 1; columns--)
+        {
+            var empty = (columns - (count % columns)) % columns;
+            if (empty < bestEmpty)
+            {
+                best = columns;
+                bestEmpty = empty;
+            }
+        }
+
+        return best;
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var width = double.IsInfinity(availableSize.Width) ? (MinTileWidth * 3) + (Gap * 2) : availableSize.Width;
+        var columns = Columns(width);
+        var tileWidth = (width - (Gap * (columns - 1))) / columns;
+
+        foreach (UIElement child in InternalChildren)
+        {
+            child.Measure(new Size(tileWidth, double.PositiveInfinity));
+        }
+
+        var height = 0.0;
+        var rows = 0;
+        for (var start = 0; start < InternalChildren.Count; start += columns)
+        {
+            var end = Math.Min(start + columns, InternalChildren.Count);
+            var rowHeight = 0.0;
+            for (var i = start; i < end; i++)
+            {
+                rowHeight = Math.Max(rowHeight, InternalChildren[i].DesiredSize.Height);
+            }
+
+            height += rowHeight;
+            rows++;
+        }
+
+        return new Size(width, height + (Gap * Math.Max(0, rows - 1)));
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var columns = Columns(finalSize.Width);
+        var tileWidth = (finalSize.Width - (Gap * (columns - 1))) / columns;
+
+        var y = 0.0;
+        for (var start = 0; start < InternalChildren.Count; start += columns)
+        {
+            var end = Math.Min(start + columns, InternalChildren.Count);
+            var rowHeight = 0.0;
+            for (var i = start; i < end; i++)
+            {
+                rowHeight = Math.Max(rowHeight, InternalChildren[i].DesiredSize.Height);
+            }
+
+            for (var i = start; i < end; i++)
+            {
+                InternalChildren[i].Arrange(new Rect((i - start) * (tileWidth + Gap), y, tileWidth, rowHeight));
+            }
+
+            y += rowHeight + Gap;
+        }
+
+        return finalSize;
+    }
+}

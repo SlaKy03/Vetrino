@@ -44,6 +44,34 @@ public partial class MainWindow : Window
 
     private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
 
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    private void OnMaximizeClick(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized)
+        {
+            SystemCommands.RestoreWindow(this);
+        }
+        else
+        {
+            SystemCommands.MaximizeWindow(this);
+        }
+    }
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        var maximized = WindowState == WindowState.Maximized;
+
+        // A maximized window without a system frame is a few pixels larger than the screen on every side.
+        RootGrid.Margin = maximized ? new Thickness(SystemParameters.WindowNonClientFrameThickness.Left) : new Thickness(0);
+
+        MaximizeButton.Content = maximized ? "\uE923" : "\uE922";
+        System.Windows.Automation.AutomationProperties.SetName(
+            MaximizeButton, Text.Get(maximized ? TextKeys.WindowRestore : TextKeys.WindowMaximize));
+    }
+
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         if (!LoadOnOpen)
