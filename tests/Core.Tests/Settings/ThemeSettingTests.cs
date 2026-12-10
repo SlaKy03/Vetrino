@@ -17,6 +17,13 @@ public class ThemeSettingTests : IDisposable
     private string FilePath => Path.Combine(_folder, "sub", "theme.txt");
 
     [Fact]
+    public void DefaultPath_IsAFullPathInVetrinosDataFolder()
+    {
+        Assert.True(Path.IsPathFullyQualified(ThemeSetting.DefaultPath));
+        Assert.Equal(Vetrino.Core.Safety.SafetyServices.DefaultDataDirectory, Path.GetDirectoryName(ThemeSetting.DefaultPath));
+    }
+
+    [Fact]
     public void Load_MissingFile_FollowsWindows() =>
         Assert.Equal(ThemeChoice.System, ThemeSetting.Load(FilePath));
 
