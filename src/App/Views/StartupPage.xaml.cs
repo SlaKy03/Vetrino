@@ -126,7 +126,7 @@ public partial class StartupPage : UserControl
         if (_lastRun is not null)
         {
             var lastRun = new StackPanel();
-            SectionCards.Fill(lastRun, new RepairsViewBuilder().Build([_lastRun]));
+            SectionCards.Fill(lastRun, new RepairsViewBuilder().Build([_lastRun]), summary: false);
             elements.Add(lastRun);
         }
 
@@ -179,8 +179,9 @@ public partial class StartupPage : UserControl
         header.Inlines.Add(state);
         details.Children.Add(header);
 
-        details.Children.Add(Muted(entry.Command.Length > 0 ? entry.Command : Text.Get(TextKeys.StartupNoCommand), new Thickness(0, 4, 0, 0)));
-        details.Children.Add(Muted(entry.Location, new Thickness(0, 2, 0, 0)));
+        // Commands and locations are long paths: one line each, shortened in the middle, whole text in the tooltip.
+        details.Children.Add(OneLine(entry.Command.Length > 0 ? entry.Command : Text.Get(TextKeys.StartupNoCommand), new Thickness(0, 4, 0, 0)));
+        details.Children.Add(OneLine(entry.Location, new Thickness(0, 2, 0, 0)));
 
         foreach (var note in StartupNotes.For(entry))
         {
@@ -315,6 +316,21 @@ public partial class StartupPage : UserControl
     }
 
     private static Style Res(string key) => (Style)Application.Current.FindResource(key);
+
+    private static TextBlock OneLine(string text, Thickness margin)
+    {
+        var shown = DisplayText.Shorten(text, 90);
+        var block = Muted(shown, margin);
+        block.TextWrapping = TextWrapping.NoWrap;
+        block.TextTrimming = TextTrimming.CharacterEllipsis;
+        if (shown != text)
+        {
+            block.ToolTip = text;
+            AutomationProperties.SetName(block, text);
+        }
+
+        return block;
+    }
 
     private static TextBlock Muted(string text, Thickness margin) =>
         new() { Text = text, Style = Res("MutedText"), Margin = margin };

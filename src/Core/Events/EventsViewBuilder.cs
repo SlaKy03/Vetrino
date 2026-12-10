@@ -87,13 +87,13 @@ public sealed class EventsViewBuilder(CultureInfo? culture = null)
         var count = Count(item.Count, item.Last);
         if (topic != EventTopic.BlueScreen || item.StopCode is not { } code)
         {
-            return new ViewRow(item.Name, count);
+            return new ViewRow(item.Name, count, RowLevel.Normal, IsDetail: true);
         }
 
         var info = StopCodes.Find(code);
         var label = info is null ? item.Name : $"{item.Name} {info.Name}";
         var cause = T(TextKeys.EventsCause, T(CauseKey(info?.Cause ?? StopCause.Unknown)));
-        return new ViewRow(label, $"{count}. {cause}");
+        return new ViewRow(label, $"{count}. {cause}", RowLevel.Normal, IsDetail: true);
     }
 
     private static string CauseKey(StopCause cause) => cause switch

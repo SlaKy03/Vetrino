@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Execution;
@@ -15,6 +16,7 @@ namespace Vetrino.App.Views;
 public partial class RepairsPage : UserControl
 {
     private const int MaxOutputLines = 500;
+    private const int LiveLines = 5;
 
     private readonly List<string> _outputLines = [];
     private readonly List<Button> _repairButtons = [];
@@ -34,32 +36,41 @@ public partial class RepairsPage : UserControl
     {
         foreach (var info in RepairCatalog.All)
         {
-            var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle") });
-            stack.Children.Add(Muted(info.Description, new Thickness(0, 6, 0, 0)));
+            // Text on the left, the two buttons on the right: a card stays short and the list easy to scan.
+            var text = new StackPanel();
+            text.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle") });
+            text.Children.Add(Muted(info.Description, new Thickness(0, 4, 0, 0)));
 
             if (info.Warning is { } warning)
             {
-                var block = Muted("! " + warning, new Thickness(0, 6, 0, 0));
+                var block = Muted("! " + warning, new Thickness(0, 4, 0, 0));
                 block.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
-                stack.Children.Add(block);
+                text.Children.Add(block);
             }
 
             if (info.IsSlow)
             {
-                stack.Children.Add(Muted(Text.Get(TextKeys.RepairSlow), new Thickness(0, 6, 0, 0)));
+                text.Children.Add(Muted(Text.Get(TextKeys.RepairSlow), new Thickness(0, 4, 0, 0)));
             }
 
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             buttons.Children.Add(MakeButton(info, ExecutionMode.Simulate, TextKeys.RepairsSimulate, "SecondaryButton"));
             buttons.Children.Add(MakeButton(info, ExecutionMode.Apply, TextKeys.RepairsRun, "PrimaryButton"));
-            stack.Children.Add(buttons);
+
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.Children.Add(text);
+            Grid.SetColumn(buttons, 1);
+            buttons.Margin = new Thickness(20, 0, 0, 0);
+            grid.Children.Add(buttons);
 
             CardsPanel.Children.Add(new Border
             {
                 Style = Res("Card"),
-                Margin = new Thickness(0, 0, 0, 12),
-                Child = stack,
+                Padding = new Thickness(20, 14),
+                Margin = new Thickness(0, 0, 0, 10),
+                Child = grid,
             });
         }
     }
@@ -105,7 +116,9 @@ public partial class RepairsPage : UserControl
         SetBusy(true);
         _outputLines.Clear();
         OutputBox.Clear();
-        OutputCard.Visibility = Visibility.Visible;
+        LiveOutput.Text = string.Empty;
+        OutputCard.Visibility = Visibility.Collapsed;
+        RunningCard.Visibility = Visibility.Visible;
         ResultPanel.Children.Clear();
         StatusText.Text = Text.Format(mode == ExecutionMode.Simulate ? TextKeys.RepairsSimulating : TextKeys.RepairsRunning, info.Title);
 
@@ -134,7 +147,35 @@ public partial class RepairsPage : UserControl
         finally
         {
             SetBusy(false);
+
+            // Lines still queued from the worker thread run first: this callback has a lower priority.
+            await Dispatcher.InvokeAsync(ShowFinishedOutput, DispatcherPriority.Background);
         }
+    }
+
+    private void ShowFinishedOutput()
+    {
+        RunningCard.Visibility = Visibility.Collapsed;
+        if (_outputLines.Count == 0)
+        {
+            OutputCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        ShowOutput(_outputLines);
+    }
+
+    /// <summary>Shows the full output in the folded card. Also used by the screenshots.</summary>
+    internal void ShowOutput(IReadOnlyList<string> lines)
+    {
+        OutputBox.Text = string.Join(Environment.NewLine, lines);
+        var header = Text.Format(TextKeys.RepairsOutputFull, lines.Count);
+        var title = new TextBlock { Text = header, FontWeight = FontWeights.SemiBold };
+        title.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+        OutputExpander.Header = title;
+        AutomationProperties.SetName(OutputExpander, header);
+        OutputExpander.IsExpanded = false;
+        OutputCard.Visibility = Visibility.Visible;
     }
 
     private static string Summary(RepairInfo info, RunReport report)
@@ -174,8 +215,7 @@ public partial class RepairsPage : UserControl
                 _outputLines.RemoveAt(0);
             }
 
-            OutputBox.Text = string.Join(Environment.NewLine, _outputLines);
-            OutputBox.ScrollToEnd();
+            LiveOutput.Text = string.Join(Environment.NewLine, _outputLines.Skip(Math.Max(0, _outputLines.Count - LiveLines)));
         });
 
     private void SetBusy(bool busy)
@@ -187,7 +227,6 @@ public partial class RepairsPage : UserControl
         }
 
         RestartButton.IsEnabled = !busy;
-        Progress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnRestartClick(object sender, RoutedEventArgs e)

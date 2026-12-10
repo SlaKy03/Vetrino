@@ -45,6 +45,16 @@ public class EventsViewBuilderTests
     }
 
     [Fact]
+    public void FindingItems_AreDetailRowsOfTheirFinding()
+    {
+        var rows = Assert.Single(Build(Analyze(EventSamples.BlueScreen("0x000000d1", 2)))).Rows;
+
+        Assert.All(rows.Where(r => r.Level == RowLevel.Warning), r => Assert.False(r.IsDetail));
+        Assert.Contains(rows, r => r.IsDetail && r.Label.Contains("DRIVER_IRQL_NOT_LESS_OR_EQUAL", StringComparison.Ordinal));
+        Assert.False(rows[0].IsDetail);
+    }
+
+    [Fact]
     public void BlueScreen_WithUnlistedCode_StillShowsTheCode()
     {
         var sections = Build(Analyze(EventSamples.BlueScreen("0x0000ABCD")));

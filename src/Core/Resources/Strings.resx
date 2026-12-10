@@ -1084,4 +1084,31 @@ Commands:
   <data name="Confirm.Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="Summary.Attention" xml:space="preserve">
+    <value>{0} need attention</value>
+    <comment>{0} = number of rows that need attention</comment>
+  </data>
+  <data name="Summary.Fine" xml:space="preserve">
+    <value>{0} OK</value>
+    <comment>{0} = number of rows that are fine</comment>
+  </data>
+  <data name="Summary.Items" xml:space="preserve">
+    <value>{0} items</value>
+    <comment>{0} = number of rows</comment>
+  </data>
+  <data name="Section.Header" xml:space="preserve">
+    <value>{0} ({1} items)</value>
+    <comment>{0} = title of a group, {1} = number of rows in it</comment>
+  </data>
+  <data name="Section.HeaderAttention" xml:space="preserve">
+    <value>{0} ({1} items, {2} need attention)</value>
+    <comment>{0} = title of a group, {1} = rows, {2} = rows that need attention</comment>
+  </data>
+  <data name="Repairs.OutputFull" xml:space="preserve">
+    <value>Command output ({0} lines)</value>
+    <comment>{0} = number of lines</comment>
+  </data>
+  <data name="Repairs.Available" xml:space="preserve">
+    <value>Available repairs</value>
+  </data>
 </root>

@@ -175,6 +175,54 @@
     <Setter Property="Padding" Value="9,4" />
   </Style>
 
+  <!-- Foldable section: a header row with a chevron, drawn with the theme colours -->
+  <Style x:Key="SectionExpander" TargetType="Expander">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Expander">
+          <DockPanel>
+            <ToggleButton x:Name="HeaderButton"
+                          DockPanel.Dock="Top"
+                          Cursor="Hand"
+                          HorizontalContentAlignment="Stretch"
+                          FocusVisualStyle="{StaticResource FocusRing}"
+                          IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Border Background="Transparent" Padding="0,2">
+                    <DockPanel>
+                      <TextBlock x:Name="Chevron"
+                                 DockPanel.Dock="Left"
+                                 Text="▸"
+                                 Width="22"
+                                 FontSize="14"
+                                 VerticalAlignment="Center"
+                                 Foreground="{DynamicResource MutedTextBrush}" />
+                      <ContentPresenter VerticalAlignment="Center" />
+                    </DockPanel>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsChecked" Value="True">
+                      <Setter TargetName="Chevron" Property="Text" Value="▾" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </ToggleButton.Template>
+              <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+            </ToggleButton>
+            <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" />
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsExpanded" Value="True">
+              <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style TargetType="ProgressBar">
     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}" />
