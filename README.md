@@ -1,6 +1,6 @@
 # Vetrino
 
-[![Build](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml)
+[![Build](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Put a Windows PC under the microscope.**
@@ -9,8 +9,9 @@ Vetrino is a tool for Windows 10 and 11 that a technician can launch on a
 customer's PC to understand in a few minutes what is wrong, fix common problems
 safely and leave a report of the work done.
 
-> **Status:** early development. The first release, 0.1, will bring the PC
-> overview with an HTML report.
+> **Status:** early development. [Release 0.1.0](https://github.com/SlaKy03/Vetrino/releases/tag/v0.1.0)
+> brings the PC overview with an HTML report; the event log diagnosis and the
+> basic repairs are in `main` and will come in the next release.
 
 ## Planned for 1.0
 
@@ -34,10 +35,13 @@ safely and leave a report of the work done.
 
 ## Download
 
-Vetrino is a single `.exe`: nothing to install. Until the first release, the
-latest build is available as an artifact of the
-[Build workflow](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml),
-together with its SHA-256.
+Vetrino is a single `.exe`: nothing to install. Releases are on the
+[Releases page](https://github.com/SlaKy03/Vetrino/releases), each with its
+SHA-256. The latest development build is available as an artifact of the
+[Build workflow](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml).
+
+The `.exe` is not signed yet, so Windows SmartScreen may warn the first time it
+runs. Check the SHA-256 before running it on a customer's PC.
 
 ## Command line
 
@@ -61,8 +65,10 @@ errors, crashing programs and failed services, plus errors that keep coming back
 
 `delete` only shows what would change. With `--apply` it lists the changes,
 asks you to type `yes`, saves a backup (`.zip` for files and folders, `.reg`
-for registry keys) and then deletes. Protected locations, such as Windows,
-Program Files itself, user profiles and personal folders, are always skipped.
+for registry keys) and then deletes exactly what the backup holds. Protected
+locations, such as Windows, Program Files itself, user profiles, personal
+folders, boot and recovery files and registry hives, are always skipped, and so
+are paths reached through a folder link or on a network drive.
 Every action is recorded in `%LOCALAPPDATA%\Vetrino\Logs`.
 
 `repair` lists the basic repairs: `restore` (create a System Restore point), `sfc`, `dism`, `update` (reset Windows Update),

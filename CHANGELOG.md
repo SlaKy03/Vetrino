@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Safe deletion deletes exactly what went into the backup: a file added to a folder after its backup, or changed since, is left in place, and an incomplete backup `.zip` is removed.
+- Deletion refuses paths reached through a folder link (junction or symbolic link) and paths on network drives.
+- Boot, recovery and paging items at the root of a drive (`Boot`, `EFI`, `Recovery`, `bootmgr`, `pagefile.sys`...), registry hive files (`NTUSER.DAT`, `UsrClass.dat`) and every profile registered in Windows are protected, also when Vetrino runs as SYSTEM.
+- 32-bit registry views (`WOW6432Node`) are protected like the keys they mirror.
+- A change whose check fails (for example access denied) is blocked with the reason instead of stopping the whole run, and a log that cannot be written no longer records an applied change a second time as failed.
+- The action log can be read while a run writes to it, and its file names no longer depend on the calendar of the system language.
+- Temporary file cleanup keeps a folder when anything inside it is new or open, and uses the creation time as well, so files a setup has just unpacked are kept.
+- Repair tools start in their own folder instead of the folder Vetrino was started from.
+- Overview: a firewall profile turned off or on by Group Policy is shown as such; the private profile is called "Private"; a WMI query that hangs stops after 30 seconds; one unreadable drive no longer hides the others.
+- Window: status, progress and error texts are announced by screen readers, buttons and sidebar entries show a visible keyboard focus on both themes, and the status marks on the cards have a spoken name.
+- The theme choice is saved in the data folder even when the profile has no local application data folder.
+- Release workflow: the tag name is read from the environment instead of being pasted into the script.
+
 ### Added
 
 - Restore point: a repair that asks Windows for a System Restore point before the others (`repair restore`, and a card in the window). It checks that Windows really created the point, because Windows silently skips a second one within 24 hours.

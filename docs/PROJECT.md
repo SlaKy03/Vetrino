@@ -103,8 +103,15 @@ All of it lives in `src/Core/Safety`:
   confirmation through `IConfirmationPrompt`, checks each change again right
   before it runs and writes every outcome to the action log.
 - `SafeDeleter` is the only code that deletes files, folders and registry keys.
-  `ProtectedPaths` and `ProtectedRegistryKeys` decide what may be deleted;
-  `BackupStore` names the backups.
+  `ProtectedPaths` and `ProtectedRegistryKeys` decide what may be deleted
+  (32-bit registry views are checked as the keys they mirror, and the user
+  profiles are also read from the registry); `BackupStore` names the backups.
+- A folder is deleted item by item from the list that went into its backup:
+  anything added or changed after the backup stays where it is. Paths reached
+  through a folder link (junction or symbolic link) or on a network drive are
+  refused, because the protection compares names, not where a link leads.
+- A change whose check throws is blocked with the reason; the other changes of
+  the plan still run.
 - The log (`Logging/JsonLinesActionLog`) is append-only, one JSON Lines file per
   day in `%LOCALAPPDATA%\Vetrino\Logs`; backups go to
   `%LOCALAPPDATA%\Vetrino\Backups`. Both folders are protected.
@@ -197,8 +204,9 @@ All of it lives in `src/Core/Events` and only reads:
    log, safe deletion with protected paths and backups, with tests.
 4. First feature: PC overview and HTML report.
 5. **Release 0.1**: published by GitHub Actions with the `.exe` and its SHA-256,
-   tested on a real PC.
-6. Next features one at a time: event log diagnosis (done: `Core`, command line
-   and HTML report; the window will get its own page), basic repairs, programs.
+   tested on a real PC (done: v0.1.0, 9 December 2026).
+6. Next features one at a time: event log diagnosis (done, with its own page in
+   the window), basic repairs and restore point (done), activity page (done),
+   startup items and scheduled tasks, programs.
 7. Visibility and signing: README with screenshots and a short video, winget,
    then code signing.
