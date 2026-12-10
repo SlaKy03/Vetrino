@@ -128,6 +128,10 @@ public static partial class TextKeys
     public const string SafetyReasonContainsProtected = "Safety.Reason.ContainsProtected";
     public const string SafetyReasonInsideProtected = "Safety.Reason.InsideProtected";
     public const string SafetyReasonNotFound = "Safety.Reason.NotFound";
+    public const string SafetyReasonCheckFailed = "Safety.Reason.CheckFailed";
+    public const string SafetyReasonChangedSinceBackup = "Safety.Reason.ChangedSinceBackup";
+    public const string SafetyReasonThroughLink = "Safety.Reason.ThroughLink";
+    public const string SafetyReasonNetworkDrive = "Safety.Reason.NetworkDrive";
     public const string SafetyKindDeleteFile = "Safety.Kind.DeleteFile";
     public const string SafetyKindDeleteFolder = "Safety.Kind.DeleteFolder";
     public const string SafetyKindDeleteRegistryKey = "Safety.Kind.DeleteRegistryKey";
@@ -294,6 +298,10 @@ public static partial class TextKeys
         SafetyReasonContainsProtected,
         SafetyReasonInsideProtected,
         SafetyReasonNotFound,
+        SafetyReasonCheckFailed,
+        SafetyReasonChangedSinceBackup,
+        SafetyReasonThroughLink,
+        SafetyReasonNetworkDrive,
         SafetyKindDeleteFile,
         SafetyKindDeleteFolder,
         SafetyKindDeleteRegistryKey,
@@ -380,6 +388,5 @@ public static partial class TextKeys
         EventsScanFailed,
         .. RepairKeys(),
         .. ActivityKeys(),
-        .. SafetyKeys(),
     ];
 }
