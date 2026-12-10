@@ -104,23 +104,33 @@ public partial class MainWindow : Window
 
     private bool _menuCollapsed;
 
-    // The collapsed menu keeps only the icons: group titles, theme choice and tagline are hidden, the
-    // page names are clipped by the narrow column.
-    private void OnMenuClick(object sender, RoutedEventArgs e)
+    private void OnMenuClick(object sender, RoutedEventArgs e) => SetMenuCollapsed(!_menuCollapsed);
+
+    // The collapsed menu is a column of centred icons (names move to tooltips); group titles keep a small
+    // gap so the groups stay apart; theme choice, tagline and the app name are hidden.
+    internal void SetMenuCollapsed(bool collapsed)
     {
-        _menuCollapsed = !_menuCollapsed;
-        var width = new GridLength(_menuCollapsed ? 72 : 220);
+        _menuCollapsed = collapsed;
+        var width = new GridLength(collapsed ? 64 : 220);
         SideColumn.Width = width;
         TitleSideColumn.Width = width;
-        var visibility = _menuCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        SidebarPanel.Margin = new Thickness(_menuCollapsed ? 8 : 16);
+        MenuButton.Width = collapsed ? 64 : 78;
+        var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarPanel.Margin = new Thickness(collapsed ? 8 : 16);
         TitleText.Visibility = visibility;
         VersionText.Visibility = visibility;
         TaglineText.Visibility = visibility;
         ThemePanel.Visibility = visibility;
         foreach (var group in NavPanel.Children.OfType<TextBlock>())
         {
-            group.Visibility = visibility;
+            group.Opacity = collapsed ? 0 : 1;
+            group.Height = collapsed ? 10 : double.NaN;
+        }
+
+        foreach (var nav in NavPanel.Children.OfType<RadioButton>())
+        {
+            nav.Padding = collapsed ? new Thickness(0, 9, 0, 9) : new Thickness(0, 9, 10, 9);
+            nav.ToolTip = collapsed ? nav.Content : null;
         }
     }
 

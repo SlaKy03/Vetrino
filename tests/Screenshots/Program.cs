@@ -75,6 +75,11 @@ internal static class Program
 
             window.ActivityNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"activity-{themeName}.png"));
+
+            window.SetMenuCollapsed(true);
+            window.OverviewNav.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"menu-collapsed-{themeName}.png"));
+            window.SetMenuCollapsed(false);
         }
 
         window.Close();
