@@ -12,40 +12,38 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <StackPanel Grid.Row="0">
-      <TextBlock Text="{loc:Text Overview.Title}" Style="{StaticResource PageTitle}" />
-      <TextBlock Text="{loc:Text Overview.Intro}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
-    </StackPanel>
+    <Grid Grid.Row="0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="{loc:Text Overview.Title}" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{loc:Text Overview.Intro}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+        <Button x:Name="SaveButton"
+                Content="{loc:Text Overview.SaveReport}"
+                Style="{StaticResource SecondaryButton}"
+                IsEnabled="False"
+                Click="OnSaveClick" />
+        <Button x:Name="ScanButton"
+                Content="{loc:Text Overview.Scan}"
+                Style="{StaticResource PrimaryButton}"
+                Margin="10,0,0,0"
+                Click="OnScanClick" />
+      </StackPanel>
+    </Grid>
 
-    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,12" Margin="0,16,0,0">
-    <StackPanel>
-    <StackPanel Orientation="Horizontal">
-      <Button x:Name="ScanButton"
-              Content="{loc:Text Overview.Scan}"
-              Style="{StaticResource PrimaryButton}"
-              Click="OnScanClick" />
-      <Button x:Name="SaveButton"
-              Content="{loc:Text Overview.SaveReport}"
-              Style="{StaticResource SecondaryButton}"
-              Margin="10,0,0,0"
-              IsEnabled="False"
-              Click="OnSaveClick" />
-    </StackPanel>
-
-    <StackPanel Margin="0,14,0,0">
+    <StackPanel Grid.Row="1" Margin="0,16,0,0">
       <TextBlock x:Name="QuickActionsLabel"
                  Text="{loc:Text Overview.QuickActions}"
                  Style="{StaticResource MutedText}" />
-      <WrapPanel x:Name="QuickActionsPanel"
-                 Margin="0,6,0,0"
-                 AutomationProperties.LabeledBy="{Binding ElementName=QuickActionsLabel}" />
-      <TextBlock Text="{loc:Text Overview.QuickActionsHint}"
-                 Style="{StaticResource MutedText}"
-                 FontSize="12"
-                 Margin="0,4,0,0" />
+      <Grid x:Name="QuickActionsHost"
+            Margin="0,8,0,0"
+            AutomationProperties.LabeledBy="{Binding ElementName=QuickActionsLabel}"
+            ToolTip="{loc:Text Overview.QuickActionsHint}" />
     </StackPanel>
-    </StackPanel>
-    </Border>
 
     <TextBlock x:Name="StatusText"
                AutomationProperties.LiveSetting="Polite"

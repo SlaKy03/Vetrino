@@ -76,7 +76,7 @@ public partial class StartupPage : UserControl
 
         var owner = Window.GetWindow(this);
         var enable = !entry.IsEnabled;
-        var mode = SimulateMode.IsChecked == true ? ExecutionMode.Simulate : ExecutionMode.Apply;
+        var mode = _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply;
         using var running = RunningChange.Begin();
         SetBusy(true);
         StatusText.Text = Text.Format(mode == ExecutionMode.Simulate ? TextKeys.RepairsSimulating : TextKeys.RepairsRunning, entry.Name);

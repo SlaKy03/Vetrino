@@ -32,6 +32,11 @@ public static partial class TextKeys
     public const string DashboardStartupEnabled = "Dashboard.StartupEnabled";
     public const string DashboardMemoryChart = "Dashboard.MemoryChart";
     public const string DashboardMemoryLive = "Dashboard.MemoryLive";
+    public const string DashboardProcessor = "Dashboard.Processor";
+    public const string DashboardProcessorDetail = "Dashboard.ProcessorDetail";
+    public const string DashboardMemory = "Dashboard.Memory";
+    public const string DashboardMemoryValue = "Dashboard.MemoryValue";
+    public const string DashboardMemoryDetail = "Dashboard.MemoryDetail";
     public const string DashboardCpuChart = "Dashboard.CpuChart";
     public const string DashboardCpuLive = "Dashboard.CpuLive";
     public const string DashboardDetails = "Dashboard.Details";
@@ -41,6 +46,11 @@ public static partial class TextKeys
     public const string WindowMaximize = "Window.Maximize";
     public const string WindowRestore = "Window.Restore";
     public const string WindowClose = "Window.Close";
+    public const string WindowSimulation = "Window.Simulation";
+    public const string WindowSimulationTip = "Window.SimulationTip";
+    public const string WindowMenu = "Window.Menu";
+    public const string StatusReady = "Status.Ready";
+    public const string StatusSimulating = "Status.Simulating";
 
     private static string[] LayoutKeys() =>
     [
@@ -58,6 +68,11 @@ public static partial class TextKeys
         WindowMaximize,
         WindowRestore,
         WindowClose,
+        WindowSimulation,
+        WindowSimulationTip,
+        WindowMenu,
+        StatusReady,
+        StatusSimulating,
         DashboardComputer,
         DashboardWindows,
         DashboardBuild,
@@ -77,6 +92,11 @@ public static partial class TextKeys
         DashboardStartupEnabled,
         DashboardMemoryChart,
         DashboardMemoryLive,
+        DashboardProcessor,
+        DashboardProcessorDetail,
+        DashboardMemory,
+        DashboardMemoryValue,
+        DashboardMemoryDetail,
         DashboardCpuChart,
         DashboardCpuLive,
         DashboardDetails,

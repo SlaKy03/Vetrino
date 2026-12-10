@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using Vetrino.App.Theming;
 using Vetrino.Core;
 using Vetrino.Core.Localization;
@@ -100,6 +102,101 @@ public partial class MainWindow : Window
         }
     }
 
+    private bool _menuCollapsed;
+    private readonly Dictionary<RadioButton, object?> _navNames = [];
+
+    private void OnMenuClick(object sender, RoutedEventArgs e) => SetMenuCollapsed(!_menuCollapsed);
+
+    // The collapsed menu is a column of centred icons (names move to tooltips); group titles keep a small
+    // gap so the groups stay apart; theme choice, tagline and the app name are hidden.
+    internal void SetMenuCollapsed(bool collapsed)
+    {
+        if (_menuCollapsed == collapsed)
+        {
+            return;
+        }
+
+        _menuCollapsed = collapsed;
+        var width = new GridLength(collapsed ? 64 : 220);
+        SideColumn.Width = width;
+        TitleSideColumn.Width = width;
+        MenuButton.Width = collapsed ? 64 : 78;
+        var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarPanel.Margin = new Thickness(collapsed ? 8 : 16);
+        TitleText.Visibility = visibility;
+        VersionText.Visibility = visibility;
+        TaglineText.Visibility = visibility;
+        ThemePanel.Visibility = visibility;
+        foreach (var group in NavPanel.Children.OfType<TextBlock>())
+        {
+            group.Opacity = collapsed ? 0 : 1;
+            group.Height = collapsed ? 10 : double.NaN;
+        }
+
+        foreach (var nav in NavPanel.Children.OfType<RadioButton>())
+        {
+            nav.Padding = collapsed ? new Thickness(2, 9, 3, 9) : new Thickness(0, 9, 10, 9);
+
+            // The page name moves to the tooltip while the menu shows only the icons.
+            if (collapsed)
+            {
+                _navNames[nav] = nav.Content;
+                nav.ToolTip = nav.Content;
+                System.Windows.Automation.AutomationProperties.SetName(nav, nav.Content?.ToString());
+                nav.Content = string.Empty;
+            }
+            else
+            {
+                nav.Content = _navNames.GetValueOrDefault(nav, nav.Content);
+                nav.ToolTip = null;
+                nav.ClearValue(System.Windows.Automation.AutomationProperties.NameProperty);
+            }
+        }
+    }
+
+    private void OnSimulationChanged(object sender, RoutedEventArgs e)
+    {
+        _session.Simulation = SimulationSwitch.IsChecked == true;
+        StatusBarText.Text = Text.Get(_session.Simulation ? TextKeys.StatusSimulating : TextKeys.StatusReady);
+    }
+
+    // Ctrl+1..6 open the pages in menu order, F5 reads the open page again.
+    private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        var ctrl = Keyboard.Modifiers == ModifierKeys.Control;
+        RadioButton? target = null;
+        if (ctrl)
+        {
+            target = e.Key switch
+            {
+                Key.D1 => OverviewNav,
+                Key.D2 => EventsNav,
+                Key.D3 => RepairsNav,
+                Key.D4 => StartupNav,
+                Key.D5 => ProgramsNav,
+                Key.D6 => ActivityNav,
+                _ => null,
+            };
+        }
+
+        if (target is not null)
+        {
+            target.IsChecked = true;
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            e.Handled = true;
+            if (OverviewNav.IsChecked == true) { await OverviewView.RefreshAsync(); }
+            else if (EventsNav.IsChecked == true) { await EventsView.RefreshAsync(); }
+            else if (StartupNav.IsChecked == true) { await StartupView.ReadAsync(); }
+            else if (ProgramsNav.IsChecked == true) { await ProgramsView.ReadAsync(); }
+            else if (ActivityNav.IsChecked == true) { await ActivityView.RefreshAsync(); }
+        }
+    }
+
     private void OnThemeChecked(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded && !IsInitialized)
@@ -120,7 +217,7 @@ public partial class MainWindow : Window
     {
         // Show the Repairs page first, so the confirmation and the progress appear where the user expects them.
         RepairsNav.IsChecked = true;
-        await RepairsView.StartAsync(RepairCatalog.Get(id), ExecutionMode.Apply);
+        await RepairsView.StartAsync(RepairCatalog.Get(id), _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply);
     }
 
     private void OnNavChecked(object sender, RoutedEventArgs e)

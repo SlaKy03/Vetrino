@@ -18,7 +18,8 @@ namespace Vetrino.App.Views;
 public partial class ProgramsPage : UserControl
 {
     private readonly bool _administrator = RepairEnvironment.FromSystem().IsAdministrator;
-    private readonly List<Button> _itemButtons = [];
+    private InstalledProgram? _selected;
+    private DataGrid? _grid;
     private SessionState _session = new();
     private ProgramList _list = ProgramList.Empty;
     private List<RunReport> _lastRuns = [];
@@ -72,9 +73,9 @@ public partial class ProgramsPage : UserControl
         }
     }
 
-    private async void OnItemClick(object sender, RoutedEventArgs e)
+    private async void OnUninstallClick(object sender, RoutedEventArgs e)
     {
-        if (_busy || ((Button)sender).Tag is not InstalledProgram program)
+        if (_busy || _selected is not { } program)
         {
             return;
         }
@@ -86,7 +87,7 @@ public partial class ProgramsPage : UserControl
         }
 
         var owner = Window.GetWindow(this);
-        var mode = SimulateMode.IsChecked == true ? ExecutionMode.Simulate : ExecutionMode.Apply;
+        var mode = _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply;
         using var running = RunningChange.Begin();
         SetBusy(true);
         StatusText.Text = Text.Format(mode == ExecutionMode.Simulate ? TextKeys.RepairsSimulating : TextKeys.RepairsRunning, program.Name);
@@ -133,7 +134,8 @@ public partial class ProgramsPage : UserControl
     {
         _list = list;
         _loaded = true;
-        _itemButtons.Clear();
+        _selected = null;
+        UpdateSelection();
 
         var filter = FilterBox.Text.Trim();
         var shown = list.Programs
@@ -178,129 +180,159 @@ public partial class ProgramsPage : UserControl
             : Text.Format(TextKeys.ProgramsDoneFiltered, shown.Count, list.Programs.Count);
     }
 
-    private Border ListCard(List<InstalledProgram> programs)
+    /// <summary>One line of the table: what is shown, and the program behind it.</summary>
+    internal sealed record ProgramRow(
+        InstalledProgram Program,
+        string Name,
+        string Version,
+        string Publisher,
+        string Installed,
+        DateTime InstalledSort,
+        string SizeText,
+        long SizeSort,
+        string Type,
+        string Scope,
+        ProgramRiskLevel Level,
+        string Dot,
+        string Restart,
+        string RiskText);
+
+    private ProgramRow ToRow(InstalledProgram p) => new(
+        p,
+        p.Name,
+        p.Version,
+        p.Publisher,
+        p.InstallDate is { } d ? d.ToString("d", CultureInfo.CurrentCulture) : string.Empty,
+        p.InstallDate is { } d2 ? d2.ToDateTime(TimeOnly.MinValue) : DateTime.MinValue,
+        ProgramNotes.Size(p.SizeKilobytes, CultureInfo.CurrentCulture),
+        p.SizeKilobytes ?? 0,
+        p.IsWindowsInstaller ? "MSI" : "EXE",
+        Text.Get(p.Scope switch
+        {
+            ProgramScope.Machine => TextKeys.ProgramsScopeMachine,
+            ProgramScope.Machine32 => TextKeys.ProgramsScopeMachine32,
+            _ => TextKeys.ProgramsScopeUser,
+        }),
+        ProgramRisk.Assess(p).Level,
+        "\u25CF",
+        ProgramRisk.Assess(p).RestartLikely ? "\u21BB" : string.Empty,
+        RiskText(p));
+
+    // The sentence behind the coloured dot, plus the restart note when one is likely.
+    private static string RiskText(InstalledProgram p)
     {
-        var stack = new StackPanel();
-        stack.Children.Add(new TextBlock
-        {
-            Text = $"{Text.Get(TextKeys.ProgramsTitle)} ({programs.Count})",
-            Style = Res("CardTitle"),
-            Margin = new Thickness(0, 0, 0, 4),
-        });
-
-        for (var i = 0; i < programs.Count; i++)
-        {
-            stack.Children.Add(Row(programs[i], first: i == 0));
-        }
-
-        return new Border { Style = Res("Card"), Margin = new Thickness(0, 0, 0, 12), Child = stack };
+        var risk = ProgramRisk.Assess(p);
+        var text = Text.Get(risk.ReasonKey);
+        return risk.RestartLikely ? $"{text} {Text.Get(TextKeys.ProgramsRiskRestart)}" : text;
     }
 
-    private Border Row(InstalledProgram program, bool first)
+    private DataGrid ListCard(List<InstalledProgram> programs)
     {
-        var details = new StackPanel();
-
-        var header = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 14 };
-        header.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-        header.Inlines.Add(new Run(program.Name) { FontWeight = FontWeights.SemiBold });
-        if (program.Version.Length > 0)
+        var grid = new DataGrid
         {
-            var version = new Run("   " + program.Version);
-            version.SetResourceReference(TextElement.ForegroundProperty, "MutedTextBrush");
-            header.Inlines.Add(version);
-        }
+            Style = Res("TableGrid"),
+            ItemsSource = programs.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).Select(ToRow).ToList(),
+        };
 
-        details.Children.Add(header);
-
-        var facts = new List<string>();
-        if (program.Publisher.Length > 0)
+        void Column(string header, string path, string? sortPath = null, double width = 0)
         {
-            facts.Add(program.Publisher);
-        }
-
-        if (program.InstallDate is { } date)
-        {
-            facts.Add(Text.Format(TextKeys.ProgramsInstalledOn, date.ToString("d", CultureInfo.CurrentCulture)));
-        }
-
-        if (ProgramNotes.Size(program.SizeKilobytes, CultureInfo.CurrentCulture) is { Length: > 0 } size)
-        {
-            facts.Add(size);
-        }
-
-        if (facts.Count > 0)
-        {
-            details.Children.Add(Muted(string.Join(", ", facts), new Thickness(0, 4, 0, 0)));
-        }
-
-        if (program.InstallLocation.Length > 0)
-        {
-            details.Children.Add(OneLine(program.InstallLocation, new Thickness(0, 2, 0, 0)));
-        }
-
-        foreach (var note in ProgramNotes.For(program))
-        {
-            var block = Muted("! " + note, new Thickness(0, 4, 0, 0));
-            if (CanChange(program))
+            var column = new DataGridTextColumn
             {
-                // The only note on a program that can be removed warns about a shared runtime.
-                block.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
-            }
-
-            details.Children.Add(block);
+                Header = header,
+                Binding = new System.Windows.Data.Binding(path),
+                SortMemberPath = sortPath ?? path,
+                Width = width > 0 ? new DataGridLength(width) : DataGridLength.Auto,
+                ElementStyle = (Style)Application.Current.FindResource("WrapCell"),
+            };
+            grid.Columns.Add(column);
         }
 
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(details);
-        var button = ItemButton(program);
-        Grid.SetColumn(button, 1);
-        grid.Children.Add(button);
+        grid.Columns.Add(DotColumn(Text.Get(TextKeys.ProgramsColSafety)));
+        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 164);
+        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 100);
+        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 112);
+        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 84);
+        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 70);
+        grid.Columns.Add(RestartColumn(Text.Get(TextKeys.ProgramsColRestart)));
+        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 80);
 
-        var row = new Border
+        grid.SelectionChanged += (_, _) =>
         {
-            BorderThickness = new Thickness(0, first ? 0 : 1, 0, 0),
-            Padding = new Thickness(0, first ? 8 : 12, 0, 4),
-            Child = grid,
+            _selected = (grid.SelectedItem as ProgramRow)?.Program;
+            UpdateSelection();
         };
-        row.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
-        return row;
+
+        // The page scrolls, not the table: pass the mouse wheel on to the scroll viewer around it.
+        grid.PreviewMouseWheel += (_, e) =>
+        {
+            if (!e.Handled && grid.Parent is UIElement parent)
+            {
+                e.Handled = true;
+                parent.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+                {
+                    RoutedEvent = UIElement.MouseWheelEvent,
+                    Source = grid,
+                });
+            }
+        };
+
+        _grid = grid;
+        return grid;
     }
 
-    private static bool CanChange(InstalledProgram program) =>
-        !program.IsProtected && !program.NoRemove && program.Uninstaller is not null;
-
-    private Button ItemButton(InstalledProgram program)
+    // A coloured dot: green safe, yellow careful, red not advised. The tooltip says why.
+    private static DataGridTextColumn DotColumn(string header)
     {
-        var label = Text.Get(TextKeys.ProgramsUninstall);
-        var button = new Button
+        var style = new Style(typeof(TextBlock));
+        style.Setters.Add(new Setter(TextBlock.FontSizeProperty, 16.0));
+        style.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding(nameof(ProgramRow.RiskText))));
+        style.Setters.Add(new Setter(TextBlock.ForegroundProperty, new System.Windows.DynamicResourceExtension("GoodBrush")));
+        foreach (var (level, brush) in new[] { (ProgramRiskLevel.Caution, "WarningBrush"), (ProgramRiskLevel.Avoid, "ErrorBrush") })
         {
-            Content = label,
-            Style = Res("SecondaryButton"),
-            Tag = program,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(16, 0, 0, 0),
-            MinWidth = 96,
+            var trigger = new DataTrigger { Binding = new System.Windows.Data.Binding(nameof(ProgramRow.Level)), Value = level };
+            trigger.Setters.Add(new Setter(TextBlock.ForegroundProperty, new System.Windows.DynamicResourceExtension(brush)));
+            style.Triggers.Add(trigger);
+        }
+
+        return new DataGridTextColumn
+        {
+            Header = header,
+            Binding = new System.Windows.Data.Binding(nameof(ProgramRow.Dot)),
+            SortMemberPath = nameof(ProgramRow.Level),
+            Width = new DataGridLength(46),
+            ElementStyle = style,
         };
+    }
 
-        // Every row has the same label, so a screen reader needs the name of the program too.
-        AutomationProperties.SetName(button, $"{label}: {program.Name}");
-
-        if (WhyNot(program) is { } reason)
+    private static DataGridTextColumn RestartColumn(string header)
+    {
+        var style = new Style(typeof(TextBlock));
+        style.Setters.Add(new Setter(TextBlock.FontSizeProperty, 15.0));
+        style.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding(nameof(ProgramRow.RiskText))));
+        return new DataGridTextColumn
         {
-            button.IsEnabled = false;
-            button.ToolTip = reason;
-            ToolTipService.SetShowOnDisabled(button, true);
-            AutomationProperties.SetHelpText(button, reason);
-        }
-        else
+            Header = header,
+            Binding = new System.Windows.Data.Binding(nameof(ProgramRow.Restart)),
+            SortMemberPath = nameof(ProgramRow.Restart),
+            Width = new DataGridLength(68),
+            ElementStyle = style,
+        };
+    }
+
+    // The button and the line next to it follow the selected row: why it cannot be removed, or what to know first.
+    private void UpdateSelection()
+    {
+        if (_selected is not { } program)
         {
-            button.Click += OnItemClick;
-            _itemButtons.Add(button);
+            UninstallButton.IsEnabled = false;
+            SelectionText.Text = _loaded ? Text.Get(TextKeys.ProgramsSelectOne) : string.Empty;
+            return;
         }
 
-        return button;
+        var reason = WhyNot(program);
+        UninstallButton.IsEnabled = reason is null && !_busy;
+        SelectionText.Text = reason ?? RiskText(program);
+        AutomationProperties.SetName(UninstallButton, $"{Text.Get(TextKeys.ProgramsUninstallSelected)}: {program.Name}");
     }
 
     // Why the button of a program does nothing, or null when it can be used.
@@ -365,10 +397,7 @@ public partial class ProgramsPage : UserControl
         _busy = busy;
         ReadButton.IsEnabled = !busy;
         RestartButton.IsEnabled = !busy;
-        foreach (var button in _itemButtons)
-        {
-            button.IsEnabled = !busy;
-        }
+        UpdateSelection();
     }
 
     private void OnRestartClick(object sender, RoutedEventArgs e)

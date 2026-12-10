@@ -22,7 +22,8 @@ internal sealed class TilePanel : Panel
         // Fewest empty places in the last row; on a tie, the wider split.
         var best = most;
         var bestEmpty = int.MaxValue;
-        for (var columns = most; columns >= 1; columns--)
+        // One column only when nothing else fits: a single stack of tiles looks lost on a wide page.
+        for (var columns = most; columns >= Math.Min(2, most); columns--)
         {
             var empty = (columns - (count % columns)) % columns;
             if (empty < bestEmpty)

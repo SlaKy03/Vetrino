@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Vetrino.Core.Events;
 using Vetrino.Core.Localization;
@@ -12,6 +14,8 @@ public partial class EventsPage : UserControl
     private static readonly int[] PeriodChoices = [7, 30, 90];
 
     private SessionState _session = new();
+    private EventDiagnosis? _diagnosis;
+    private TextBlock? _explanation;
 
     public EventsPage()
     {
@@ -60,7 +64,7 @@ public partial class EventsPage : UserControl
             // Reading the logs can take a while, so it runs on a worker thread.
             var diagnosis = await Task.Run(() => EventAnalyzer.Collect(EventSources.CreateDefault(), days));
             _session.Events = diagnosis;
-            Result.ShowSections(new EventsViewBuilder().Build(diagnosis));
+            ShowDiagnosis(diagnosis);
 
             var problems = diagnosis.Findings.Count + diagnosis.Problems.Count + diagnosis.Recurring.Count;
             StatusText.Text = Text.Format(TextKeys.EventsDone, problems);
@@ -75,5 +79,124 @@ public partial class EventsPage : UserControl
             ScanButton.IsEnabled = true;
             PeriodPanel.IsEnabled = true;
         }
+    }
+
+    private void OnFilterChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_diagnosis is { } diagnosis)
+        {
+            ShowDiagnosis(diagnosis);
+        }
+    }
+
+    /// <summary>
+    /// Draws a diagnosis: one tile per kind of problem, then a table with a line per finding and, under it,
+    /// what the selected line means. Also used by the screenshots, with a diagnosis made up for them.
+    /// </summary>
+    internal void ShowDiagnosis(EventDiagnosis diagnosis)
+    {
+        _diagnosis = diagnosis;
+        var builder = new EventsTableBuilder();
+        var elements = new List<UIElement>();
+
+        foreach (var problem in diagnosis.Problems)
+        {
+            var warning = new TextBlock
+            {
+                Text = "! " + Text.Format(TextKeys.EventsProblemValue, problem),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 8),
+            };
+            warning.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
+            elements.Add(warning);
+        }
+
+        elements.Add(DashboardCards.BuildTiles(builder.Tiles(diagnosis)));
+
+        var filter = FilterBox.Text.Trim();
+        var rows = builder.Rows(diagnosis)
+            .Where(r => filter.Length == 0
+                || r.Kind.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
+                || r.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+
+        if (rows.Count > 0)
+        {
+            elements.Add(new TextBlock
+            {
+                Text = Text.Get(TextKeys.EventsTableTitle),
+                Style = (Style)Application.Current.FindResource("CardTitle"),
+                Margin = new Thickness(0, 4, 0, 8),
+            });
+            elements.Add(Table(rows));
+            _explanation = new TextBlock
+            {
+                Text = Text.Get(TextKeys.EventsSelectRow),
+                TextWrapping = TextWrapping.Wrap,
+                Style = (Style)Application.Current.FindResource("MutedText"),
+                Margin = new Thickness(0, 0, 0, 12),
+            };
+            AutomationProperties.SetLiveSetting(_explanation, AutomationLiveSetting.Polite);
+            elements.Add(_explanation);
+        }
+        else
+        {
+            var none = new TextBlock
+            {
+                Text = Text.Get(TextKeys.EventsNoProblemsValue),
+                Style = (Style)Application.Current.FindResource("MutedText"),
+                Margin = new Thickness(0, 4, 0, 0),
+            };
+            elements.Add(none);
+        }
+
+        Result.ShowElements(elements);
+    }
+
+    private DataGrid Table(List<EventTableRow> rows)
+    {
+        var grid = new DataGrid { Style = (Style)Application.Current.FindResource("TableGrid"), ItemsSource = rows };
+
+        void Column(string header, string path, string? sortPath, double width)
+        {
+            grid.Columns.Add(new DataGridTextColumn
+            {
+                Header = header,
+                Binding = new System.Windows.Data.Binding(path) { StringFormat = path == nameof(EventTableRow.Last) ? "g" : null },
+                SortMemberPath = sortPath ?? path,
+                Width = new DataGridLength(width),
+                ElementStyle = (Style)Application.Current.FindResource("WrapCell"),
+            });
+        }
+
+        Column(Text.Get(TextKeys.EventsColKind), nameof(EventTableRow.Kind), null, 150);
+        Column(Text.Get(TextKeys.EventsColDetail), nameof(EventTableRow.Name), null, 190);
+        Column(Text.Get(TextKeys.EventsColCount), nameof(EventTableRow.Count), null, 56);
+        Column(Text.Get(TextKeys.EventsColLast), nameof(EventTableRow.Last), null, 130);
+        Column(Text.Get(TextKeys.EventsColCause), nameof(EventTableRow.Cause), null, 170);
+
+        grid.SelectionChanged += (_, _) =>
+        {
+            if (_explanation is not null)
+            {
+                _explanation.Text = grid.SelectedItem is EventTableRow row ? row.Explanation : Text.Get(TextKeys.EventsSelectRow);
+            }
+        };
+
+        // The page scrolls, not the table: pass the mouse wheel on to the scroll viewer around it.
+        grid.PreviewMouseWheel += (_, e) =>
+        {
+            if (!e.Handled && grid.Parent is UIElement parent)
+            {
+                e.Handled = true;
+                parent.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+                {
+                    RoutedEvent = UIElement.MouseWheelEvent,
+                    Source = grid,
+                });
+            }
+        };
+
+        return grid;
     }
 }

@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Microsoft.Win32;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
@@ -22,17 +24,21 @@ public partial class OverviewPage : UserControl
         Unloaded += (_, _) => _live.Stop();
         Result.ShowEmpty(Text.Get(TextKeys.OverviewEmpty));
 
+        var tiles = new TilePanel { MinTileWidth = 170, Gap = 8 };
+        QuickActionsHost.Children.Add(tiles);
         foreach (var id in QuickActions.All)
         {
+            var info = RepairCatalog.Get(id);
             var button = new Button
             {
-                Content = RepairCatalog.Get(id).Title,
-                Style = (Style)Application.Current.FindResource("SecondaryButton"),
+                Content = new TextBlock { Text = info.Title, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center },
+                ToolTip = info.Description,
+                Style = (Style)Application.Current.FindResource("ActionTile"),
                 Tag = id,
-                Margin = new Thickness(0, 0, 10, 8),
             };
+            AutomationProperties.SetName(button, info.Title);
             button.Click += (_, _) => QuickActionRequested?.Invoke(this, id);
-            QuickActionsPanel.Children.Add(button);
+            tiles.Children.Add(button);
         }
     }
 

@@ -42,37 +42,46 @@
                 Style="{StaticResource PrimaryButton}"
                 Margin="0,0,16,6"
                 Click="OnReadClick" />
-        <TextBox x:Name="FilterBox"
-                 Width="240"
-                 Margin="0,0,16,6"
-                 Padding="8,6"
-                 VerticalContentAlignment="Center"
-                 Background="{DynamicResource CardBrush}"
-                 Foreground="{DynamicResource TextBrush}"
-                 BorderBrush="{DynamicResource SecondaryBorderBrush}"
-                 CaretBrush="{DynamicResource TextBrush}"
-                 AutomationProperties.Name="{loc:Text Programs.FilterHint}"
-                 ToolTip="{loc:Text Programs.FilterHint}"
-                 TextChanged="OnFilterChanged" />
-        <TextBlock x:Name="ModeLabel"
-                   Text="{loc:Text Programs.ModeLabel}"
+        <Grid Width="260" Margin="0,0,16,6">
+          <TextBox x:Name="FilterBox"
+                   Padding="8,6"
+                   VerticalContentAlignment="Center"
+                   Background="{DynamicResource CardBrush}"
+                   Foreground="{DynamicResource TextBrush}"
+                   BorderBrush="{DynamicResource SecondaryBorderBrush}"
+                   CaretBrush="{DynamicResource TextBrush}"
+                   AutomationProperties.Name="{loc:Text Programs.FilterHint}"
+                   ToolTip="{loc:Text Programs.FilterHint}"
+                   TextChanged="OnFilterChanged" />
+          <!-- Hint shown while the box is empty; it never takes the mouse or the focus -->
+          <TextBlock Text="{loc:Text Programs.FilterHint}"
+                     IsHitTestVisible="False"
+                     Margin="11,0,0,0"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource MutedTextBrush}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Text, ElementName=FilterBox}" Value="">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Grid>
+        <Button x:Name="UninstallButton"
+                Content="{loc:Text Programs.UninstallSelected}"
+                Style="{StaticResource SecondaryButton}"
+                Margin="0,0,16,6"
+                IsEnabled="False"
+                Click="OnUninstallClick" />
+        <TextBlock x:Name="SelectionText"
+                   Style="{StaticResource MutedText}"
                    VerticalAlignment="Center"
-                   Foreground="{DynamicResource MutedTextBrush}"
-                   Margin="0,0,8,6" />
-        <StackPanel Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    Margin="0,0,0,6"
-                    AutomationProperties.LabeledBy="{Binding ElementName=ModeLabel}">
-          <RadioButton x:Name="ApplyMode"
-                       Content="{loc:Text Programs.ModeApply}"
-                       Style="{StaticResource SegmentButton}"
-                       GroupName="ProgramsMode"
-                       IsChecked="True" />
-          <RadioButton x:Name="SimulateMode"
-                       Content="{loc:Text Programs.SimulateOnly}"
-                       Style="{StaticResource SegmentButton}"
-                       GroupName="ProgramsMode" />
-        </StackPanel>
+                   Margin="0,0,0,6"
+                   AutomationProperties.LiveSetting="Polite" />
       </WrapPanel>
     </Border>
 
