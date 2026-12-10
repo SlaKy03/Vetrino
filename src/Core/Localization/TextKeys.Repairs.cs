@@ -12,6 +12,7 @@ public static partial class TextKeys
     public const string RestorePointNotCreated = "RestorePoint.NotCreated";
     public const string RestorePointRefused = "RestorePoint.Refused";
     public const string RestorePointUnavailable = "RestorePoint.Unavailable";
+    public const string RestorePointTurnedOff = "RestorePoint.TurnedOff";
     public const string CbsRepaired = "Cbs.Repaired";
     public const string CbsNotRepaired = "Cbs.NotRepaired";
     public const string CbsNothingListed = "Cbs.NothingListed";
@@ -56,6 +57,8 @@ public static partial class TextKeys
     public const string RepairsNeedsAdmin = "Repairs.NeedsAdmin";
     public const string RepairsRestartAdmin = "Repairs.RestartAdmin";
     public const string RepairsRestartFailed = "Repairs.RestartFailed";
+    public const string RepairsBusyClosing = "Repairs.BusyClosing";
+    public const string RepairsBusyWait = "Repairs.BusyWait";
     public const string RepairsOutputTitle = "Repairs.OutputTitle";
     public const string RepairsRunning = "Repairs.Running";
     public const string RepairsSimulating = "Repairs.Simulating";
@@ -78,6 +81,7 @@ public static partial class TextKeys
         RestorePointNotCreated,
         RestorePointRefused,
         RestorePointUnavailable,
+        RestorePointTurnedOff,
         CbsRepaired,
         CbsNotRepaired,
         CbsNothingListed,
@@ -124,6 +128,8 @@ public static partial class TextKeys
         RepairsNeedsAdmin,
         RepairsRestartAdmin,
         RepairsRestartFailed,
+        RepairsBusyClosing,
+        RepairsBusyWait,
         RepairsOutputTitle,
         RepairsRunning,
         RepairsSimulating,

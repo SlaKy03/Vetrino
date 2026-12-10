@@ -10,7 +10,8 @@
         Background="{DynamicResource WindowBrush}"
         FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen"
-        SourceInitialized="OnSourceInitialized">
+        SourceInitialized="OnSourceInitialized"
+        Closing="OnClosing">
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="220" />
@@ -78,6 +79,11 @@
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <RadioButton x:Name="StartupNav"
+                       Content="{loc:Text Nav.Startup}"
+                       Style="{StaticResource NavButton}"
+                       GroupName="Pages"
+                       Checked="OnNavChecked" />
           <RadioButton x:Name="ActivityNav"
                        Content="{loc:Text Nav.Activity}"
                        Style="{StaticResource NavButton}"
@@ -92,6 +98,7 @@
       <views:OverviewPage x:Name="OverviewView" />
       <views:EventsPage x:Name="EventsView" Visibility="Collapsed" />
       <views:RepairsPage x:Name="RepairsView" Visibility="Collapsed" />
+      <views:StartupPage x:Name="StartupView" Visibility="Collapsed" />
       <views:ActivityPage x:Name="ActivityView" Visibility="Collapsed" />
     </Grid>
   </Grid>

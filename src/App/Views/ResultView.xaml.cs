@@ -43,6 +43,26 @@ public partial class ResultView : UserControl
         Show(ResultsState);
     }
 
+    /// <summary>
+    /// Shows elements the page builds itself, such as cards with buttons. <paramref name="keepScroll"/>
+    /// keeps the reader where they were, for a list redrawn after one of its buttons was used.
+    /// </summary>
+    public void ShowElements(IEnumerable<UIElement> elements, bool keepScroll = false)
+    {
+        SectionsPanel.Children.Clear();
+        foreach (var element in elements)
+        {
+            SectionsPanel.Children.Add(element);
+        }
+
+        if (!keepScroll)
+        {
+            ResultsState.ScrollToTop();
+        }
+
+        Show(ResultsState);
+    }
+
     private void Show(UIElement visible)
     {
         foreach (var element in new UIElement[] { EmptyState, LoadingState, ErrorState, ResultsState })

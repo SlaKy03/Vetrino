@@ -4,6 +4,7 @@ using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Startup;
 
 namespace Vetrino.Cli;
 
@@ -26,7 +27,8 @@ internal static class CommandRunner
         Func<IOverviewSource>? overviewSource = null,
         string? reportDirectory = null,
         Func<IEventSource>? eventSource = null,
-        Func<SafetyServices, RepairPlanner>? repairPlanner = null)
+        Func<SafetyServices, RepairPlanner>? repairPlanner = null,
+        Func<StartupPlanner>? startupPlanner = null)
     {
         var command = args.Count == 0 ? "help" : args[0].ToLowerInvariant();
 
@@ -54,6 +56,15 @@ internal static class CommandRunner
                     error,
                     services ?? (() => SafetyServices.CreateDefault()),
                     repairPlanner ?? RepairPlanner.CreateDefault);
+
+            case "startup":
+                return StartupCommand.Run(
+                    [.. args.Skip(1)],
+                    input,
+                    output,
+                    error,
+                    services ?? (() => SafetyServices.CreateDefault()),
+                    startupPlanner ?? StartupPlanner.CreateDefault);
 
             case "overview":
                 return OverviewCommand.Run(output, error, overviewSource ?? (() => OverviewSources.CreateDefault()));

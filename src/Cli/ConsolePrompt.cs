@@ -55,6 +55,34 @@ internal static class PlanWriter
         }
     }
 
+    /// <summary>
+    /// What a command prints after a run: the plan and the simulation notice, the cancellation, or the
+    /// results and their summary. Shared by every command that changes something.
+    /// </summary>
+    public static void WriteRun(TextWriter output, ActionPlan plan, RunReport report)
+    {
+        if (report.Mode == ExecutionMode.Simulate)
+        {
+            Write(output, plan.Title, plan.Preview());
+            output.WriteLine(Text.Get(TextKeys.CliSimulationNotice));
+        }
+        else if (report.WasCancelled)
+        {
+            output.WriteLine();
+            output.WriteLine(Text.Get(TextKeys.CliCancelled));
+        }
+        else
+        {
+            output.WriteLine();
+            WriteResults(output, report);
+            output.WriteLine(Text.Format(
+                TextKeys.CliSummary,
+                report.Count(ChangeOutcome.Applied),
+                report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound),
+                report.Count(ChangeOutcome.Failed)));
+        }
+    }
+
     public static void WriteResults(TextWriter output, RunReport report)
     {
         foreach (var result in report.Results)

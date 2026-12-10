@@ -21,4 +21,10 @@ public enum ChangeKind
 
     /// <summary>Creates a System Restore point, so the user can go back after a repair.</summary>
     CreateRestorePoint,
+
+    /// <summary>Turns off a program or scheduled task that starts with Windows, without deleting it.</summary>
+    DisableStartupItem,
+
+    /// <summary>Turns a startup program or scheduled task back on.</summary>
+    EnableStartupItem,
 }

@@ -67,29 +67,10 @@ internal static class RepairCommand
         var report = safety.CreateRunner(new ConsolePrompt(input, output))
             .Run(plan, apply ? ExecutionMode.Apply : ExecutionMode.Simulate);
 
-        if (!apply)
+        PlanWriter.WriteRun(output, plan, report);
+        if (apply && info.NeedsRestart && report.Count(ChangeOutcome.Applied) > 0)
         {
-            PlanWriter.Write(output, plan.Title, plan.Preview());
-            output.WriteLine(Text.Get(TextKeys.CliSimulationNotice));
-        }
-        else if (report.WasCancelled)
-        {
-            output.WriteLine();
-            output.WriteLine(Text.Get(TextKeys.CliCancelled));
-        }
-        else
-        {
-            output.WriteLine();
-            PlanWriter.WriteResults(output, report);
-            output.WriteLine(Text.Format(
-                TextKeys.CliSummary,
-                report.Count(ChangeOutcome.Applied),
-                report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound),
-                report.Count(ChangeOutcome.Failed)));
-            if (info.NeedsRestart && report.Count(ChangeOutcome.Applied) > 0)
-            {
-                output.WriteLine(Text.Get(TextKeys.RepairRestartNeeded));
-            }
+            output.WriteLine(Text.Get(TextKeys.RepairRestartNeeded));
         }
 
         output.WriteLine(Text.Format(TextKeys.CliLogLocation, safety.Log.FileFor(DateTimeOffset.Now)));

@@ -32,7 +32,8 @@ leave a report of the work done.
 6. **Simulation mode and action log** for every action.
 
 Candidates after 1.0: user profiles, printers, Office and Teams, remote
-computers, startup and scheduled tasks, DPC latency. New features are added one
+computers, DPC latency. Startup and scheduled tasks were brought forward (decided
+on 9 December 2026, after the review of the old WinTechToolkit) and are described below. New features are added one
 at a time, only after the 1.0 list is done.
 
 ### Basic repairs
@@ -64,6 +65,30 @@ like every other action. The plan is a list of changes of three new kinds next t
 A plan keeps going after a failed step, so that a Windows Update reset always starts the services again.
 Known limits: a running command cannot be cancelled yet, and when Vetrino runs under another
 administrator account the user Temp folder is that account's, not the logged-on user's.
+
+### Startup and scheduled tasks
+
+`src/Core/Startup` lists and changes what starts with Windows, through the same action plans as
+everything else (simulation, confirmation, log). Nothing is ever deleted: an item is only turned off
+or back on, so the change can be undone in Vetrino, Task Manager or Task Scheduler.
+
+- **Programs**: the `Run` keys of HKLM (64-bit and `WOW6432Node`) and HKCU, and the user and common
+  Startup folders. Turning one off writes only the flag Task Manager keeps in
+  `Explorer\StartupApproved\Run`, `Run32` or `StartupFolder` (12 bytes: `02` and zeros for on, `03`
+  and the time for off). This layout is not documented by Microsoft: it comes from what Task Manager
+  writes and from community sources, so Vetrino only writes over the values it knows (`02`, `03`,
+  `06` or no value) and leaves any other value alone, including `08` and `09`, which Task Manager
+  shows greyed out.
+- **Scheduled tasks**: read and changed through the Task Scheduler interface (`Schedule.Service`).
+  Tasks under `\Microsoft` and the task Explorer keeps in the root folder belong to Windows and are
+  never listed as changeable. Turning a task off only clears its "enabled" flag.
+- **Never changed**: the Windows Security icon (`SecurityHealthSystray.exe`), the tasks of Windows
+  and greyed-out items. Items for every user and all tasks need administrator rights. Updaters are
+  listed with a note: turning them off stops the security fixes of their program.
+- After every change the state is read again; if Windows did not keep it, the change is a failure.
+
+Known limit: when Vetrino runs under another administrator account, the HKCU items and the user
+Startup folder shown are that account's, not the logged-on user's.
 
 ## What Vetrino must never do
 
@@ -213,6 +238,6 @@ All of it lives in `src/Core/Events` and only reads:
    tested on a real PC (done: v0.1.0, 9 December 2026).
 6. Next features one at a time: event log diagnosis (done, with its own page in
    the window), basic repairs and restore point (done), activity page (done),
-   startup items and scheduled tasks, programs.
+   startup items and scheduled tasks (done), programs.
 7. Visibility and signing: README with screenshots and a short video, winget,
    then code signing.
