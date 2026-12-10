@@ -42,6 +42,11 @@ Commands:
              to attach to a ticket. --no-events leaves the diagnosis out.
              --actions adds what was done (repairs, deletions) in the last n days.
              Default: a new file in %LOCALAPPDATA%\Vetrino\Reports.
+  startup [disable|enable &lt;id&gt;... [--apply]]
+             Programs that start with Windows and scheduled tasks that are not
+             part of Windows. disable turns items off and enable turns them back
+             on, without deleting anything. Without --apply it only shows what
+             would change.
   events [--days &lt;n&gt;]
              Read the Windows event logs and explain blue screens, unexpected
              shutdowns, disk, driver and hardware errors. Default: last 30 days.
@@ -786,6 +791,133 @@ Commands:
   <data name="Activity.RunTitle" xml:space="preserve">
     <value>{0:g} – {1}</value>
     <comment>{0} = start time of the run, {1} = what was run</comment>
+  </data>
+  <data name="Safety.Kind.DisableStartupItem" xml:space="preserve">
+    <value>Turn off at startup</value>
+  </data>
+  <data name="Safety.Kind.EnableStartupItem" xml:space="preserve">
+    <value>Turn on at startup</value>
+  </data>
+  <data name="Startup.Reason.Protected" xml:space="preserve">
+    <value>Part of Windows security: Vetrino never turns it off.</value>
+  </data>
+  <data name="Startup.Reason.Gone" xml:space="preserve">
+    <value>It is no longer there.</value>
+  </data>
+  <data name="Startup.Reason.AlreadyEnabled" xml:space="preserve">
+    <value>It is already on.</value>
+  </data>
+  <data name="Startup.Reason.AlreadyDisabled" xml:space="preserve">
+    <value>It is already off.</value>
+  </data>
+  <data name="Startup.Reason.Unreadable" xml:space="preserve">
+    <value>Its state could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Startup.Reason.Locked" xml:space="preserve">
+    <value>Task Manager does not let it be changed either (it is set by a policy or by the program): it is left as it is.</value>
+  </data>
+  <data name="Startup.NotKept" xml:space="preserve">
+    <value>Windows did not keep the change.</value>
+  </data>
+  <data name="Startup.Detail.Disabled" xml:space="preserve">
+    <value>Turned off. Nothing was deleted: it can be turned on again here, in Task Manager or in Task Scheduler.</value>
+  </data>
+  <data name="Startup.Detail.Enabled" xml:space="preserve">
+    <value>Turned on again.</value>
+  </data>
+  <data name="Startup.Plan.Disable" xml:space="preserve">
+    <value>Turn off at startup</value>
+  </data>
+  <data name="Startup.Plan.Enable" xml:space="preserve">
+    <value>Turn on at startup</value>
+  </data>
+  <data name="Startup.Problem.Programs" xml:space="preserve">
+    <value>The startup programs could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Startup.Problem.Tasks" xml:space="preserve">
+    <value>The scheduled tasks could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Startup.Location.Task" xml:space="preserve">
+    <value>Task Scheduler, folder {0}</value>
+    <comment>{0} = task folder, for example \Vendor</comment>
+  </data>
+  <data name="Startup.Group.Programs" xml:space="preserve">
+    <value>Programs that start with Windows</value>
+  </data>
+  <data name="Startup.Group.Tasks" xml:space="preserve">
+    <value>Scheduled tasks (the tasks of Windows itself are not listed)</value>
+  </data>
+  <data name="Startup.State.Enabled" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Startup.State.Disabled" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Startup.ProtectedShort" xml:space="preserve">
+    <value>Part of Windows security, never changed</value>
+  </data>
+  <data name="Startup.NoCommand" xml:space="preserve">
+    <value>(the command cannot be read)</value>
+  </data>
+  <data name="Startup.LockedShort" xml:space="preserve">
+    <value>Set by a policy or by the program, left as it is</value>
+  </data>
+  <data name="Startup.UpdaterHint" xml:space="preserve">
+    <value>Keeps a program up to date: if it is turned off, that program stops getting its security fixes.</value>
+  </data>
+  <data name="Nav.Startup" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="Startup.Title" xml:space="preserve">
+    <value>Startup and scheduled tasks</value>
+  </data>
+  <data name="Startup.Intro" xml:space="preserve">
+    <value>Programs that start with Windows and scheduled tasks that are not part of Windows. Turning one off deletes nothing, like Task Manager does, so it can always be turned on again.</value>
+  </data>
+  <data name="Startup.Read" xml:space="preserve">
+    <value>Read startup items</value>
+  </data>
+  <data name="Startup.SimulateOnly" xml:space="preserve">
+    <value>Simulation only: show what would change, change nothing</value>
+  </data>
+  <data name="Startup.Empty" xml:space="preserve">
+    <value>Press "Read startup items" to see what starts with Windows.</value>
+  </data>
+  <data name="Startup.Loading" xml:space="preserve">
+    <value>Reading the startup programs and the scheduled tasks…</value>
+  </data>
+  <data name="Startup.Done" xml:space="preserve">
+    <value>{0} startup programs and {1} scheduled tasks.</value>
+    <comment>{0} = number of programs, {1} = number of tasks</comment>
+  </data>
+  <data name="Startup.None" xml:space="preserve">
+    <value>Nothing starts with Windows apart from Windows itself.</value>
+  </data>
+  <data name="Startup.Failed" xml:space="preserve">
+    <value>The startup items could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Startup.Disable" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="Startup.Enable" xml:space="preserve">
+    <value>Turn on</value>
+  </data>
+  <data name="Startup.NeedsAdmin" xml:space="preserve">
+    <value>Programs for every user and scheduled tasks can only be changed when Vetrino runs as administrator.</value>
+  </data>
+  <data name="Cli.Startup.UnknownId" xml:space="preserve">
+    <value>Unknown startup item: {0}. Run "startup" to see the ids.</value>
+    <comment>{0} = id typed by the user</comment>
+  </data>
+  <data name="Cli.Startup.MissingId" xml:space="preserve">
+    <value>Give the id of at least one item, as shown by "startup".</value>
+  </data>
+  <data name="Cli.Startup.Hint" xml:space="preserve">
+    <value>Turn one off with "startup disable &lt;id&gt;" or back on with "startup enable &lt;id&gt;"; add --apply to make the change.</value>
   </data>
   <data name="Repair.Temp.Title" xml:space="preserve">
     <value>Clean temporary files</value>
