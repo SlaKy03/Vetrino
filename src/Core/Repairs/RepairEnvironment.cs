@@ -25,6 +25,15 @@ public sealed record RepairEnvironment
     /// <summary>The shared <c>Windows\Temp</c> folder.</summary>
     public string WindowsTempDirectory { get; init; } = string.Empty;
 
+    /// <summary>Where Windows Update keeps the files it has downloaded: <c>Windows\SoftwareDistribution\Download</c>.</summary>
+    public string UpdateDownloadDirectory =>
+        string.IsNullOrEmpty(WindowsDirectory) ? string.Empty : Path.Combine(WindowsDirectory, "SoftwareDistribution", "Download");
+
+    /// <summary>
+    /// True when Windows Update waits for a restart to finish installing. Its downloads are left alone until then.
+    /// </summary>
+    public bool UpdateRestartPending { get; init; }
+
     /// <summary>The Windows Update folders that may be renamed, and nothing else.</summary>
     public IEnumerable<string> RenamableFolders =>
     [
@@ -43,7 +52,30 @@ public sealed record RepairEnvironment
             WindowsDirectory = windows,
             UserTempDirectory = Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
             WindowsTempDirectory = string.IsNullOrEmpty(windows) ? string.Empty : Path.Combine(windows, "Temp"),
+            UpdateRestartPending = IsUpdateRestartPending(),
         };
+    }
+
+    // Windows Update creates this key when installed updates need a restart and removes it after the restart.
+    private const string RebootRequiredKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired";
+
+    private static bool IsUpdateRestartPending()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(RebootRequiredKey);
+            return key is not null;
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            // Cannot tell: be careful and treat it as pending.
+            return true;
+        }
     }
 
     private static bool IsElevated()

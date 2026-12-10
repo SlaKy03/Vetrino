@@ -30,4 +30,7 @@ public enum ChangeKind
 
     /// <summary>Runs the uninstaller of an installed program.</summary>
     UninstallProgram,
+
+    /// <summary>Empties the Recycle Bin through Windows. There is no backup.</summary>
+    EmptyRecycleBin,
 }

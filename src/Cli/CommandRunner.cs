@@ -1,4 +1,5 @@
 using Vetrino.Core;
+using Vetrino.Core.Cleanup;
 using Vetrino.Core.Events;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
@@ -30,7 +31,8 @@ internal static class CommandRunner
         Func<IEventSource>? eventSource = null,
         Func<SafetyServices, RepairPlanner>? repairPlanner = null,
         Func<StartupPlanner>? startupPlanner = null,
-        Func<ProgramPlanner>? programPlanner = null)
+        Func<ProgramPlanner>? programPlanner = null,
+        Func<SafetyServices, CleanupPlanner>? cleanupPlanner = null)
     {
         var command = args.Count == 0 ? "help" : args[0].ToLowerInvariant();
 
@@ -76,6 +78,15 @@ internal static class CommandRunner
                     error,
                     services ?? (() => SafetyServices.CreateDefault()),
                     programPlanner ?? ProgramPlanner.CreateDefault);
+
+            case "cleanup":
+                return CleanupCommand.Run(
+                    [.. args.Skip(1)],
+                    input,
+                    output,
+                    error,
+                    services ?? (() => SafetyServices.CreateDefault()),
+                    cleanupPlanner ?? CleanupPlanner.CreateDefault);
 
             case "overview":
                 return OverviewCommand.Run(output, error, overviewSource ?? (() => OverviewSources.CreateDefault()));

@@ -1,0 +1,107 @@
+namespace Vetrino.Core.Localization;
+
+public static partial class TextKeys
+{
+    public const string SafetyKindEmptyRecycleBin = "Safety.Kind.EmptyRecycleBin";
+    public const string NavCleanup = "Nav.Cleanup";
+    public const string CleanupTitle = "Cleanup.Title";
+    public const string CleanupNeedsAdmin = "Cleanup.NeedsAdmin";
+    public const string CleanupIntro = "Cleanup.Intro";
+    public const string CleanupAnalyze = "Cleanup.Analyze";
+    public const string CleanupAnalyzing = "Cleanup.Analyzing";
+    public const string CleanupAnalyzeFailed = "Cleanup.AnalyzeFailed";
+    public const string CleanupEmptyHint = "Cleanup.EmptyHint";
+    public const string CleanupFreeable = "Cleanup.Freeable";
+    public const string CleanupSelected = "Cleanup.Selected";
+    public const string CleanupNothingSelected = "Cleanup.NothingSelected";
+    public const string CleanupSimulate = "Cleanup.Simulate";
+    public const string CleanupRun = "Cleanup.Run";
+    public const string CleanupItems = "Cleanup.Items";
+    public const string CleanupNothing = "Cleanup.Nothing";
+    public const string CleanupItemCount = "Cleanup.ItemCount";
+    public const string CleanupKeepsBackup = "Cleanup.KeepsBackup";
+    public const string CleanupNoBackup = "Cleanup.NoBackup";
+    public const string CleanupSimulating = "Cleanup.Simulating";
+    public const string CleanupRunning = "Cleanup.Running";
+    public const string CleanupSimulationDone = "Cleanup.SimulationDone";
+    public const string CleanupDone = "Cleanup.Done";
+    public const string CleanupCancelled = "Cleanup.Cancelled";
+    public const string CleanupFailed = "Cleanup.Failed";
+    public const string CleanupPlanTitle = "Cleanup.PlanTitle";
+    public const string CleanupUserTempTitle = "Cleanup.UserTemp.Title";
+    public const string CleanupUserTempText = "Cleanup.UserTemp.Text";
+    public const string CleanupWindowsTempTitle = "Cleanup.WindowsTemp.Title";
+    public const string CleanupWindowsTempText = "Cleanup.WindowsTemp.Text";
+    public const string CleanupUpdatesTitle = "Cleanup.Updates.Title";
+    public const string CleanupUpdatesText = "Cleanup.Updates.Text";
+    public const string CleanupBinTitle = "Cleanup.Bin.Title";
+    public const string CleanupBinText = "Cleanup.Bin.Text";
+    public const string CleanupBackupsTitle = "Cleanup.Backups.Title";
+    public const string CleanupBackupsText = "Cleanup.Backups.Text";
+    public const string CleanupUnreadable = "Cleanup.Unreadable";
+    public const string CleanupUpdatesRestartPending = "Cleanup.Updates.RestartPending";
+    public const string CleanupBinUnreadable = "Cleanup.Bin.Unreadable";
+    public const string CleanupBinAlreadyEmpty = "Cleanup.Bin.AlreadyEmpty";
+    public const string CleanupDetailBinEmptied = "Cleanup.Detail.BinEmptied";
+    public const string CleanupReasonNotCache = "Cleanup.Reason.NotCache";
+    public const string CleanupDetailNoBackup = "Cleanup.Detail.NoBackup";
+    public const string CleanupReasonNotBackupDay = "Cleanup.Reason.NotBackupDay";
+    public const string CleanupReasonBackupTooNew = "Cleanup.Reason.BackupTooNew";
+    public const string CleanupDetailBackupRemoved = "Cleanup.Detail.BackupRemoved";
+    public const string CliCleanupTitle = "Cli.Cleanup.Title";
+    public const string CliCleanupUnknown = "Cli.Cleanup.Unknown";
+    public const string CliCleanupHint = "Cli.Cleanup.Hint";
+
+    private static string[] CleanupKeys() =>
+    [
+        SafetyKindEmptyRecycleBin,
+        NavCleanup,
+        CleanupTitle,
+        CleanupNeedsAdmin,
+        CleanupIntro,
+        CleanupAnalyze,
+        CleanupAnalyzing,
+        CleanupAnalyzeFailed,
+        CleanupEmptyHint,
+        CleanupFreeable,
+        CleanupSelected,
+        CleanupNothingSelected,
+        CleanupSimulate,
+        CleanupRun,
+        CleanupItems,
+        CleanupNothing,
+        CleanupItemCount,
+        CleanupKeepsBackup,
+        CleanupNoBackup,
+        CleanupSimulating,
+        CleanupRunning,
+        CleanupSimulationDone,
+        CleanupDone,
+        CleanupCancelled,
+        CleanupFailed,
+        CleanupPlanTitle,
+        CleanupUserTempTitle,
+        CleanupUserTempText,
+        CleanupWindowsTempTitle,
+        CleanupWindowsTempText,
+        CleanupUpdatesTitle,
+        CleanupUpdatesText,
+        CleanupBinTitle,
+        CleanupBinText,
+        CleanupBackupsTitle,
+        CleanupBackupsText,
+        CleanupUnreadable,
+        CleanupUpdatesRestartPending,
+        CleanupBinUnreadable,
+        CleanupBinAlreadyEmpty,
+        CleanupDetailBinEmptied,
+        CleanupReasonNotCache,
+        CleanupDetailNoBackup,
+        CleanupReasonNotBackupDay,
+        CleanupReasonBackupTooNew,
+        CleanupDetailBackupRemoved,
+        CliCleanupTitle,
+        CliCleanupUnknown,
+        CliCleanupHint,
+    ];
+}

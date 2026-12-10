@@ -1,3 +1,4 @@
+using Vetrino.Core.Cleanup;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Repairs.Execution;
@@ -16,24 +17,11 @@ namespace Vetrino.Core.Repairs;
 public sealed class RepairPlanner
 {
     /// <summary>Temporary files younger than this are left alone: a program may still use them.</summary>
-    public static readonly TimeSpan TempFileAge = TimeSpan.FromDays(1);
-
-    /// <summary>
-    /// Folders of Temp that are never cleaned. <c>.net</c> is where .NET unpacks single-file programs,
-    /// Vetrino included: removing it would break programs that are running.
-    /// </summary>
-    private static readonly string[] KeptTempNames = [".net"];
+    public static readonly TimeSpan TempFileAge = TempRules.Age;
 
     private static readonly string[] UpdateServices = ["wuauserv", "cryptSvc", "bits", "msiserver"];
 
     private static readonly int[] DismCodes = [0, CommandSpec.RestartRequired];
-
-    private static readonly EnumerationOptions AllEntries = new()
-    {
-        RecurseSubdirectories = false,
-        IgnoreInaccessible = false,
-        AttributesToSkip = 0,
-    };
 
     private readonly RepairEnvironment _environment;
     private readonly ICommandExecutor _executor;
@@ -133,82 +121,14 @@ public sealed class RepairPlanner
             folders.Add(_environment.WindowsTempDirectory);
         }
 
-        var cutoff = _time.GetUtcNow().UtcDateTime - TempFileAge;
-        var options = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = false };
-        var changes = new List<IChange>();
-
-        foreach (var folder in folders.Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            if (!Directory.Exists(folder))
-            {
-                continue;
-            }
-
-            foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", options))
-            {
-                if (KeptTempNames.Contains(entry.Name, StringComparer.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                if (IsOldAndUnused(entry, cutoff))
-                {
-                    changes.Add(_deleter.DeletePath(entry.FullName));
-                }
-            }
-        }
-
-        return changes;
-    }
-
-    /// <summary>
-    /// True when nothing in the entry was created or changed after the cutoff and no file in it is open.
-    /// A folder is checked down to its last file, so a setup that is unpacking into an old folder keeps
-    /// it; the creation time counts too, because unpacked or copied files keep their old change time.
-    /// Anything that cannot be read is treated as in use.
-    /// </summary>
-    private static bool IsOldAndUnused(FileSystemInfo entry, DateTime cutoff)
-    {
-        if (entry.CreationTimeUtc >= cutoff || entry.LastWriteTimeUtc >= cutoff)
-        {
-            return false;
-        }
-
-        if (entry is FileInfo file)
-        {
-            return !IsInUse(file);
-        }
-
-        // A link is removed as a link: what it points to is not deleted, so it is not checked.
-        if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
-        {
-            return true;
-        }
-
-        try
-        {
-            return ((DirectoryInfo)entry).EnumerateFileSystemInfos("*", AllEntries).All(child => IsOldAndUnused(child, cutoff));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-        {
-            return false;
-        }
-    }
-
-    private static bool IsInUse(FileInfo file)
-    {
-        try
-        {
-            using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.None);
-            return false;
-        }
-        catch (IOException)
-        {
-            return true;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return true;
-        }
+        var cutoff = _time.GetUtcNow().UtcDateTime - TempRules.Age;
+        return
+        [
+            .. folders
+                .Where(f => !string.IsNullOrWhiteSpace(f))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .SelectMany(f => TempRules.RemovableEntries(f, cutoff))
+                .Select(entry => _deleter.DeletePath(entry.FullName)),
+        ];
     }
 }

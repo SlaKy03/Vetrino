@@ -90,6 +90,26 @@ or back on, so the change can be undone in Vetrino, Task Manager or Task Schedul
 Known limit: when Vetrino runs under another administrator account, the HKCU items and the user
 Startup folder shown are that account's, not the logged-on user's.
 
+### Cleanup
+
+`src/Core/Cleanup` measures and frees disk space. Analyze only reads; cleaning goes through an action
+plan like everything else (simulation, confirmation, log). Decided with the user on 10 December 2026:
+a backup is kept where it makes sense.
+
+- **Temporary files** (user Temp, and `Windows\Temp` with administrator rights): the same rule as the
+  temporary files repair (older than one day, not in use, `.net` never touched), through the safe deleter
+  with a zip backup.
+- **Windows Update downloads**: the items directly inside `Windows\SoftwareDistribution\Download`, deleted
+  without a backup by a dedicated change that accepts nothing else, after stopping `wuauserv` and `bits`;
+  only the services that were running are started again. Refused while Windows Update waits for a restart
+  (the `RebootRequired` key exists), and without administrator rights.
+- **Recycle Bin**: emptied by Windows (`SHEmptyRecycleBin`, size from `SHQueryRecycleBin`), for the current
+  user on every drive. Vetrino never opens `$Recycle.Bin`, which stays protected.
+- **Old Vetrino backups**: day folders of `Backups` older than 7 days, removed by a change that accepts only
+  those folders. There is no backup of a backup, so the page says that those deletions can no longer be undone.
+
+The places removed without a backup start unticked on the page; the temporary files start ticked.
+
 ### Programs
 
 `src/Core/Programs` lists the installed programs and removes them, one at a time, through the same

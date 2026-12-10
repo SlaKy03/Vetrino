@@ -50,6 +50,7 @@ internal static class Program
         FillOverview(window);
         FillEvents(window);
         FillRepairs(window);
+        FillCleanup(window);
         window.StartupView.ShowList(SampleData.Startup());
         window.ProgramsView.ShowList(SampleData.Programs());
         FillActivity(window);
@@ -66,6 +67,9 @@ internal static class Program
 
             window.RepairsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"repairs-{themeName}.png"));
+
+            window.CleanupNav.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"cleanup-{themeName}.png"));
 
             window.StartupNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"startup-{themeName}.png"));
@@ -113,6 +117,15 @@ internal static class Program
         page.ShowOutput([.. SampleData.RepairOutput]);
         page.OutputExpander.IsExpanded = true;
         page.StatusText.Text = Text.Format(TextKeys.RepairsDone, RepairCatalog.Get(RepairId.Network).Title, 3, 0, 0);
+    }
+
+    private static void FillCleanup(MainWindow window)
+    {
+        var page = window.CleanupView;
+        page.ShowScan(SampleData.Cleanup());
+        var report = SampleData.CleanupRun();
+        SectionCards.Fill(page.ResultPanel, new RepairsViewBuilder().Build([report]));
+        page.StatusText.Text = CleanupPage.Summary(report);
     }
 
     private static void FillActivity(MainWindow window)
