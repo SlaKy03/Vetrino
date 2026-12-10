@@ -57,6 +57,7 @@ public static partial class TextKeys
     public const string RepairsNeedsAdmin = "Repairs.NeedsAdmin";
     public const string RepairsRestartAdmin = "Repairs.RestartAdmin";
     public const string RepairsRestartFailed = "Repairs.RestartFailed";
+    public const string RepairsBusyClosing = "Repairs.BusyClosing";
     public const string RepairsOutputTitle = "Repairs.OutputTitle";
     public const string RepairsRunning = "Repairs.Running";
     public const string RepairsSimulating = "Repairs.Simulating";
@@ -126,6 +127,7 @@ public static partial class TextKeys
         RepairsNeedsAdmin,
         RepairsRestartAdmin,
         RepairsRestartFailed,
+        RepairsBusyClosing,
         RepairsOutputTitle,
         RepairsRunning,
         RepairsSimulating,

@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The CBS.log summary reads the file names in every form Windows writes them (double quotes, single quotes, plain paths) and also lists files that "could not be reprojected".
 - When SFC itself ends with an error, the failure still lists the files that could not be repaired.
 - A restore point refused because System Restore is turned off says so and how to turn it on.
+- The window cannot be closed while a repair or a startup change is running: it says to wait, so no Windows tool is left running and every outcome reaches the log.
 
 ### Fixed
 

@@ -31,6 +31,9 @@ public partial class StartupPage : UserControl
 
     internal void Attach(SessionState session) => _session = session;
 
+    /// <summary>True while the list is read or an item is changed: the window must not close then.</summary>
+    internal bool IsBusy => _busy;
+
     private async void OnReadClick(object? sender, EventArgs e)
     {
         if (_busy)

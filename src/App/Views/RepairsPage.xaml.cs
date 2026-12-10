@@ -30,6 +30,9 @@ public partial class RepairsPage : UserControl
 
     internal void Attach(SessionState session) => _session = session;
 
+    /// <summary>True while a repair runs: the window must not close then.</summary>
+    internal bool IsBusy => _busy;
+
     private void BuildCards()
     {
         foreach (var info in RepairCatalog.All)

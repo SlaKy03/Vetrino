@@ -10,7 +10,8 @@
         Background="{DynamicResource WindowBrush}"
         FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen"
-        SourceInitialized="OnSourceInitialized">
+        SourceInitialized="OnSourceInitialized"
+        Closing="OnClosing">
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="220" />

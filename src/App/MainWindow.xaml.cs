@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using Vetrino.App.Theming;
 using Vetrino.Core;
@@ -36,6 +37,17 @@ public partial class MainWindow : Window
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
+
+    // A change that is running is never cut off by closing the window: the Windows tool it started
+    // (DISM, for example) would keep going and the log would miss its outcome.
+    private void OnClosing(object? sender, CancelEventArgs e)
+    {
+        if (RepairsView.IsBusy || StartupView.IsBusy)
+        {
+            e.Cancel = true;
+            MessageBox.Show(this, Text.Get(TextKeys.RepairsBusyClosing), Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
 
     private void OnThemeChecked(object sender, RoutedEventArgs e)
     {
