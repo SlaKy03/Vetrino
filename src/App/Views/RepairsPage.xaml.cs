@@ -68,7 +68,7 @@ public partial class RepairsPage : UserControl
             CardsPanel.Children.Add(new Border
             {
                 Style = Res("Card"),
-                Padding = new Thickness(20, 14),
+                Padding = new Thickness(20, 14, 20, 14),
                 Margin = new Thickness(0, 0, 0, 10),
                 Child = grid,
             });
