@@ -134,8 +134,7 @@
                          FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                          FontSize="16"
                          HorizontalAlignment="Center"
-                         VerticalAlignment="Center"
-                         AutomationProperties.AccessibilityView="Raw" />
+                         VerticalAlignment="Center" />
               <ContentPresenter Grid.Column="2" VerticalAlignment="Center" />
             </Grid>
           </Border>
