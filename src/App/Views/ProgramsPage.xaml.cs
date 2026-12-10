@@ -225,7 +225,7 @@ public partial class ProgramsPage : UserControl
                 Header = header,
                 Binding = new System.Windows.Data.Binding(path),
                 SortMemberPath = sortPath ?? path,
-                Width = width > 0 ? new DataGridLength(width) : new DataGridLength.Auto,
+                Width = width > 0 ? new DataGridLength(width) : DataGridLength.Auto,
             };
             grid.Columns.Add(column);
         }
