@@ -103,6 +103,7 @@ public partial class MainWindow : Window
     }
 
     private bool _menuCollapsed;
+    private readonly Dictionary<RadioButton, object?> _navNames = [];
 
     private void OnMenuClick(object sender, RoutedEventArgs e) => SetMenuCollapsed(!_menuCollapsed);
 
@@ -110,6 +111,11 @@ public partial class MainWindow : Window
     // gap so the groups stay apart; theme choice, tagline and the app name are hidden.
     internal void SetMenuCollapsed(bool collapsed)
     {
+        if (_menuCollapsed == collapsed)
+        {
+            return;
+        }
+
         _menuCollapsed = collapsed;
         var width = new GridLength(collapsed ? 64 : 220);
         SideColumn.Width = width;
@@ -129,8 +135,22 @@ public partial class MainWindow : Window
 
         foreach (var nav in NavPanel.Children.OfType<RadioButton>())
         {
-            nav.Padding = collapsed ? new Thickness(0, 9, 0, 9) : new Thickness(0, 9, 10, 9);
-            nav.ToolTip = collapsed ? nav.Content : null;
+            nav.Padding = collapsed ? new Thickness(2, 9, 3, 9) : new Thickness(0, 9, 10, 9);
+
+            // The page name moves to the tooltip while the menu shows only the icons.
+            if (collapsed)
+            {
+                _navNames[nav] = nav.Content;
+                nav.ToolTip = nav.Content;
+                System.Windows.Automation.AutomationProperties.SetName(nav, nav.Content?.ToString());
+                nav.Content = string.Empty;
+            }
+            else
+            {
+                nav.Content = _navNames.GetValueOrDefault(nav, nav.Content);
+                nav.ToolTip = null;
+                nav.ClearValue(System.Windows.Automation.AutomationProperties.NameProperty);
+            }
         }
     }
 
