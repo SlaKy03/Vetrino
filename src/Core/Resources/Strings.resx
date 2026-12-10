@@ -130,6 +130,9 @@ Commands:
     <value>{0} did not start within {1} seconds.</value>
     <comment>{0} = service name, {1} = number of seconds</comment>
   </data>
+  <data name="Repair.Command.RestartNeeded" xml:space="preserve">
+    <value>Restart Windows to finish.</value>
+  </data>
   <data name="Repair.Service.Refused" xml:space="preserve">
     <value>Windows refused to change {0}: {1}</value>
     <comment>{0} = service name, {1} = reason given by Windows</comment>

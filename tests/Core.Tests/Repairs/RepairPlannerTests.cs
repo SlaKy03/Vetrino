@@ -33,6 +33,33 @@ public sealed class RepairPlannerTests : IDisposable
     }
 
     [Fact]
+    public void ComponentStore_ARestartCodeIsDoneButSaysToRestart()
+    {
+        var executor = new FakeExecutor { Handler = call => call.StartsWith("dism.exe", StringComparison.Ordinal) ? new CommandResult(3010, "The operation completed successfully.") : null };
+        using var fixture = new RepairFixture(executor: executor);
+
+        var report = fixture.Run(RepairId.ComponentStore, ExecutionMode.Apply);
+
+        Assert.Equal(3, report.Results.Count);
+        Assert.All(report.Results, r =>
+        {
+            Assert.Equal(ChangeOutcome.Applied, r.Outcome);
+            Assert.Contains("Restart Windows to finish.", r.Detail, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
+    public void ARestartCodeIsAFailureForAToolThatDoesNotUseIt()
+    {
+        var executor = new FakeExecutor { Handler = _ => new CommandResult(3010, string.Empty) };
+        using var fixture = new RepairFixture(executor: executor);
+
+        var report = fixture.Run(RepairId.DnsCache, ExecutionMode.Apply);
+
+        Assert.Equal(ChangeOutcome.Failed, Assert.Single(report.Results).Outcome);
+    }
+
+    [Fact]
     public void WindowsUpdate_StopsServicesThenRenamesThenStartsServices()
     {
         var plan = _fixture.Planner.Plan(RepairId.WindowsUpdate);

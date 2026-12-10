@@ -143,6 +143,7 @@ public static partial class TextKeys
     public const string RepairServiceStopTimeout = "Repair.Service.StopTimeout";
     public const string RepairServiceStartTimeout = "Repair.Service.StartTimeout";
     public const string RepairServiceRefused = "Repair.Service.Refused";
+    public const string RepairCommandRestartNeeded = "Repair.Command.RestartNeeded";
     public const string SafetyKindDeleteFile = "Safety.Kind.DeleteFile";
     public const string SafetyKindDeleteFolder = "Safety.Kind.DeleteFolder";
     public const string SafetyKindDeleteRegistryKey = "Safety.Kind.DeleteRegistryKey";
@@ -324,6 +325,7 @@ public static partial class TextKeys
         RepairServiceStopTimeout,
         RepairServiceStartTimeout,
         RepairServiceRefused,
+        RepairCommandRestartNeeded,
         SafetyKindDeleteFile,
         SafetyKindDeleteFolder,
         SafetyKindDeleteRegistryKey,

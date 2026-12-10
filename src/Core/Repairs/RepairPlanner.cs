@@ -26,6 +26,8 @@ public sealed class RepairPlanner
 
     private static readonly string[] UpdateServices = ["wuauserv", "cryptSvc", "bits", "msiserver"];
 
+    private static readonly int[] DismCodes = [0, CommandSpec.RestartRequired];
+
     private static readonly EnumerationOptions AllEntries = new()
     {
         RecurseSubdirectories = false,
@@ -97,11 +99,12 @@ public sealed class RepairPlanner
         new(new CommandSpec(program, arguments, successCodes), _environment, _executor, onOutput);
 
     // The documented order: a quick check, a full scan, then the repair itself.
+    // DISM ends with 3010 when the work is done but needs a restart.
     private List<IChange> ComponentStore(Action<string>? onOutput) =>
     [
-        Command("dism.exe", "/Online /Cleanup-Image /CheckHealth", onOutput),
-        Command("dism.exe", "/Online /Cleanup-Image /ScanHealth", onOutput),
-        Command("dism.exe", "/Online /Cleanup-Image /RestoreHealth", onOutput),
+        Command("dism.exe", "/Online /Cleanup-Image /CheckHealth", onOutput, DismCodes),
+        Command("dism.exe", "/Online /Cleanup-Image /ScanHealth", onOutput, DismCodes),
+        Command("dism.exe", "/Online /Cleanup-Image /RestoreHealth", onOutput, DismCodes),
     ];
 
     // Stop the services, rename their folders so Windows makes new ones, start the services again.

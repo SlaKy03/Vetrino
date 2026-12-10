@@ -70,6 +70,7 @@ public sealed class CommandChange : IChange
             throw new InvalidOperationException(Text.Format(TextKeys.RepairCommandFailed, result.ExitCode, summary));
         }
 
-        return Text.Format(TextKeys.RepairCommandSucceeded, result.ExitCode, summary);
+        var done = Text.Format(TextKeys.RepairCommandSucceeded, result.ExitCode, summary);
+        return result.ExitCode == CommandSpec.RestartRequired ? $"{done} {Text.Get(TextKeys.RepairCommandRestartNeeded)}" : done;
     }
 }
