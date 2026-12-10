@@ -45,12 +45,12 @@
                   ToolTip="{loc:Text Window.Menu}"
                   Foreground="{DynamicResource SidebarTitleBrush}"
                   Click="OnMenuClick" />
-          <TextBlock Text="Vetrino" Margin="6,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
+          <TextBlock Text="Vetrino" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
           <TextBlock x:Name="VersionText"
                      FontSize="12"
                      VerticalAlignment="Center"
                      Foreground="{DynamicResource SidebarMutedBrush}"
-                     Margin="10,1,0,0" />
+                     Margin="10,2,0,0" />
         </StackPanel>
       </Border>
       <Border Grid.Column="1" Background="{DynamicResource WindowBrush}">

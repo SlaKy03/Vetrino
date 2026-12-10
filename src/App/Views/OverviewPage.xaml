@@ -37,7 +37,7 @@
                  Text="{loc:Text Overview.QuickActions}"
                  Style="{StaticResource MutedText}" />
       <UniformGrid x:Name="QuickActionsPanel"
-                 Columns="3"
+                 Columns="5"
                  Margin="0,8,0,0"
                  AutomationProperties.LabeledBy="{Binding ElementName=QuickActionsLabel}" />
       <TextBlock Text="{loc:Text Overview.QuickActionsHint}"

@@ -42,18 +42,35 @@
                 Style="{StaticResource PrimaryButton}"
                 Margin="0,0,16,6"
                 Click="OnReadClick" />
-        <TextBox x:Name="FilterBox"
-                 Width="240"
-                 Margin="0,0,16,6"
-                 Padding="8,6"
-                 VerticalContentAlignment="Center"
-                 Background="{DynamicResource CardBrush}"
-                 Foreground="{DynamicResource TextBrush}"
-                 BorderBrush="{DynamicResource SecondaryBorderBrush}"
-                 CaretBrush="{DynamicResource TextBrush}"
-                 AutomationProperties.Name="{loc:Text Programs.FilterHint}"
-                 ToolTip="{loc:Text Programs.FilterHint}"
-                 TextChanged="OnFilterChanged" />
+        <Grid Width="260" Margin="0,0,16,6">
+          <TextBox x:Name="FilterBox"
+                   Padding="8,6"
+                   VerticalContentAlignment="Center"
+                   Background="{DynamicResource CardBrush}"
+                   Foreground="{DynamicResource TextBrush}"
+                   BorderBrush="{DynamicResource SecondaryBorderBrush}"
+                   CaretBrush="{DynamicResource TextBrush}"
+                   AutomationProperties.Name="{loc:Text Programs.FilterHint}"
+                   ToolTip="{loc:Text Programs.FilterHint}"
+                   TextChanged="OnFilterChanged" />
+          <!-- Hint shown while the box is empty; it never takes the mouse or the focus -->
+          <TextBlock Text="{loc:Text Programs.FilterHint}"
+                     IsHitTestVisible="False"
+                     Margin="11,0,0,0"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource MutedTextBrush}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Text, ElementName=FilterBox}" Value="">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Grid>
       </WrapPanel>
     </Border>
 

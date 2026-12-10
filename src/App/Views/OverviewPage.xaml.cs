@@ -32,10 +32,9 @@ public partial class OverviewPage : UserControl
             content.Children.Add(new TextBlock
             {
                 Text = info.Description,
+                ToolTip = info.Description,
                 FontSize = 12,
                 Margin = new Thickness(0, 2, 0, 0),
-                TextWrapping = TextWrapping.Wrap,
-                MaxHeight = 48,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Foreground = (Brush)Application.Current.FindResource("MutedTextBrush"),
             });
