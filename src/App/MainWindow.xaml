@@ -45,7 +45,7 @@
                   ToolTip="{loc:Text Window.Menu}"
                   Foreground="{DynamicResource SidebarTitleBrush}"
                   Click="OnMenuClick" />
-          <TextBlock Text="Vetrino" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
+          <TextBlock x:Name="TitleText" Text="Vetrino" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
           <TextBlock x:Name="VersionText"
                      FontSize="12"
                      VerticalAlignment="Center"
@@ -89,7 +89,7 @@
 
     <!-- Sidebar -->
     <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" ClipToBounds="True">
-      <DockPanel Margin="16">
+      <DockPanel x:Name="SidebarPanel" Margin="16">
         <TextBlock x:Name="TaglineText" DockPanel.Dock="Bottom"
                    Text="{loc:Text App.Tagline}"
                    FontSize="11"

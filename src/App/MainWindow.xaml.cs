@@ -109,10 +109,13 @@ public partial class MainWindow : Window
     private void OnMenuClick(object sender, RoutedEventArgs e)
     {
         _menuCollapsed = !_menuCollapsed;
-        var width = new GridLength(_menuCollapsed ? 64 : 220);
+        var width = new GridLength(_menuCollapsed ? 72 : 220);
         SideColumn.Width = width;
         TitleSideColumn.Width = width;
         var visibility = _menuCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarPanel.Margin = new Thickness(_menuCollapsed ? 8 : 16);
+        TitleText.Visibility = visibility;
+        VersionText.Visibility = visibility;
         TaglineText.Visibility = visibility;
         ThemePanel.Visibility = visibility;
         foreach (var group in NavPanel.Children.OfType<TextBlock>())

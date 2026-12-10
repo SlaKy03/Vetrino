@@ -39,10 +39,10 @@
       <TextBlock x:Name="QuickActionsLabel"
                  Text="{loc:Text Overview.QuickActions}"
                  Style="{StaticResource MutedText}" />
-      <WrapPanel x:Name="QuickActionsPanel"
-                 Margin="0,8,0,0"
-                 AutomationProperties.LabeledBy="{Binding ElementName=QuickActionsLabel}"
-                 ToolTip="{loc:Text Overview.QuickActionsHint}" />
+      <Grid x:Name="QuickActionsHost"
+            Margin="0,8,0,0"
+            AutomationProperties.LabeledBy="{Binding ElementName=QuickActionsLabel}"
+            ToolTip="{loc:Text Overview.QuickActionsHint}" />
     </StackPanel>
 
     <TextBlock x:Name="StatusText"
