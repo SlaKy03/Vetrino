@@ -1465,4 +1465,19 @@ Commands:
   <data name="Programs.Col.Restart" xml:space="preserve">
     <value>Restart</value>
   </data>
+  <data name="Dashboard.Processor" xml:space="preserve">
+    <value>Processor</value>
+  </data>
+  <data name="Dashboard.ProcessorDetail" xml:space="preserve">
+    <value>{0} cores · {1} threads</value>
+  </data>
+  <data name="Dashboard.Memory" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="Dashboard.MemoryValue" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Dashboard.MemoryDetail" xml:space="preserve">
+    <value>{0}% in use · {1} available</value>
+  </data>
 </root>

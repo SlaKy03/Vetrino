@@ -19,12 +19,12 @@ public class DashboardBuilderTests
         tiles.Single(t => t.Kind == kind);
 
     [Fact]
-    public void Build_HasTheSixTilesInOrder()
+    public void Build_HasTheEightTilesInOrder()
     {
         var tiles = Build(new SampleSource());
 
         Assert.Equal(
-            [DashboardTileKind.Computer, DashboardTileKind.Windows, DashboardTileKind.Uptime, DashboardTileKind.Security, DashboardTileKind.Disk, DashboardTileKind.Startup],
+            [DashboardTileKind.Computer, DashboardTileKind.Windows, DashboardTileKind.Uptime, DashboardTileKind.Processor, DashboardTileKind.Memory, DashboardTileKind.Disk, DashboardTileKind.Security, DashboardTileKind.Startup],
             tiles.Select(t => t.Kind));
     }
 
@@ -39,6 +39,21 @@ public class DashboardBuilderTests
         Assert.Equal("Build 26100.1", Tile(tiles, DashboardTileKind.Windows).Detail);
         Assert.Equal("2 d 2 h", Tile(tiles, DashboardTileKind.Uptime).Value);
         Assert.Equal("1 item(s)", Tile(tiles, DashboardTileKind.Startup).Value);
+    }
+
+    [Fact]
+    public void Build_ProcessorAndMemoryTilesShowTheMainFacts()
+    {
+        var tiles = Build(new SampleSource());
+
+        var cpu = Tile(tiles, DashboardTileKind.Processor);
+        Assert.Equal("Intel Core i7", cpu.Value);
+        Assert.Equal("8 cores · 12 threads", cpu.Detail);
+
+        var memory = Tile(tiles, DashboardTileKind.Memory);
+        Assert.Contains(" of ", memory.Value, StringComparison.Ordinal);
+        Assert.NotNull(memory.Fraction);
+        Assert.InRange(memory.Fraction!.Value, 0, 1);
     }
 
     [Fact]

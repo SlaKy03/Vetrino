@@ -9,6 +9,8 @@ public enum DashboardTileKind
     Computer,
     Windows,
     Uptime,
+    Processor,
+    Memory,
     Security,
     Disk,
     Startup,
@@ -42,8 +44,10 @@ public sealed class DashboardBuilder(CultureInfo? culture = null)
         AddIfNotNull(tiles, Computer(overview));
         AddIfNotNull(tiles, Windows(overview));
         AddIfNotNull(tiles, Uptime(overview));
-        AddIfNotNull(tiles, Security(overview));
+        AddIfNotNull(tiles, Processor(overview));
+        AddIfNotNull(tiles, Memory(overview));
         AddIfNotNull(tiles, Disk(overview));
+        AddIfNotNull(tiles, Security(overview));
         AddIfNotNull(tiles, Startup(overview));
         return tiles;
     }
@@ -100,6 +104,41 @@ public sealed class DashboardBuilder(CultureInfo? culture = null)
             : T(TextKeys.DashboardUptimeHours, uptime.Hours, uptime.Minutes);
         return new DashboardTile(
             DashboardTileKind.Uptime, T(TextKeys.DashboardUptime), value, T(TextKeys.DashboardLastBoot, w.LastBoot.ToString("g", _culture)));
+    }
+
+    private DashboardTile? Processor(PcOverview overview)
+    {
+        if (overview.Hardware?.Processors is not { Count: > 0 } processors)
+        {
+            return null;
+        }
+
+        var cpu = processors[0];
+        var cores = processors.Sum(p => p.Cores);
+        var threads = processors.Sum(p => p.LogicalProcessors);
+        return new DashboardTile(
+            DashboardTileKind.Processor,
+            T(TextKeys.DashboardProcessor),
+            cpu.Name.Trim(),
+            T(TextKeys.DashboardProcessorDetail, cores, threads));
+    }
+
+    private DashboardTile? Memory(PcOverview overview)
+    {
+        if (overview.Memory is not { TotalBytes: > 0 } memory)
+        {
+            return null;
+        }
+
+        var used = Math.Clamp(memory.TotalBytes - memory.AvailableBytes, 0, memory.TotalBytes);
+        var share = (double)used / memory.TotalBytes;
+        return new DashboardTile(
+            DashboardTileKind.Memory,
+            T(TextKeys.DashboardMemory),
+            T(TextKeys.DashboardMemoryValue, ByteSize.Format(used, _culture), ByteSize.Format(memory.TotalBytes, _culture)),
+            T(TextKeys.DashboardMemoryDetail, Math.Round(share * 100).ToString("0", _culture), ByteSize.Format(memory.AvailableBytes, _culture)),
+            share > 0.9 ? RowLevel.Warning : RowLevel.Normal,
+            share);
     }
 
     private DashboardTile? Security(PcOverview overview)
