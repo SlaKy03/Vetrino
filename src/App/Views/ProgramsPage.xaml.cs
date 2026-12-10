@@ -241,16 +241,14 @@ public partial class ProgramsPage : UserControl
                 Header = header,
                 Binding = new System.Windows.Data.Binding(path),
                 SortMemberPath = sortPath ?? path,
-                Width = width > 0 ? new DataGridLength(width) : new DataGridLength(1, DataGridLengthUnitType.Star),
-                MinWidth = width > 0 ? 0 : 164,
+                Width = width > 0 ? new DataGridLength(width) : DataGridLength.Auto,
                 ElementStyle = (Style)Application.Current.FindResource("WrapCell"),
             };
             grid.Columns.Add(column);
         }
 
         grid.Columns.Add(DotColumn(Text.Get(TextKeys.ProgramsColSafety)));
-        // The name takes the room the other columns leave, so long names wrap less.
-        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name));
+        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 164);
         Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 100);
         Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 112);
         Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 84);
