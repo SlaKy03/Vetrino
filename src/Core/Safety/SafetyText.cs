@@ -18,7 +18,6 @@ public static class SafetyText
         ChangeKind.DisableStartupItem => TextKeys.SafetyKindDisableStartupItem,
         ChangeKind.EnableStartupItem => TextKeys.SafetyKindEnableStartupItem,
         ChangeKind.UninstallProgram => TextKeys.SafetyKindUninstallProgram,
-        ChangeKind.EmptyRecycleBin => TextKeys.SafetyKindEmptyRecycleBin,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     });
 
