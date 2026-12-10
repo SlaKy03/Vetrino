@@ -112,7 +112,8 @@ public partial class OverviewPage : UserControl
     {
         var sections = new OverviewViewBuilder().Build(overview);
         var details = new StackPanel();
-        SectionCards.Fill(details, sections);
+        // The summary chips go on top of the dashboard, so what needs attention is the first thing seen.
+        SectionCards.Fill(details, sections, summary: false);
 
         var heading = new TextBlock
         {
@@ -121,7 +122,7 @@ public partial class OverviewPage : UserControl
             Margin = new Thickness(0, 4, 0, 10),
         };
 
-        Result.ShowElements([DashboardCards.BuildTiles(new DashboardBuilder().Build(overview)), _live.Root, heading, details]);
+        Result.ShowElements([SectionCards.BuildSummary(sections), DashboardCards.BuildTiles(new DashboardBuilder().Build(overview)), _live.Root, heading, details]);
 
         var attention = sections.Sum(s => s.Rows.Count(r => r.Level == RowLevel.Warning));
         StatusText.Text = Text.Format(TextKeys.OverviewDone, attention);

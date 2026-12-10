@@ -141,7 +141,7 @@
                        Checked="OnNavChecked" />
           <TextBlock Text="{loc:Text Nav.GroupFix}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="RepairsNav"
-                       Tag="&#xE713;"
+                       Tag="&#xE90F;"
                        Content="{loc:Text Nav.Repairs}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
