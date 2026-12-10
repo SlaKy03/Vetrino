@@ -38,7 +38,8 @@ public partial class RepairsPage : UserControl
     {
         var list = new StackPanel();
         var first = true;
-        foreach (var info in RepairCatalog.All)
+        // Temporary files have their own page, Cleanup, which measures them first; the console keeps `repair temp`.
+        foreach (var info in RepairCatalog.All.Where(r => r.Id != RepairId.TempFiles))
         {
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 0, 0) };
             buttons.Children.Add(MakeButton(info, ExecutionMode.Simulate, TextKeys.RepairsSimulate, "SecondaryButton"));

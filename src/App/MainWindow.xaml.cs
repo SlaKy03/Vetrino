@@ -218,6 +218,14 @@ public partial class MainWindow : Window
 
     private async void OnQuickActionRequested(object? sender, RepairId id)
     {
+        // Temporary files are cleaned from the Cleanup page: it shows the space first and offers the other places too.
+        if (id == RepairId.TempFiles)
+        {
+            CleanupNav.IsChecked = true;
+            await CleanupView.AnalyzeAsync();
+            return;
+        }
+
         // Show the Repairs page first, so the confirmation and the progress appear where the user expects them.
         RepairsNav.IsChecked = true;
         await RepairsView.StartAsync(RepairCatalog.Get(id), _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply);
