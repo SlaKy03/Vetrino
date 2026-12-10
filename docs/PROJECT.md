@@ -111,9 +111,16 @@ the removal is done by the program's own uninstaller, as "Installed apps" does.
   and programs that ask not to be removed (`NoRemove = 1`). Shared runtimes (Visual C++, .NET, Java,
   DirectX) carry a warning. Programs for every user need administrator rights.
 
+- **Leftovers**: after a removal that succeeded, `ProgramLeftovers` looks at the program's
+  `InstallLocation` only. It is offered when it still exists, is one or two levels below Program Files,
+  Program Files (x86) or `AppData\Local\Programs` (never the root itself), and no program still
+  installed has its install folder or its uninstaller inside, or around, it. The folder is deleted with
+  a second plan, through `SafeDeleter` (protected paths refused, zip backup first), after its own
+  confirmation. Never in a simulation. Registry keys and `AppData`/`ProgramData` folders are not touched:
+  guessing them by name is not safe enough.
+
 Known limits: when the uninstaller is started elevated by Windows itself and Vetrino is not, the job
-cannot follow it, so only the first process is waited for. Removal of leftovers (folders and keys a
-program leaves behind) is a later step and will go through the safe deleter with a backup.
+cannot follow it, so only the first process is waited for.
 
 ## What Vetrino must never do
 
@@ -252,6 +259,6 @@ All of it lives in `src/Core/Events` and only reads:
 5. **Release 0.1**: published by GitHub Actions with the `.exe` and its SHA-256,
    tested on a real PC.
 6. Next features one at a time: event log diagnosis, basic repairs, startup and
-   scheduled tasks (done), then programs (list and uninstall in progress, leftovers next).
+   scheduled tasks (done), then programs (list, uninstall and install-folder leftovers done in Core and console; window page next).
 7. Visibility and signing: README with screenshots and a short video, winget,
    then code signing.

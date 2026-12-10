@@ -91,7 +91,7 @@ program with its own uninstaller, which opens its own window: MSI packages alway
 `msiexec.exe /x`, and Vetrino checks afterwards that the program is really gone. Microsoft
 Edge and WebView2, the update health tools, driver packages and programs that ask not to be
 removed are never removed. Without `--apply` it only shows what would run; programs for every
-user need a console run as administrator. Removing leftovers will come later.
+user need a console run as administrator. After a real removal, if the install folder is still there, Vetrino shows it and asks again before deleting it (with a backup); a folder that another program uses is never offered.
 
 ## Building from source
 

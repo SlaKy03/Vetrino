@@ -82,8 +82,21 @@ internal static class ProgramsCommand
             .Run(plan, apply ? ExecutionMode.Apply : ExecutionMode.Simulate);
 
         PlanWriter.WriteRun(output, plan, report);
+        var failed = report.HasFailures;
+
+        // Only after a real removal: the folders it left behind, through the safe deleter, with their own
+        // plan and confirmation.
+        if (apply && report.Count(ChangeOutcome.Applied) == 1 && programs.FindLeftovers(program) is { Count: > 0 } leftovers)
+        {
+            output.WriteLine(Text.Get(TextKeys.CliProgramsLeftoversFound));
+            var cleanup = programs.PlanLeftovers(program, leftovers, safety.Deleter);
+            var cleaned = safety.CreateRunner(new ConsolePrompt(input, output)).Run(cleanup, ExecutionMode.Apply);
+            PlanWriter.WriteRun(output, cleanup, cleaned);
+            failed |= cleaned.HasFailures;
+        }
+
         output.WriteLine(Text.Format(TextKeys.CliLogLocation, safety.Log.FileFor(DateTimeOffset.Now)));
-        return report.HasFailures ? CommandRunner.Failure : CommandRunner.Success;
+        return failed ? CommandRunner.Failure : CommandRunner.Success;
     }
 
     private static void WriteList(TextWriter output, ProgramList list, bool administrator)

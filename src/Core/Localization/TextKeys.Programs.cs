@@ -14,6 +14,8 @@ public static partial class TextKeys
     public const string ProgramsStillInstalled = "Programs.StillInstalled";
     public const string ProgramsDetailRemoved = "Programs.Detail.Removed";
     public const string ProgramsPlanUninstall = "Programs.Plan.Uninstall";
+    public const string ProgramsPlanLeftovers = "Programs.Plan.Leftovers";
+    public const string CliProgramsLeftoversFound = "Cli.Programs.LeftoversFound";
     public const string ProgramsProblem = "Programs.Problem";
     public const string ProgramsProtectedShort = "Programs.ProtectedShort";
     public const string ProgramsNoUninstallerShort = "Programs.NoUninstallerShort";
@@ -41,6 +43,8 @@ public static partial class TextKeys
         ProgramsStillInstalled,
         ProgramsDetailRemoved,
         ProgramsPlanUninstall,
+        ProgramsPlanLeftovers,
+        CliProgramsLeftoversFound,
         ProgramsProblem,
         ProgramsProtectedShort,
         ProgramsNoUninstallerShort,

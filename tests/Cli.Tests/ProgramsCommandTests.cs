@@ -49,7 +49,11 @@ public sealed class ProgramsCommandTests : IDisposable
             _output,
             _error,
             () => _services,
-            programPlanner: () => new ProgramPlanner(_programs, _programs, new RepairEnvironment { IsWindows = true, IsAdministrator = administrator }));
+            programPlanner: () => new ProgramPlanner(
+                _programs,
+                _programs,
+                new RepairEnvironment { IsWindows = true, IsAdministrator = administrator },
+                new LeftoverRoots([Path.Combine(_root, "Programs")])));
 
     [Fact]
     public void WithoutAVerb_ListsEveryProgramWithItsIdAndNotes()
@@ -108,6 +112,64 @@ public sealed class ProgramsCommandTests : IDisposable
 
         Assert.Empty(_programs.Runs);
         Assert.Contains("Cancelled", _output.ToString(), StringComparison.Ordinal);
+    }
+
+    private string AddProgramWithFolder()
+    {
+        var folder = Path.Combine(_root, "Programs", "Left");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "data.txt"), "x");
+        var uninstaller = Path.Combine(_root, "Tool", "uninstall.exe");
+        _programs.Add(new InstalledProgram("HKCU:Left", ProgramScope.User, "Left", "Left", "1.0", string.Empty, null, folder, null, $"\"{uninstaller}\"", false, false));
+        return folder;
+    }
+
+    [Fact]
+    public void AfterARemoval_TheLeftoverFolderIsOfferedAndDeletedWithABackup()
+    {
+        var folder = AddProgramWithFolder();
+
+        Assert.Equal(CommandRunner.Success, Run("yes" + Environment.NewLine + "yes", true, "uninstall", "HKCU:Left", "--apply"));
+
+        Assert.False(Directory.Exists(folder));
+        var text = _output.ToString();
+        Assert.Contains("left this folder behind", text, StringComparison.Ordinal);
+        Assert.Contains("Remove what Left left behind", text, StringComparison.Ordinal);
+        Assert.Equal(2, JsonLinesActionLog.ReadFile(_services.Log.FileFor(DateTimeOffset.Now)).Count);
+    }
+
+    [Fact]
+    public void DecliningTheLeftovers_KeepsTheFolder()
+    {
+        var folder = AddProgramWithFolder();
+
+        Run("yes" + Environment.NewLine + "no", true, "uninstall", "HKCU:Left", "--apply");
+
+        Assert.True(Directory.Exists(folder));
+        Assert.Single(_programs.Runs);
+    }
+
+    [Fact]
+    public void ASimulation_NeverTouchesTheFolder()
+    {
+        var folder = AddProgramWithFolder();
+
+        Run("yes" + Environment.NewLine + "yes", true, "uninstall", "HKCU:Left");
+
+        Assert.True(Directory.Exists(folder));
+        Assert.DoesNotContain("left this folder behind", _output.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WhenTheUninstallFails_NoLeftoversAreOffered()
+    {
+        var folder = AddProgramWithFolder();
+        _programs.RemovesProgram = false;
+
+        Run("yes" + Environment.NewLine + "yes", true, "uninstall", "HKCU:Left", "--apply");
+
+        Assert.True(Directory.Exists(folder));
+        Assert.DoesNotContain("left this folder behind", _output.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

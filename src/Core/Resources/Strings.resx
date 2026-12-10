@@ -971,6 +971,12 @@ Commands:
     <value>Uninstall {0}</value>
     <comment>{0} = program name</comment>
   </data>
+  <data name="Programs.Plan.Leftovers" xml:space="preserve">
+    <value>Remove what {0} left behind</value>
+  </data>
+  <data name="Cli.Programs.LeftoversFound" xml:space="preserve">
+    <value>The uninstaller left this folder behind. It is backed up before it is deleted.</value>
+  </data>
   <data name="Programs.Problem" xml:space="preserve">
     <value>Part of the installed programs could not be read: {0}</value>
     <comment>{0} = where and error message</comment>
