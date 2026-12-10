@@ -385,5 +385,6 @@ public static partial class TextKeys
         .. RepairKeys(),
         .. ActivityKeys(),
         .. StartupKeys(),
+        .. ProgramKeys(),
     ];
 }

@@ -21,4 +21,7 @@ public enum ChangeKind
 
     /// <summary>Turns a startup program or scheduled task back on.</summary>
     EnableStartupItem,
+
+    /// <summary>Runs the uninstaller of an installed program.</summary>
+    UninstallProgram,
 }
