@@ -12,6 +12,5 @@ public static class QuickActions
         RepairId.TempFiles,
         RepairId.SystemFiles,
         RepairId.ComponentStore,
-        RepairId.DnsCache,
     ];
 }
