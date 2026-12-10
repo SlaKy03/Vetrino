@@ -16,7 +16,8 @@
       <TextBlock Text="{loc:Text Events.Intro}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
     </StackPanel>
 
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,20,0,0">
+    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10" Margin="0,16,0,0">
+    <StackPanel Orientation="Horizontal">
       <Button x:Name="ScanButton"
               Content="{loc:Text Events.Scan}"
               Style="{StaticResource PrimaryButton}"
@@ -30,6 +31,7 @@
                   Orientation="Horizontal"
                   AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}" />
     </StackPanel>
+    </Border>
 
     <TextBlock x:Name="StatusText"
                AutomationProperties.LiveSetting="Polite"

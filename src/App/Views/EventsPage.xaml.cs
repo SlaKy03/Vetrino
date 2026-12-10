@@ -34,8 +34,16 @@ public partial class EventsPage : UserControl
 
     internal void Attach(SessionState session) => _session = session;
 
-    private async void OnScanClick(object? sender, EventArgs e)
+    private async void OnScanClick(object? sender, EventArgs e) => await RefreshAsync();
+
+    /// <summary>Reads the logs in the background. Also used when the window opens.</summary>
+    internal async Task RefreshAsync()
     {
+        if (!ScanButton.IsEnabled)
+        {
+            return;
+        }
+
         var days = PeriodPanel.Children.OfType<RadioButton>()
             .Where(r => r.IsChecked == true && r.Tag is int)
             .Select(r => (int)r.Tag)

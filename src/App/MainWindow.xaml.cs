@@ -16,6 +16,12 @@ public partial class MainWindow : Window
 {
     private readonly SessionState _session = new();
 
+    /// <summary>
+    /// Reads the PC when the window opens, so every page already shows data. The screenshot tool turns it off,
+    /// because it fills the pages with made-up data.
+    /// </summary>
+    internal static bool LoadOnOpen { get; set; } = true;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -37,6 +43,49 @@ public partial class MainWindow : Window
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
+
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    private void OnMaximizeClick(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized)
+        {
+            SystemCommands.RestoreWindow(this);
+        }
+        else
+        {
+            SystemCommands.MaximizeWindow(this);
+        }
+    }
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+
+    private void OnStateChanged(object? sender, EventArgs e)
+    {
+        var maximized = WindowState == WindowState.Maximized;
+
+        // A maximized window without a system frame is a few pixels larger than the screen on every side.
+        RootGrid.Margin = maximized ? new Thickness(SystemParameters.WindowNonClientFrameThickness.Left) : new Thickness(0);
+
+        MaximizeButton.Content = maximized ? "\uE923" : "\uE922";
+        System.Windows.Automation.AutomationProperties.SetName(
+            MaximizeButton, Text.Get(maximized ? TextKeys.WindowRestore : TextKeys.WindowMaximize));
+    }
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (!LoadOnOpen)
+        {
+            return;
+        }
+
+        // One after the other: the overview first, because it is the page that opens, and the slow event logs last.
+        // Each page reports its own failure, so a failed read never stops the next one.
+        await OverviewView.RefreshAsync();
+        await StartupView.ReadAsync();
+        await ActivityView.RefreshAsync();
+        await EventsView.RefreshAsync();
+    }
 
     // A change that is running is never cut off by closing the window: the Windows tool it started
     // (DISM, for example) would keep going and the log would miss its outcome.

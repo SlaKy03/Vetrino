@@ -32,8 +32,16 @@ public partial class ActivityPage : UserControl
         Result.ShowEmpty(Text.Get(TextKeys.ActivityEmpty));
     }
 
-    private async void OnRefreshClick(object? sender, EventArgs e)
+    private async void OnRefreshClick(object? sender, EventArgs e) => await RefreshAsync();
+
+    /// <summary>Reads the action log in the background. Also used when the window opens.</summary>
+    internal async Task RefreshAsync()
     {
+        if (!RefreshButton.IsEnabled)
+        {
+            return;
+        }
+
         var days = PeriodPanel.Children.OfType<RadioButton>()
             .Where(r => r.IsChecked == true && r.Tag is int)
             .Select(r => (int)r.Tag)
