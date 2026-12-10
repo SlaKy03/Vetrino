@@ -41,6 +41,13 @@ public class ProtectedRegistryKeysTests
     [InlineData(@"HKLM\SOFTWARE\Classes\Wow6432Node\CLSID")]
     [InlineData(@"HKCU\Software\Classes\Wow6432Node\exefile")]
     [InlineData(@"HKU\S-1-5-21-1-2-3-1001_Classes\Wow6432Node\CLSID")]
+    [InlineData(@"HKLM\SOFTWARE\Microsoft\Office\16.0")]
+    [InlineData(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders")]
+    [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Microsoft\Office")]
+    [InlineData(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths")]
+    [InlineData(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced")]
+    [InlineData(@"HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths")]
+    [InlineData(@"HKU\S-1-5-21-1-2-3-1001\Software\Microsoft\Office\16.0\Outlook")]
     public void ProtectedKeys_AreBlocked(string key)
     {
         var verdict = Keys.Check(key, out _);
@@ -62,9 +69,20 @@ public class ProtectedRegistryKeysTests
     [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Classes\CLSID\{12345678-ABCD}")]
     [InlineData(@"HKLM\SOFTWARE\Classes\Wow6432Node\CLSID\{12345678-ABCD}")]
     [InlineData(@"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{12345678-ABCD}")]
+    [InlineData(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\oldapp.exe")]
+    [InlineData(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\OldApp")]
+    [InlineData(@"HKU\S-1-5-21-1-2-3-1001\Software\Microsoft\Windows\CurrentVersion\Uninstall\OldApp")]
     public void LeftoverKeys_AreAllowed(string key)
     {
         Assert.True(Keys.Check(key, out _).IsAllowed, key);
+    }
+
+    [Fact]
+    public void Reason_NamesTheMostPreciseTree()
+    {
+        var verdict = new ProtectedRegistryKeys().Check(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\Notify", out _);
+
+        Assert.Contains("Winlogon", verdict.Reason, StringComparison.Ordinal);
     }
 
     [Theory]

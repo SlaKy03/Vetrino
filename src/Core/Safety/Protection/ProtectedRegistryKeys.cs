@@ -6,7 +6,8 @@ namespace Vetrino.Core.Safety.Protection;
 /// Decides whether a registry key may be deleted, with the same two kinds of
 /// protection as <see cref="ProtectedPaths"/>: protected keys (the key and its
 /// parents can never be deleted, its subkeys may be) and protected trees
-/// (nothing inside can be deleted). Hive roots are always protected, and a key
+/// (nothing inside can be deleted, apart from the listed exceptions of that tree,
+/// such as the uninstall entries inside the Microsoft key). Hive roots are always protected, and a key
 /// in another user's hive (HKU\&lt;SID&gt;\...) follows the current-user rules.
 /// </summary>
 public sealed class ProtectedRegistryKeys
@@ -23,6 +24,16 @@ public sealed class ProtectedRegistryKeys
         @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate",
         @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies",
         @"HKCU\Software\Microsoft\Windows\CurrentVersion\Policies",
+        @"HKLM\SOFTWARE\Microsoft", @"HKCU\Software\Microsoft",
+    ];
+
+    // The keys of the Microsoft trees where other programs register themselves, so leftovers may be removed.
+    private static readonly (string Tree, string Exception)[] TreeExceptionKeys =
+    [
+        (@"HKLM\SOFTWARE\Microsoft", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (@"HKLM\SOFTWARE\Microsoft", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths"),
+        (@"HKCU\Software\Microsoft", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (@"HKCU\Software\Microsoft", @"HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths"),
     ];
 
     private static readonly string[] ProtectedKeys =
@@ -52,7 +63,10 @@ public sealed class ProtectedRegistryKeys
         @"HKLM\SOFTWARE\Classes", @"HKCU\Software\Classes",
     ];
 
-    private readonly RegistryKeyPath[] _trees = Parse(TreeKeys);
+    // Deepest first, so the reason names the most precise key.
+    private readonly RegistryKeyPath[] _trees = [.. Parse(TreeKeys).OrderByDescending(k => k.Segments.Count)];
+    private readonly (RegistryKeyPath Tree, RegistryKeyPath Exception)[] _treeExceptions =
+        [.. TreeExceptionKeys.Select(e => (Parse([e.Tree])[0], Parse([e.Exception])[0]))];
     private readonly RegistryKeyPath[] _keys = Parse(ProtectedKeys);
     private readonly RegistryKeyPath[] _childrenOf = Parse(ProtectedChildrenKeys);
 
@@ -118,7 +132,7 @@ public sealed class ProtectedRegistryKeys
 
         foreach (var tree in _trees)
         {
-            if (effective.IsInside(tree))
+            if (effective.IsInside(tree) && !_treeExceptions.Any(e => e.Tree.Equals(tree) && effective.IsInside(e.Exception)))
             {
                 return Blocked(TextKeys.SafetyReasonInsideProtected, tree);
             }
