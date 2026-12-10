@@ -141,6 +141,7 @@ public partial class RepairsPage : UserControl
         RunningCard.Visibility = Visibility.Visible;
         ResultPanel.Children.Clear();
         StatusText.Text = Text.Format(mode == ExecutionMode.Simulate ? TextKeys.RepairsSimulating : TextKeys.RepairsRunning, info.Title);
+        ScrollToProgress();
 
         try
         {
@@ -159,6 +160,7 @@ public partial class RepairsPage : UserControl
             }
 
             StatusText.Text = Summary(info, report);
+            ScrollToProgress();
         }
         catch (Exception ex)
         {
@@ -172,6 +174,20 @@ public partial class RepairsPage : UserControl
             await Dispatcher.InvokeAsync(ShowFinishedOutput, DispatcherPriority.Background);
         }
     }
+
+    // The repairs sit above the progress and the result: once a repair starts or ends, the page scrolls so the
+    // status line is at the top and what happens can be seen without looking for it.
+    private void ScrollToProgress() =>
+        Dispatcher.InvokeAsync(
+            () =>
+            {
+                if (PageScroll.Content is UIElement content && StatusText.IsVisible)
+                {
+                    var y = StatusText.TranslatePoint(new Point(0, 0), content).Y;
+                    PageScroll.ScrollToVerticalOffset(Math.Max(0, y - 8));
+                }
+            },
+            DispatcherPriority.Loaded);
 
     private void ShowFinishedOutput()
     {

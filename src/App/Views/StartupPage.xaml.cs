@@ -211,6 +211,9 @@ public partial class StartupPage : UserControl
             ItemsSource = entries.Select(ToRow).ToList(),
         };
 
+        // The command column takes the room that is left, so the table never needs to scroll sideways.
+        ScrollViewer.SetHorizontalScrollBarVisibility(grid, ScrollBarVisibility.Disabled);
+
         // Every cell shows the whole command, where it was found and any note in its tooltip.
         var cellStyle = new Style(typeof(DataGridCell), Res("GridCell"));
         cellStyle.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding(nameof(StartupRow.Details))));
