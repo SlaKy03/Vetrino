@@ -56,10 +56,22 @@ internal static class HardwareReader
     public static DiskInfo ReadDisks()
     {
         var physical = ReadPhysicalDisks();
-        var volumes = DriveInfo.GetDrives()
-            .Where(d => d.DriveType == DriveType.Fixed && d.IsReady)
-            .Select(d => new Volume(d.Name, SafeLabel(d), d.DriveFormat, d.TotalSize, d.AvailableFreeSpace))
-            .ToList();
+        var volumes = new List<Volume>();
+        foreach (var drive in DriveInfo.GetDrives())
+        {
+            // A drive that goes away or cannot be read while it is listed is left out, not the whole list.
+            try
+            {
+                if (drive.DriveType == DriveType.Fixed && drive.IsReady)
+                {
+                    volumes.Add(new Volume(drive.Name, SafeLabel(drive), drive.DriveFormat, drive.TotalSize, drive.AvailableFreeSpace));
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+
         return new DiskInfo(physical, volumes);
     }
 
