@@ -21,6 +21,51 @@ public sealed class BackupStore
 
     public string Directory { get; }
 
+    /// <summary>Backups are kept at least this many days; older day folders may be removed from the Cleanup page.</summary>
+    public const int KeepDays = 7;
+
+    /// <summary>The day folders found, oldest first, with their size. Nothing when there are no backups yet.</summary>
+    public IReadOnlyList<BackupDay> Days()
+    {
+        if (!System.IO.Directory.Exists(Directory))
+        {
+            return [];
+        }
+
+        var options = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = false };
+        return
+        [
+            .. new DirectoryInfo(Directory).EnumerateDirectories("*", options)
+                .Where(d => !d.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                .Select(d => TryParseDay(d.Name, out var day) ? new BackupDay(d.FullName, day, SizeOf(d)) : null)
+                .OfType<BackupDay>()
+                .OrderBy(d => d.Day),
+        ];
+    }
+
+    /// <summary>True when backups of that day are older than <see cref="KeepDays"/>.</summary>
+    public bool IsOld(DateOnly day) =>
+        day.AddDays(KeepDays) < DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+
+    /// <summary>Removal of an old day folder, checked and logged like every other change.</summary>
+    public IChange RemoveDay(string folder) => new RemoveBackupDayChange(folder, this);
+
+    internal static bool TryParseDay(string name, out DateOnly day) =>
+        DateOnly.TryParseExact(name, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out day);
+
+    private static long SizeOf(DirectoryInfo folder)
+    {
+        var options = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        try
+        {
+            return folder.EnumerateFiles("*", options).Sum(f => f.Length);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return 0;
+        }
+    }
+
     /// <summary>
     /// Creates the day folder and returns a file path that does not exist yet.
     /// <paramref name="label"/> is made safe for a file name.
@@ -62,3 +107,6 @@ public sealed class BackupStore
         return safe.Length == 0 ? "item" : safe;
     }
 }
+
+/// <summary>One day folder of backups.</summary>
+public sealed record BackupDay(string Path, DateOnly Day, long Bytes);

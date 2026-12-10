@@ -59,7 +59,17 @@ public partial class RepairsPage : UserControl
             Grid.SetColumn(text, 1);
             text.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle"), TextWrapping = TextWrapping.Wrap });
             var description = info.IsSlow ? $"{info.Description} {Text.Get(TextKeys.RepairSlow)}" : info.Description;
-            text.Children.Add(Muted(description, new Thickness(0, 4, 0, 0)));
+
+            // Two lines at most, so every repair fits on one screen; the whole text is in the tooltip and is read
+            // by screen readers.
+            var summary = Muted(description, new Thickness(0, 4, 0, 0));
+            summary.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+            summary.LineHeight = 18;
+            summary.MaxHeight = 36;
+            summary.TextTrimming = TextTrimming.WordEllipsis;
+            summary.ToolTip = new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap, MaxWidth = 480 };
+            AutomationProperties.SetName(summary, description);
+            text.Children.Add(summary);
 
             if (info.Warning is { } warning)
             {

@@ -31,6 +31,12 @@ public sealed class SafeDeleter
     /// <summary>Deletion of a file or folder, with a zip backup.</summary>
     public IChange DeletePath(string path) => new DeletePathChange(path, _paths, _backups);
 
+    /// <summary>
+    /// Deletion of an item directly inside a cache that Windows fills again by itself (the Windows Update downloads),
+    /// without a backup. Anything outside the known caches is refused when it is checked.
+    /// </summary>
+    public IChange DeleteCacheItem(string path, string cacheFolder) => new DeleteCacheItemChange(path, cacheFolder, _paths);
+
     /// <summary>Deletion of a registry key and its subkeys, with a .reg backup.</summary>
     public IChange DeleteRegistryKey(string key) => new DeleteRegistryKeyChange(key, _keys, _registry, _backups);
 
