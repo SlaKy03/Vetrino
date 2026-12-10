@@ -1480,4 +1480,38 @@ Commands:
   <data name="Dashboard.MemoryDetail" xml:space="preserve">
     <value>{0}% in use · {1} available</value>
   </data>
+  <data name="Startup.Col.State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Startup.Col.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Startup.Col.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Startup.Col.Command" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="Startup.Type.Program" xml:space="preserve">
+    <value>Starts with Windows</value>
+  </data>
+  <data name="Startup.Type.Task" xml:space="preserve">
+    <value>Scheduled task</value>
+  </data>
+  <data name="Startup.FilterHint" xml:space="preserve">
+    <value>Filter by name or command</value>
+  </data>
+  <data name="Startup.SelectOne" xml:space="preserve">
+    <value>Select an item in the table to turn it off or on.</value>
+  </data>
+  <data name="Startup.NoMatch" xml:space="preserve">
+    <value>No item matches the filter.</value>
+  </data>
+  <data name="Startup.DoneFiltered" xml:space="preserve">
+    <value>{0} of {1} items.</value>
+    <comment>{0} = items shown, {1} = all items</comment>
+  </data>
+  <data name="Startup.SelectedFine" xml:space="preserve">
+    <value>Turning it off deletes nothing and can be undone at any time.</value>
+  </data>
 </root>

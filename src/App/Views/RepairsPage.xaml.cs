@@ -32,47 +32,61 @@ public partial class RepairsPage : UserControl
 
     internal void Attach(SessionState session) => _session = session;
 
+    // The repairs as tiles, two or three to a row: icon and title on top, what it does, then the two buttons
+    // at the bottom, so the whole list fits on one screen and every button sits in the same place.
     private void BuildCards()
     {
+        var tiles = new TilePanel { MinTileWidth = 300, Gap = 12 };
         foreach (var info in RepairCatalog.All)
         {
-            // Text on the left, the two buttons on the right: a card stays short and the list easy to scan.
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+            DockPanel.SetDock(buttons, Dock.Bottom);
+            buttons.Children.Add(MakeButton(info, ExecutionMode.Simulate, TextKeys.RepairsSimulate, "SecondaryButton"));
+            buttons.Children.Add(MakeButton(info, ExecutionMode.Apply, TextKeys.RepairsRun, "PrimaryButton"));
+
+            var icon = new TextBlock
+            {
+                Text = RepairIcons.Glyph(info.Id),
+                FontFamily = new System.Windows.Media.FontFamily(RepairIcons.FontFamily),
+                FontSize = 20,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 10, 0),
+            };
+            icon.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+
+            var title = new DockPanel();
+            title.Children.Add(icon);
+            title.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+
             var text = new StackPanel();
-            text.Children.Add(new TextBlock { Text = info.Title, Style = Res("CardTitle") });
-            text.Children.Add(Muted(info.Description, new Thickness(0, 4, 0, 0)));
+            text.Children.Add(title);
+            text.Children.Add(Muted(info.Description, new Thickness(0, 8, 0, 0)));
 
             if (info.Warning is { } warning)
             {
-                var block = Muted("! " + warning, new Thickness(0, 4, 0, 0));
+                var block = Muted("! " + warning, new Thickness(0, 6, 0, 0));
                 block.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
                 text.Children.Add(block);
             }
 
             if (info.IsSlow)
             {
-                text.Children.Add(Muted(Text.Get(TextKeys.RepairSlow), new Thickness(0, 4, 0, 0)));
+                text.Children.Add(Muted(Text.Get(TextKeys.RepairSlow), new Thickness(0, 6, 0, 0)));
             }
 
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            buttons.Children.Add(MakeButton(info, ExecutionMode.Simulate, TextKeys.RepairsSimulate, "SecondaryButton"));
-            buttons.Children.Add(MakeButton(info, ExecutionMode.Apply, TextKeys.RepairsRun, "PrimaryButton"));
+            var dock = new DockPanel { LastChildFill = true };
+            dock.Children.Add(buttons);
+            dock.Children.Add(text);
 
-            var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.Children.Add(text);
-            Grid.SetColumn(buttons, 1);
-            buttons.Margin = new Thickness(20, 0, 0, 0);
-            grid.Children.Add(buttons);
-
-            CardsPanel.Children.Add(new Border
+            tiles.Children.Add(new Border
             {
                 Style = Res("Card"),
-                Padding = new Thickness(20, 14, 20, 14),
-                Margin = new Thickness(0, 0, 0, 10),
-                Child = grid,
+                Padding = new Thickness(18, 14, 18, 14),
+                Child = dock,
             });
         }
+
+        CardsPanel.Children.Add(tiles);
     }
 
     private Button MakeButton(RepairInfo info, ExecutionMode mode, string textKey, string styleKey)

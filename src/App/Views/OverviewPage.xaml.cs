@@ -47,15 +47,8 @@ public partial class OverviewPage : UserControl
     {
         var icon = new TextBlock
         {
-            Text = id switch
-            {
-                RepairId.RestorePoint => "\uE777",
-                RepairId.TempFiles => "\uEA99",
-                RepairId.SystemFiles => "\uEA18",
-                RepairId.ComponentStore => "\uE7B8",
-                _ => "\uE90F",
-            },
-            FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+            Text = RepairIcons.Glyph(id),
+            FontFamily = new FontFamily(RepairIcons.FontFamily),
             FontSize = 18,
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(0, 0, 0, 4),
