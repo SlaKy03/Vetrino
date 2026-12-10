@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using Vetrino.Core.Safety.Protection;
 
 namespace Vetrino.Core.Tests.Safety;
@@ -51,6 +52,18 @@ public class ProtectedPathsTests
     [InlineData(@"C:\Users\Anna\AppData\Local\Vetrino\Backups\x.zip")]
     [InlineData(@"C:\System Volume Information")]
     [InlineData(@"D:\$Recycle.Bin\S-1-5-21\file")]
+    [InlineData(@"C:\Boot")]
+    [InlineData(@"C:\Boot\BCD")]
+    [InlineData(@"C:\bootmgr")]
+    [InlineData(@"C:\Recovery\WindowsRE\Winre.wim")]
+    [InlineData(@"D:\EFI\Microsoft\Boot")]
+    [InlineData(@"C:\pagefile.sys")]
+    [InlineData(@"C:\hiberfil.sys")]
+    [InlineData(@"C:\Config.Msi\1a2b.rbf")]
+    [InlineData(@"C:\Documents and Settings")]
+    [InlineData(@"D:\Profiles\Marco\NTUSER.DAT")]
+    [InlineData(@"D:\Profiles\Marco\ntuser.dat.LOG1")]
+    [InlineData(@"D:\Profiles\Marco\AppData\Local\Microsoft\Windows\UsrClass.dat")]
     public void ProtectedPaths_AreBlocked(string path)
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
@@ -71,6 +84,9 @@ public class ProtectedPathsTests
     [InlineData(@"C:\Users\Anna\AppData\Roaming\Old Vendor\settings.ini")]
     [InlineData(@"C:\Users\Anna\AppData\Local\Temp\tmp123.tmp")]
     [InlineData(@"D:\Old Stuff")]
+    [InlineData(@"D:\Old Stuff\Boot\splash.png")]
+    [InlineData(@"C:\Program Files\Old Vendor\Recovery")]
+    [InlineData(@"D:\Profiles\Marco\Old Vendor\notes-ntuser.txt")]
     public void LeftoverPaths_AreAllowed(string path)
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
@@ -136,5 +152,24 @@ public class ProtectedPathsTests
         }
 
         Assert.True(system.Check(Path.Combine(Path.GetTempPath(), "some-leftover"), out _).IsAllowed);
+    }
+
+    [Fact]
+    [SupportedOSPlatform("windows")]
+    public void RealSystem_ProtectsEveryRegisteredProfile()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+
+        var registered = ProfileList.Read();
+        var system = ProtectedPaths.ForSystem(Path.Combine(Path.GetTempPath(), "VetrinoData"));
+
+        Assert.NotNull(registered.ProfilesDirectory);
+        Assert.NotEmpty(registered.Profiles);
+        Assert.False(system.Check(registered.ProfilesDirectory, out _).IsAllowed);
+        foreach (var profile in registered.Profiles)
+        {
+            Assert.False(system.Check(profile, out _).IsAllowed, profile);
+            Assert.False(system.Check(Path.Combine(profile, "Documents", "file.txt"), out _).IsAllowed, profile);
+        }
     }
 }

@@ -12,8 +12,9 @@ namespace Vetrino.Core.Safety.Protection;
 /// folders): nothing inside can be deleted, apart from listed exceptions such as
 /// <c>Windows\Temp</c>.</item>
 /// </list>
-/// Drive roots and system folders such as <c>System Volume Information</c> are
-/// always protected.
+/// Drive roots, system folders such as <c>System Volume Information</c>, boot
+/// and recovery items at the root of a drive and registry hive files are always
+/// protected.
 /// </summary>
 public sealed class ProtectedPaths
 {
@@ -46,6 +47,23 @@ public sealed class ProtectedPaths
 
     /// <summary>Names that are protected wherever they appear.</summary>
     internal static readonly string[] SystemNames = ["System Volume Information", "$Recycle.Bin", "$WinREAgent"];
+
+    /// <summary>
+    /// Boot, recovery and paging items at the root of a drive: the item and
+    /// everything inside it are protected, on any drive.
+    /// </summary>
+    internal static readonly string[] DriveRootNames =
+    [
+        "Boot", "EFI", "Recovery", "bootmgr", "BOOTNXT", "BOOTSECT.BAK", "pagefile.sys",
+        "hiberfil.sys", "swapfile.sys", "Config.Msi", "Documents and Settings", "$SysReset",
+    ];
+
+    /// <summary>
+    /// Start of the names of registry hive files and their logs (<c>NTUSER.DAT</c>,
+    /// <c>ntuser.dat.LOG1</c>, <c>UsrClass.dat</c>...), protected wherever they are,
+    /// because a profile can live outside the usual folder.
+    /// </summary>
+    internal static readonly string[] HiveFilePrefixes = ["ntuser.", "UsrClass.dat"];
 
     private readonly List<string> _folders = [];
     private readonly List<string> _trees = [];
@@ -108,9 +126,23 @@ public sealed class ProtectedPaths
             return Blocked(TextKeys.SafetyReasonProtected, path);
         }
 
-        if (PathRules.Segments(path).FirstOrDefault(s => SystemNames.Contains(s, StringComparer.OrdinalIgnoreCase)) is { } system)
+        var segments = PathRules.Segments(path).ToList();
+        if (segments.FirstOrDefault(s => SystemNames.Contains(s, StringComparer.OrdinalIgnoreCase)) is { } system)
         {
             return Blocked(TextKeys.SafetyReasonInsideProtected, system);
+        }
+
+        if (DriveRootNames.Contains(segments[0], StringComparer.OrdinalIgnoreCase))
+        {
+            var rootItem = Path.Combine(path[..3], segments[0]);
+            return segments.Count == 1
+                ? Blocked(TextKeys.SafetyReasonProtected, rootItem)
+                : Blocked(TextKeys.SafetyReasonInsideProtected, rootItem);
+        }
+
+        if (HiveFilePrefixes.Any(prefix => segments[^1].StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+        {
+            return Blocked(TextKeys.SafetyReasonProtected, path);
         }
 
         foreach (var protectedPath in _folders.Concat(_trees))
