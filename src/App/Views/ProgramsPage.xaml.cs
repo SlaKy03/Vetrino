@@ -225,18 +225,18 @@ public partial class ProgramsPage : UserControl
                 Header = header,
                 Binding = new System.Windows.Data.Binding(path),
                 SortMemberPath = sortPath ?? path,
-                Width = width > 0 ? new DataGridLength(width) : new DataGridLength(1, DataGridLengthUnitType.Star),
+                Width = width > 0 ? new DataGridLength(width) : new DataGridLength.Auto,
             };
             grid.Columns.Add(column);
         }
 
-        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 0);
-        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 110);
-        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 170);
-        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 100);
-        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 80);
-        Column(Text.Get(TextKeys.ProgramsColType), nameof(ProgramRow.Type), width: 60);
-        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 130);
+        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 320);
+        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 130);
+        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 220);
+        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 110);
+        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 90);
+        Column(Text.Get(TextKeys.ProgramsColType), nameof(ProgramRow.Type), width: 70);
+        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 150);
 
         grid.SelectionChanged += (_, _) =>
         {

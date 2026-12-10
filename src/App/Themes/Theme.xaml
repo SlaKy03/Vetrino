@@ -277,7 +277,7 @@
     <Setter Property="RowStyle" Value="{StaticResource GridRow}" />
     <Setter Property="CellStyle" Value="{StaticResource GridCell}" />
     <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
-    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
     <Setter Property="EnableRowVirtualization" Value="False" />
     <Setter Property="Margin" Value="0,0,0,12" />
   </Style>
