@@ -182,10 +182,6 @@
   <!-- Status bar -->
   <Border Grid.Row="2" Background="{DynamicResource SidebarBrush}" Padding="16,4">
     <DockPanel>
-      <Button DockPanel.Dock="Right"
-              Content="{loc:Text Status.ShowLog}"
-              Style="{StaticResource StatusLinkButton}"
-              Click="OnShowLogClick" />
       <TextBlock x:Name="StatusBarText"
                  Text="{loc:Text Status.Ready}"
                  FontSize="12"

@@ -127,9 +127,7 @@ public partial class MainWindow : Window
         StatusBarText.Text = Text.Get(_session.Simulation ? TextKeys.StatusSimulating : TextKeys.StatusReady);
     }
 
-    private void OnShowLogClick(object sender, RoutedEventArgs e) => ActivityNav.IsChecked = true;
-
-    // Ctrl+1..6 open the pages in menu order, Ctrl+L the activity log, F5 reads the open page again.
+    // Ctrl+1..6 open the pages in menu order, F5 reads the open page again.
     private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         var ctrl = Keyboard.Modifiers == ModifierKeys.Control;
@@ -143,7 +141,7 @@ public partial class MainWindow : Window
                 Key.D3 => RepairsNav,
                 Key.D4 => StartupNav,
                 Key.D5 => ProgramsNav,
-                Key.D6 or Key.L => ActivityNav,
+                Key.D6 => ActivityNav,
                 _ => null,
             };
         }

@@ -1363,7 +1363,4 @@ Commands:
   <data name="Status.Simulating" xml:space="preserve">
     <value>Simulation is on: nothing will be changed</value>
   </data>
-  <data name="Status.ShowLog" xml:space="preserve">
-    <value>Show activity log (Ctrl+L)</value>
-  </data>
 </root>

@@ -87,6 +87,8 @@ jobs:
     # without a Windows PC. Nothing is read from the runner.
     runs-on: windows-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -111,3 +113,23 @@ jobs:
           path: screenshots/*.png
           if-no-files-found: error
           retention-days: 30
+
+      # The PNG files also go to a branch with nothing else on it, so they can be looked at without
+      # downloading the artifact. Each run replaces it. Skipped for pull requests from forks.
+      - name: Publish screenshots to a branch
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/shots"
+          rm -rf "$dir" && mkdir -p "$dir"
+          cp screenshots/*.png "$dir/"
+          echo "$GITHUB_SHA $GITHUB_REF" > "$dir/source.txt"
+          cd "$dir"
+          git init -q -b ci-screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Screenshots of $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots

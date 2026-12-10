@@ -46,7 +46,6 @@ public static partial class TextKeys
     public const string WindowMenu = "Window.Menu";
     public const string StatusReady = "Status.Ready";
     public const string StatusSimulating = "Status.Simulating";
-    public const string StatusShowLog = "Status.ShowLog";
 
     private static string[] LayoutKeys() =>
     [
@@ -69,7 +68,6 @@ public static partial class TextKeys
         WindowMenu,
         StatusReady,
         StatusSimulating,
-        StatusShowLog,
         DashboardComputer,
         DashboardWindows,
         DashboardBuild,
