@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Cleanup page: after a cleanup the page shows a summary (space removed, skipped and failed changes, or what a simulation would do) with an "Open in Activity" button, instead of a list of every file; the activity log keeps the full list.
+- Caution is shown in orange instead of yellow, easier to tell from green. Programs mark each risk level with its own shape (dot, triangle, cross) as well as its colour.
+
+### Added
+
+- Activity page: filters for the part of Vetrino a run came from (Cleanup, Repairs, Startup, Programs), "Only problems" (changes that failed or were refused) and a search in files, commands and errors. Changing the period reads the log again by itself.
+- Startup page: a Note column marks updaters, items Windows protects and items that cannot be changed, with the full note as a tooltip.
+
 ## [0.2.0] - not released yet
 
 ### Fixed

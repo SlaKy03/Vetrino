@@ -23,7 +23,9 @@ public static partial class TextKeys
     public const string CleanupNoBackup = "Cleanup.NoBackup";
     public const string CleanupSimulating = "Cleanup.Simulating";
     public const string CleanupRunning = "Cleanup.Running";
-    public const string CleanupSimulationDone = "Cleanup.SimulationDone";
+    public const string CleanupSimulationCount = "Cleanup.SimulationCount";
+    public const string CleanupResultHint = "Cleanup.ResultHint";
+    public const string CleanupOpenActivity = "Cleanup.OpenActivity";
     public const string CleanupDone = "Cleanup.Done";
     public const string CleanupCancelled = "Cleanup.Cancelled";
     public const string CleanupFailed = "Cleanup.Failed";
@@ -85,7 +87,9 @@ public static partial class TextKeys
         CleanupNoBackup,
         CleanupSimulating,
         CleanupRunning,
-        CleanupSimulationDone,
+        CleanupSimulationCount,
+        CleanupResultHint,
+        CleanupOpenActivity,
         CleanupDone,
         CleanupCancelled,
         CleanupFailed,

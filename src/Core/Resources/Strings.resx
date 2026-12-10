@@ -1580,8 +1580,15 @@ Commands:
   <data name="Cleanup.Running" xml:space="preserve">
     <value>Cleaning up…</value>
   </data>
-  <data name="Cleanup.SimulationDone" xml:space="preserve">
-    <value>Simulation finished: nothing was changed. The list below shows what the cleanup would do.</value>
+  <data name="Cleanup.SimulationCount" xml:space="preserve">
+    <value>Simulation finished: {0} changes would be made, {1} skipped. Nothing was changed.</value>
+    <comment>{0}, {1} = numbers of changes</comment>
+  </data>
+  <data name="Cleanup.ResultHint" xml:space="preserve">
+    <value>Every file, backup and error of this run is listed in the activity log.</value>
+  </data>
+  <data name="Cleanup.OpenActivity" xml:space="preserve">
+    <value>Open in Activity</value>
   </data>
   <data name="Cleanup.Done" xml:space="preserve">
     <value>Cleanup finished: {0} done, {1} skipped, {2} failed.</value>
@@ -1701,5 +1708,38 @@ Commands:
   </data>
   <data name="Startup.Col.Note" xml:space="preserve">
     <value>Note</value>
+  </data>
+  <data name="Activity.Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Activity.Category.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Activity.Category.Cleanup" xml:space="preserve">
+    <value>Cleanup</value>
+    <comment>Filter: cleanups and other deletions</comment>
+  </data>
+  <data name="Activity.Category.Repairs" xml:space="preserve">
+    <value>Repairs</value>
+  </data>
+  <data name="Activity.Category.Startup" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="Activity.Category.Programs" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="Activity.OnlyProblems" xml:space="preserve">
+    <value>Only problems</value>
+  </data>
+  <data name="Activity.SearchHint" xml:space="preserve">
+    <value>Search files, commands or errors</value>
+  </data>
+  <data name="Activity.DoneFiltered" xml:space="preserve">
+    <value>{0} of {1} runs in the last {2} days match the filter.</value>
+    <comment>{0} = runs shown, {1} = all runs, {2} = number of days</comment>
+  </data>
+  <data name="Activity.NoneFiltered" xml:space="preserve">
+    <value>No run of the last {0} days matches the filter.</value>
+    <comment>{0} = number of days</comment>
   </data>
 </root>

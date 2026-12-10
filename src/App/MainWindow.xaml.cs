@@ -7,6 +7,7 @@ using Vetrino.Core;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Safety.Logging;
 using Vetrino.Core.Settings;
 
 namespace Vetrino.App;
@@ -34,6 +35,7 @@ public partial class MainWindow : Window
         EventsView.Attach(_session);
         RepairsView.Attach(_session);
         CleanupView.Attach(_session);
+        CleanupView.ActivityRequested += OnCleanupActivityRequested;
         StartupView.Attach(_session);
         ProgramsView.Attach(_session);
 
@@ -229,6 +231,14 @@ public partial class MainWindow : Window
         // Show the Repairs page first, so the confirmation and the progress appear where the user expects them.
         RepairsNav.IsChecked = true;
         await RepairsView.StartAsync(RepairCatalog.Get(id), _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply);
+    }
+
+    // The Cleanup page shows a summary only; its files, backups and errors are in the activity log.
+    private async void OnCleanupActivityRequested(object? sender, EventArgs e)
+    {
+        ActivityNav.IsChecked = true;
+        ActivityView.ShowCategory(ActivityCategory.Cleanup);
+        await ActivityView.RefreshAsync();
     }
 
     private void OnNavChecked(object sender, RoutedEventArgs e)

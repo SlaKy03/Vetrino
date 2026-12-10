@@ -7,7 +7,6 @@ using Vetrino.App;
 using Vetrino.App.Views;
 using Vetrino.App.Theming;
 using Vetrino.Core.Localization;
-using Vetrino.Core.Overview;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Settings;
 
@@ -123,32 +122,13 @@ internal static class Program
     {
         var page = window.CleanupView;
         page.ShowScan(SampleData.Cleanup());
-        var report = SampleData.CleanupRun();
-        SectionCards.Fill(page.ResultPanel, new RepairsViewBuilder().Build([report]));
-        page.StatusText.Text = CleanupPage.Summary(report);
+        page.ShowResult(SampleData.CleanupRun(), SampleData.CleanupRemoved);
     }
 
     private static void FillActivity(MainWindow window)
     {
-        // A run with many files and long paths, the case that used to be hard to read.
-        var temp = @"C:\Users\Administrator\AppData\Local\Temp";
-        var backups = @"C:\Users\Administrator\AppData\Local\Vetrino\Backups\2026-12-10";
-        var rows = Enumerable.Range(1, 30)
-            .Select(i => new ViewRow(
-                $@"Delete file: {temp}\installer-cache-{i:D3}\setup-package-{i:D3}.log",
-                $@"Done. Backup saved to {backups}\090715-{i:D3}-setup-package-{i:D3}.log.zip",
-                RowLevel.Good))
-            .ToList();
-        rows.Add(new ViewRow($@"Delete file: {temp}\locked.tmp", "Failed. The file is in use by another process.", RowLevel.Warning));
-
-        var sections = new List<ViewSection>
-        {
-            new("10/12/2026 09:07 – Clean temporary files", rows),
-            new("09/12/2026 21:40 – Reset the network", [new ViewRow("Run command: ipconfig.exe /flushdns", "Done. Finished with exit code 0.", RowLevel.Good)]),
-        };
-
-        window.ActivityView.Result.ShowSections(sections);
-        window.ActivityView.StatusText.Text = Text.Format(TextKeys.ActivityDone, sections.Count, 30);
+        // A run with many files and long paths, the case that used to be hard to read, among a few short ones.
+        window.ActivityView.ShowEntries(SampleData.Activity(), 30);
     }
 
     private static void Save(MainWindow window, string path)

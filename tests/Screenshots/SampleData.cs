@@ -5,6 +5,7 @@ using Vetrino.Core.Programs;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Safety.Logging;
 using Vetrino.Core.Startup;
 
 namespace Vetrino.Screenshots;
@@ -88,14 +89,49 @@ internal static class SampleData
         new(CleanupArea.OldBackups, 52_428_800, 3),
     ]);
 
+    /// <summary>A finished cleanup of the temporary files and the Recycle Bin.</summary>
     public static RunReport CleanupRun() => new(
         "Cleanup",
-        ExecutionMode.Simulate,
+        ExecutionMode.Apply,
         [
-            new ChangeResult(ChangeKind.DeleteFolder, @"C:\Users\Ada\AppData\Local\Temp\setup-cache-2026", ChangeOutcome.Simulated, null),
-            new ChangeResult(ChangeKind.DeleteFile, @"C:\Users\Ada\AppData\Local\Temp\report-old.tmp", ChangeOutcome.Simulated, null),
-            new ChangeResult(ChangeKind.EmptyRecycleBin, "Recycle Bin", ChangeOutcome.Simulated, null),
+            new ChangeResult(ChangeKind.DeleteFolder, @"C:\Users\Ada\AppData\Local\Temp\setup-cache-2026", ChangeOutcome.Applied, null),
+            new ChangeResult(ChangeKind.DeleteFile, @"C:\Users\Ada\AppData\Local\Temp\report-old.tmp", ChangeOutcome.Applied, null),
+            new ChangeResult(ChangeKind.EmptyRecycleBin, "Recycle Bin", ChangeOutcome.Applied, null),
         ]);
+
+    /// <summary>Space the sample cleanup removed: the temporary files and the Recycle Bin of <see cref="Cleanup"/>.</summary>
+    public const long CleanupRemoved = 1_288_490_189 + 3_758_096_384;
+
+    /// <summary>The action log of a few days: a long cleanup with one file in use, a network reset, a startup item and an uninstall.</summary>
+    public static IReadOnlyList<ActionLogEntry> Activity()
+    {
+        var temp = @"C:\Users\Ada\AppData\Local\Temp";
+        var backups = @"C:\Users\Ada\AppData\Local\Vetrino\Backups\2026-12-08";
+        var cleanup = Now.AddHours(-1);
+        var entries = new List<ActionLogEntry>();
+        for (var i = 1; i <= 30; i++)
+        {
+            entries.Add(new(
+                cleanup, "cleanup", "Cleanup", ExecutionMode.Apply, ChangeKind.DeleteFile,
+                $@"{temp}\installer-cache-{i:D3}\setup-package-{i:D3}.log", ChangeOutcome.Applied,
+                $@"Backup saved to {backups}\213015-{i:D3}-setup-package-{i:D3}.log.zip"));
+        }
+
+        entries.Add(new(cleanup, "cleanup", "Cleanup", ExecutionMode.Apply, ChangeKind.DeleteFile, $@"{temp}\locked.tmp", ChangeOutcome.Failed, "The file is in use by another process."));
+        entries.Add(new(cleanup, "cleanup", "Cleanup", ExecutionMode.Apply, ChangeKind.EmptyRecycleBin, "Recycle Bin", ChangeOutcome.Applied, null));
+
+        var network = Now.AddDays(-1);
+        entries.Add(new(network, "network", RepairCatalog.Get(RepairId.Network).Title, ExecutionMode.Apply, ChangeKind.RunCommand, "ipconfig.exe /flushdns", ChangeOutcome.Applied, "Finished with exit code 0."));
+        entries.Add(new(network, "network", RepairCatalog.Get(RepairId.Network).Title, ExecutionMode.Apply, ChangeKind.RunCommand, "netsh.exe winsock reset", ChangeOutcome.Applied, "Finished with exit code 0."));
+
+        var startup = Now.AddDays(-2);
+        entries.Add(new(startup, "startup", "Turn off Contoso Updater", ExecutionMode.Apply, ChangeKind.DisableStartupItem, "Contoso Updater", ChangeOutcome.Applied, null));
+
+        var programs = Now.AddDays(-3);
+        entries.Add(new(programs, "uninstall", "Uninstall Fabrikam Toolbar", ExecutionMode.Simulate, ChangeKind.UninstallProgram, "Fabrikam Toolbar", ChangeOutcome.Simulated, null));
+
+        return [.. entries.OrderBy(e => e.Time)];
+    }
 
     public static EventDiagnosis Events() => EventAnalyzer.Analyze(EventReadResult(), Now, 30);
 
