@@ -10,8 +10,8 @@ customer's PC to understand in a few minutes what is wrong, fix common problems
 safely and leave a report of the work done.
 
 > **Status:** early development. [Release 0.1.0](https://github.com/SlaKy03/Vetrino/releases/tag/v0.1.0)
-> brings the PC overview with an HTML report; the event log diagnosis, the basic
-> repairs and the startup items are in `main` and will come in the next release.
+> brings the PC overview with an HTML report. Version 0.2.0 (in `main`, not released yet)
+> adds the event log diagnosis, the basic repairs, startup items, installed programs and cleanup.
 
 ## Planned for 1.0
 
