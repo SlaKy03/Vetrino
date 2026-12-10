@@ -1,3 +1,5 @@
+using Vetrino.Core.Safety;
+
 namespace Vetrino.Core.Settings;
 
 /// <summary>
@@ -6,8 +8,8 @@ namespace Vetrino.Core.Settings;
 /// </summary>
 public static class ThemeSetting
 {
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vetrino", "theme.txt");
+    /// <summary>In the same folder as the logs and backups, which also works when the profile has no local app data.</summary>
+    public static string DefaultPath => Path.Combine(SafetyServices.DefaultDataDirectory, "theme.txt");
 
     public static ThemeChoice Load(string? path = null)
     {

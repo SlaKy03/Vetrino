@@ -1,19 +1,19 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Catppuccin Mocha. Error-soft is a 15% mix of red into base. -->
+  <!-- Catppuccin Mocha with the Mauve accent. Error-soft is a 15% mix of red into base. -->
   <SolidColorBrush x:Key="WindowBrush" Color="#181825" />
   <SolidColorBrush x:Key="SidebarBrush" Color="#11111B" />
   <SolidColorBrush x:Key="SidebarTextBrush" Color="#BAC2DE" />
   <SolidColorBrush x:Key="SidebarMutedBrush" Color="#A6ADC8" />
   <SolidColorBrush x:Key="SidebarTitleBrush" Color="#CDD6F4" />
   <SolidColorBrush x:Key="SidebarHoverBrush" Color="#181825" />
-  <SolidColorBrush x:Key="SidebarActiveBrush" Color="#313244" />
+  <SolidColorBrush x:Key="SidebarActiveBrush" Color="#2D273C" />
   <SolidColorBrush x:Key="CardBrush" Color="#1E1E2E" />
   <SolidColorBrush x:Key="CardBorderBrush" Color="#313244" />
   <SolidColorBrush x:Key="TextBrush" Color="#CDD6F4" />
   <SolidColorBrush x:Key="MutedTextBrush" Color="#A6ADC8" />
-  <SolidColorBrush x:Key="AccentBrush" Color="#89B4FA" />
-  <SolidColorBrush x:Key="AccentHoverBrush" Color="#B4BEFE" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#CBA6F7" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#D8B9F9" />
   <SolidColorBrush x:Key="OnAccentBrush" Color="#11111B" />
   <SolidColorBrush x:Key="SecondaryBrush" Color="#1E1E2E" />
   <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#313244" />

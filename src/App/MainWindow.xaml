@@ -11,8 +11,61 @@
         FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen"
         SourceInitialized="OnSourceInitialized"
+        Loaded="OnLoaded"
+        StateChanged="OnStateChanged"
         Closing="OnClosing">
-  <Grid>
+  <!-- The window draws its own title bar; Windows still handles moving, resizing and snapping. -->
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="40"
+                  ResizeBorderThickness="6"
+                  GlassFrameThickness="0"
+                  CornerRadius="0"
+                  UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+  <Grid x:Name="RootGrid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="40" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Title bar: name and version over the sidebar, window buttons on the right -->
+    <Grid Grid.Row="0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="220" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
+          <TextBlock Text="Vetrino" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
+          <TextBlock x:Name="VersionText"
+                     FontSize="12"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource SidebarMutedBrush}"
+                     Margin="10,1,0,0" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Background="{DynamicResource WindowBrush}">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="MinimizeButton"
+                  Style="{StaticResource CaptionButton}"
+                  Content="&#xE921;"
+                  AutomationProperties.Name="{loc:Text Window.Minimize}"
+                  Click="OnMinimizeClick" />
+          <Button x:Name="MaximizeButton"
+                  Style="{StaticResource CaptionButton}"
+                  Content="&#xE922;"
+                  AutomationProperties.Name="{loc:Text Window.Maximize}"
+                  Click="OnMaximizeClick" />
+          <Button x:Name="CloseButton"
+                  Style="{StaticResource CaptionCloseButton}"
+                  Content="&#xE8BB;"
+                  AutomationProperties.Name="{loc:Text Window.Close}"
+                  Click="OnCloseClick" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+  <Grid Grid.Row="1">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="220" />
       <ColumnDefinition Width="*" />
@@ -21,14 +74,6 @@
     <!-- Sidebar -->
     <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}">
       <DockPanel Margin="16">
-        <StackPanel DockPanel.Dock="Top" Margin="6,8,0,24">
-          <TextBlock Text="Vetrino" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
-          <TextBlock x:Name="VersionText"
-                     FontSize="12"
-                     Foreground="{DynamicResource SidebarMutedBrush}"
-                     Margin="0,2,0,0" />
-        </StackPanel>
-
         <TextBlock DockPanel.Dock="Bottom"
                    Text="{loc:Text App.Tagline}"
                    FontSize="11"
@@ -63,28 +108,36 @@
         </StackPanel>
 
         <StackPanel>
+          <TextBlock Text="{loc:Text Nav.GroupDiagnose}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="OverviewNav"
+                       Tag="&#xE80F;"
                        Content="{loc:Text Nav.Overview}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        IsChecked="True"
                        Checked="OnNavChecked" />
           <RadioButton x:Name="EventsNav"
+                       Tag="&#xE9D9;"
                        Content="{loc:Text Nav.Events}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <TextBlock Text="{loc:Text Nav.GroupFix}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="RepairsNav"
+                       Tag="&#xE713;"
                        Content="{loc:Text Nav.Repairs}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
           <RadioButton x:Name="StartupNav"
+                       Tag="&#xE7E8;"
                        Content="{loc:Text Nav.Startup}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <TextBlock Text="{loc:Text Nav.GroupHistory}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="ActivityNav"
+                       Tag="&#xE81C;"
                        Content="{loc:Text Nav.Activity}"
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
@@ -94,12 +147,13 @@
     </Border>
 
     <!-- Pages: all stay alive so results are kept when switching -->
-    <Grid Grid.Column="1" Margin="32,28,32,24">
+    <Grid Grid.Column="1" Margin="32,20,32,20">
       <views:OverviewPage x:Name="OverviewView" />
       <views:EventsPage x:Name="EventsView" Visibility="Collapsed" />
       <views:RepairsPage x:Name="RepairsView" Visibility="Collapsed" />
       <views:StartupPage x:Name="StartupView" Visibility="Collapsed" />
       <views:ActivityPage x:Name="ActivityView" Visibility="Collapsed" />
     </Grid>
+  </Grid>
   </Grid>
 </Window>

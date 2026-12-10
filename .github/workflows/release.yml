@@ -46,8 +46,9 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Item publish/Vetrino.exe).VersionInfo.ProductVersion -replace '\+.*$', ''
-          if ("v$version" -ne "${{ github.ref_name }}") {
-            throw "Tag ${{ github.ref_name }} does not match the exe version v$version."
+          # The tag is read from the environment, never pasted into the script text.
+          if ("v$version" -ne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME does not match the exe version v$version."
           }
 
       - name: Compute SHA-256
@@ -62,7 +63,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:GITHUB_REF_NAME
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag publish/Vetrino.exe publish/Vetrino.exe.sha256 --clobber

@@ -5,9 +5,6 @@
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
@@ -16,65 +13,79 @@
       <TextBlock Text="{loc:Text Repairs.Intro}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
     </StackPanel>
 
-    <!-- Shown only when Vetrino does not run as administrator -->
-    <Border x:Name="AdminBanner"
-            Grid.Row="1"
-            Style="{StaticResource Card}"
-            BorderBrush="{DynamicResource WarningBrush}"
-            Padding="16,12"
-            Margin="0,16,0,0">
-      <DockPanel>
-        <Button x:Name="RestartButton"
-                DockPanel.Dock="Right"
-                Content="{loc:Text Repairs.RestartAdmin}"
-                Style="{StaticResource SecondaryButton}"
-                Margin="16,0,0,0"
-                Click="OnRestartClick" />
-        <TextBlock Text="{loc:Text Repairs.NeedsAdmin}" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
-      </DockPanel>
-    </Border>
-
-    <TextBlock x:Name="StatusText"
-               Grid.Row="2"
-               AutomationProperties.LiveSetting="Polite"
-               Style="{StaticResource MutedText}"
-               Margin="0,12,0,0"
-               MinHeight="18" />
-
-    <!-- Output of the commands while they run -->
-    <Border x:Name="OutputCard"
-            Grid.Row="3"
-            Style="{StaticResource Card}"
-            Padding="16,12"
-            Margin="0,8,0,0"
-            Visibility="Collapsed">
-      <StackPanel>
-        <TextBlock Text="{loc:Text Repairs.OutputTitle}" Style="{StaticResource CardTitle}" />
-        <ProgressBar x:Name="Progress"
-                     IsIndeterminate="True"
-                     Height="4"
-                     Margin="0,8,0,0"
-                     Visibility="Collapsed"
-                     AutomationProperties.Name="{loc:Text State.Working}" />
-        <TextBox x:Name="OutputBox"
-                 IsReadOnly="True"
-                 TextWrapping="Wrap"
-                 VerticalScrollBarVisibility="Auto"
-                 FontFamily="Consolas"
-                 FontSize="12"
-                 Height="140"
-                 Padding="8"
-                 Margin="0,8,0,0"
-                 Background="{DynamicResource WindowBrush}"
-                 Foreground="{DynamicResource TextBrush}"
-                 BorderBrush="{DynamicResource CardBorderBrush}"
-                 AutomationProperties.Name="{loc:Text Repairs.OutputTitle}" />
-      </StackPanel>
-    </Border>
-
-    <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+    <!-- The whole page scrolls as one: banner, progress, result, output and the list of repairs -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
       <StackPanel Margin="0,0,12,0">
+
+        <!-- Shown only when Vetrino does not run as administrator -->
+        <Border x:Name="AdminBanner"
+                Style="{StaticResource Card}"
+                BorderBrush="{DynamicResource WarningBrush}"
+                Padding="16,12"
+                Margin="0,0,0,12">
+          <DockPanel>
+            <Button x:Name="RestartButton"
+                    DockPanel.Dock="Right"
+                    Content="{loc:Text Repairs.RestartAdmin}"
+                    Style="{StaticResource SecondaryButton}"
+                    Margin="16,0,0,0"
+                    Click="OnRestartClick" />
+            <TextBlock Text="{loc:Text Repairs.NeedsAdmin}" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+
+        <!-- One line that says what is going on or how the last repair ended; empty until something happens -->
+        <TextBlock x:Name="StatusText"
+                   AutomationProperties.LiveSetting="Polite"
+                   Style="{StaticResource MutedText}"
+                   Margin="0,0,0,12" />
+
+        <!-- Only while a repair runs: progress and the last lines the commands wrote -->
+        <Border x:Name="RunningCard"
+                Style="{StaticResource Card}"
+                Padding="16,12"
+                Margin="0,0,0,12"
+                Visibility="Collapsed">
+          <StackPanel>
+            <ProgressBar IsIndeterminate="True"
+                         Height="4"
+                         AutomationProperties.Name="{loc:Text State.Working}" />
+            <TextBlock x:Name="LiveOutput"
+                       FontFamily="Consolas"
+                       FontSize="12"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       Margin="0,10,0,0" />
+          </StackPanel>
+        </Border>
+
+        <!-- Result of the last repair, one card -->
         <StackPanel x:Name="ResultPanel" />
+
+        <!-- Full output of the commands, folded away until it is asked for; only after a repair has run -->
+        <Border x:Name="OutputCard"
+                Style="{StaticResource Card}"
+                Padding="20,12"
+                Margin="0,0,0,12"
+                Visibility="Collapsed">
+          <Expander x:Name="OutputExpander" Style="{StaticResource SectionExpander}">
+            <TextBox x:Name="OutputBox"
+                     IsReadOnly="True"
+                     TextWrapping="Wrap"
+                     FontFamily="Consolas"
+                     FontSize="12"
+                     Padding="8"
+                     Margin="0,10,0,0"
+                     Background="{DynamicResource WindowBrush}"
+                     Foreground="{DynamicResource TextBrush}"
+                     BorderBrush="{DynamicResource CardBorderBrush}"
+                     AutomationProperties.Name="{loc:Text Repairs.OutputTitle}" />
+          </Expander>
+        </Border>
+
+        <TextBlock Text="{loc:Text Repairs.Available}"
+                   Style="{StaticResource CardTitle}"
+                   Margin="0,4,0,10" />
         <StackPanel x:Name="CardsPanel" />
       </StackPanel>
     </ScrollViewer>

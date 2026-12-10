@@ -90,6 +90,63 @@ Commands:
   <data name="Safety.Reason.NotFound" xml:space="preserve">
     <value>It does not exist.</value>
   </data>
+  <data name="Safety.Reason.CheckFailed" xml:space="preserve">
+    <value>It could not be checked, so it is left alone: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Safety.Reason.ChangedSinceBackup" xml:space="preserve">
+    <value>{0} changed after the backup was made, so it was left in place with whatever it still holds.</value>
+    <comment>{0} = path</comment>
+  </data>
+  <data name="Safety.Reason.ThroughLink" xml:space="preserve">
+    <value>It is reached through the link {0}, so where it really is cannot be checked. Use its real path instead.</value>
+    <comment>{0} = path of the folder link or junction</comment>
+  </data>
+  <data name="Safety.Reason.NetworkDrive" xml:space="preserve">
+    <value>{0} is a network drive. Only files on this PC can be deleted.</value>
+    <comment>{0} = drive, for example Z:\</comment>
+  </data>
+  <data name="Safety.Kind.StopService" xml:space="preserve">
+    <value>Stop service</value>
+  </data>
+  <data name="Safety.Kind.StartService" xml:space="preserve">
+    <value>Start service</value>
+  </data>
+  <data name="Repair.Service.Missing" xml:space="preserve">
+    <value>The service {0} does not exist on this PC.</value>
+    <comment>{0} = service name, for example wuauserv</comment>
+  </data>
+  <data name="Repair.Service.Disabled" xml:space="preserve">
+    <value>{0} is disabled, so it is not started. If it should run, turn it back on in Services (services.msc).</value>
+    <comment>{0} = service name</comment>
+  </data>
+  <data name="Repair.Service.AlreadyStopped" xml:space="preserve">
+    <value>It was not running.</value>
+  </data>
+  <data name="Repair.Service.AlreadyRunning" xml:space="preserve">
+    <value>It was already running.</value>
+  </data>
+  <data name="Repair.Service.Stopped" xml:space="preserve">
+    <value>Stopped.</value>
+  </data>
+  <data name="Repair.Service.Started" xml:space="preserve">
+    <value>Started.</value>
+  </data>
+  <data name="Repair.Service.StopTimeout" xml:space="preserve">
+    <value>{0} did not stop within {1} seconds.</value>
+    <comment>{0} = service name, {1} = number of seconds</comment>
+  </data>
+  <data name="Repair.Service.StartTimeout" xml:space="preserve">
+    <value>{0} did not start within {1} seconds.</value>
+    <comment>{0} = service name, {1} = number of seconds</comment>
+  </data>
+  <data name="Repair.Command.RestartNeeded" xml:space="preserve">
+    <value>Restart Windows to finish.</value>
+  </data>
+  <data name="Repair.Service.Refused" xml:space="preserve">
+    <value>Windows refused to change {0}: {1}</value>
+    <comment>{0} = service name, {1} = reason given by Windows</comment>
+  </data>
   <data name="Safety.Kind.DeleteFile" xml:space="preserve">
     <value>Delete file</value>
   </data>
@@ -1117,5 +1174,136 @@ Commands:
   </data>
   <data name="Confirm.Cancel" xml:space="preserve">
     <value>Cancel</value>
+  </data>
+  <data name="Summary.Attention" xml:space="preserve">
+    <value>{0} need attention</value>
+    <comment>{0} = number of rows that need attention</comment>
+  </data>
+  <data name="Summary.Fine" xml:space="preserve">
+    <value>{0} OK</value>
+    <comment>{0} = number of rows that are fine</comment>
+  </data>
+  <data name="Summary.Items" xml:space="preserve">
+    <value>{0} items</value>
+    <comment>{0} = number of rows</comment>
+  </data>
+  <data name="Section.Header" xml:space="preserve">
+    <value>{0} ({1} items)</value>
+    <comment>{0} = title of a group, {1} = number of rows in it</comment>
+  </data>
+  <data name="Section.HeaderAttention" xml:space="preserve">
+    <value>{0} ({1} items, {2} need attention)</value>
+    <comment>{0} = title of a group, {1} = rows, {2} = rows that need attention</comment>
+  </data>
+  <data name="Repairs.OutputFull" xml:space="preserve">
+    <value>Command output ({0} lines)</value>
+    <comment>{0} = number of lines</comment>
+  </data>
+  <data name="Repairs.Available" xml:space="preserve">
+    <value>Available repairs</value>
+  </data>
+  <data name="Nav.GroupDiagnose" xml:space="preserve">
+    <value>DIAGNOSE</value>
+  </data>
+  <data name="Nav.GroupFix" xml:space="preserve">
+    <value>REPAIR</value>
+  </data>
+  <data name="Nav.GroupHistory" xml:space="preserve">
+    <value>HISTORY</value>
+  </data>
+  <data name="Dashboard.Computer" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="Dashboard.Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="Dashboard.Build" xml:space="preserve">
+    <value>Build {0}</value>
+    <comment>{0} = Windows build number</comment>
+  </data>
+  <data name="Dashboard.Uptime" xml:space="preserve">
+    <value>Uptime</value>
+  </data>
+  <data name="Dashboard.UptimeDays" xml:space="preserve">
+    <value>{0} d {1} h</value>
+    <comment>{0} = days, {1} = hours</comment>
+  </data>
+  <data name="Dashboard.UptimeHours" xml:space="preserve">
+    <value>{0} h {1} min</value>
+    <comment>{0} = hours, {1} = minutes</comment>
+  </data>
+  <data name="Dashboard.LastBoot" xml:space="preserve">
+    <value>Last boot {0}</value>
+    <comment>{0} = date and time</comment>
+  </data>
+  <data name="Dashboard.Security" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="Dashboard.SecurityAllOk" xml:space="preserve">
+    <value>All checks OK</value>
+  </data>
+  <data name="Dashboard.SecurityAttention" xml:space="preserve">
+    <value>{0} need attention</value>
+    <comment>{0} = number of checks</comment>
+  </data>
+  <data name="Dashboard.SecurityDetail" xml:space="preserve">
+    <value>{0} of {1} checks OK</value>
+    <comment>{0} = checks that are fine, {1} = all checks</comment>
+  </data>
+  <data name="Dashboard.Disk" xml:space="preserve">
+    <value>System disk ({0})</value>
+    <comment>{0} = drive letter, for example C:</comment>
+  </data>
+  <data name="Dashboard.DiskFree" xml:space="preserve">
+    <value>{0} free</value>
+    <comment>{0} = size</comment>
+  </data>
+  <data name="Dashboard.DiskDetail" xml:space="preserve">
+    <value>of {0} · {1}% used</value>
+    <comment>{0} = size of the disk, {1} = percent</comment>
+  </data>
+  <data name="Dashboard.Startup" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="Dashboard.StartupCount" xml:space="preserve">
+    <value>{0} item(s)</value>
+    <comment>{0} = number of items</comment>
+  </data>
+  <data name="Dashboard.StartupEnabled" xml:space="preserve">
+    <value>{0} enabled</value>
+    <comment>{0} = number of items that start</comment>
+  </data>
+  <data name="Dashboard.MemoryChart" xml:space="preserve">
+    <value>Memory in use, last minute</value>
+  </data>
+  <data name="Dashboard.MemoryLive" xml:space="preserve">
+    <value>{0}% in use · {1} of {2}</value>
+    <comment>{0} = percent, {1} = used, {2} = total</comment>
+  </data>
+  <data name="Dashboard.CpuChart" xml:space="preserve">
+    <value>Processor use, last minute</value>
+  </data>
+  <data name="Dashboard.CpuLive" xml:space="preserve">
+    <value>{0}%</value>
+    <comment>{0} = percent</comment>
+  </data>
+  <data name="Dashboard.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Dashboard.ChartName" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>{0} = what the chart shows, {1} = the latest value</comment>
+  </data>
+  <data name="Window.Minimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="Window.Maximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="Window.Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Window.Close" xml:space="preserve">
+    <value>Close</value>
   </data>
 </root>

@@ -9,6 +9,12 @@ namespace Vetrino.Core.Repairs;
 /// <param name="SuccessCodes">Exit codes that mean success. Default: only 0.</param>
 public sealed record CommandSpec(string Program, string Arguments, IReadOnlyList<int>? SuccessCodes = null)
 {
+    /// <summary>
+    /// ERROR_SUCCESS_REBOOT_REQUIRED: the work is done, but Windows must restart to finish it.
+    /// DISM uses it; it is a success only for the tools that list it.
+    /// </summary>
+    public const int RestartRequired = 3010;
+
     /// <summary>The command as the user reads it, for the confirmation list and the log.</summary>
     public string DisplayText => $"{Program} {Arguments}".Trim();
 

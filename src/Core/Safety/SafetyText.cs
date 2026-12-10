@@ -11,6 +11,8 @@ public static class SafetyText
         ChangeKind.DeleteFolder => TextKeys.SafetyKindDeleteFolder,
         ChangeKind.DeleteRegistryKey => TextKeys.SafetyKindDeleteRegistryKey,
         ChangeKind.RunCommand => TextKeys.SafetyKindRunCommand,
+        ChangeKind.StopService => TextKeys.SafetyKindStopService,
+        ChangeKind.StartService => TextKeys.SafetyKindStartService,
         ChangeKind.RenameFolder => TextKeys.SafetyKindRenameFolder,
         ChangeKind.CreateRestorePoint => TextKeys.SafetyKindCreateRestorePoint,
         ChangeKind.DisableStartupItem => TextKeys.SafetyKindDisableStartupItem,

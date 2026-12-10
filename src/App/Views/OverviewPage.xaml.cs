@@ -12,11 +12,14 @@ namespace Vetrino.App.Views;
 /// <summary>PC overview page: examines the PC in the background and saves the HTML report.</summary>
 public partial class OverviewPage : UserControl
 {
+    private readonly LiveCards _live = new();
     private SessionState _session = new();
 
     public OverviewPage()
     {
         InitializeComponent();
+        Loaded += (_, _) => _live.Start();
+        Unloaded += (_, _) => _live.Stop();
         Result.ShowEmpty(Text.Get(TextKeys.OverviewEmpty));
 
         foreach (var id in QuickActions.All)
@@ -38,8 +41,16 @@ public partial class OverviewPage : UserControl
 
     internal void Attach(SessionState session) => _session = session;
 
-    private async void OnScanClick(object? sender, EventArgs e)
+    private async void OnScanClick(object? sender, EventArgs e) => await RefreshAsync();
+
+    /// <summary>Examines the PC in the background and shows the dashboard. Also used when the window opens.</summary>
+    internal async Task RefreshAsync()
     {
+        if (!ScanButton.IsEnabled)
+        {
+            return;
+        }
+
         ScanButton.IsEnabled = false;
         SaveButton.IsEnabled = false;
         StatusText.Text = string.Empty;
@@ -50,11 +61,7 @@ public partial class OverviewPage : UserControl
             // The scan runs on a worker thread, so the window never freezes.
             var overview = await Task.Run(() => OverviewCollector.Collect(OverviewSources.CreateDefault()));
             _session.Overview = overview;
-            var sections = new OverviewViewBuilder().Build(overview);
-            Result.ShowSections(sections);
-
-            var attention = sections.Sum(s => s.Rows.Count(r => r.Level == RowLevel.Warning));
-            StatusText.Text = Text.Format(TextKeys.OverviewDone, attention);
+            ShowOverview(overview);
             SaveButton.IsEnabled = true;
         }
         catch (Exception ex)
@@ -67,6 +74,29 @@ public partial class OverviewPage : UserControl
             ScanButton.IsEnabled = true;
         }
     }
+
+    /// <summary>Draws the dashboard and the detailed list. Also used by the screenshots, with a PC made up for them.</summary>
+    internal void ShowOverview(PcOverview overview)
+    {
+        var sections = new OverviewViewBuilder().Build(overview);
+        var details = new StackPanel();
+        SectionCards.Fill(details, sections);
+
+        var heading = new TextBlock
+        {
+            Text = Text.Get(TextKeys.DashboardDetails),
+            Style = (Style)Application.Current.FindResource("CardTitle"),
+            Margin = new Thickness(0, 4, 0, 10),
+        };
+
+        Result.ShowElements([DashboardCards.BuildTiles(new DashboardBuilder().Build(overview)), _live.Root, heading, details]);
+
+        var attention = sections.Sum(s => s.Rows.Count(r => r.Level == RowLevel.Warning));
+        StatusText.Text = Text.Format(TextKeys.OverviewDone, attention);
+    }
+
+    /// <summary>Takes one reading for the live charts. Used by the screenshots.</summary>
+    internal void SampleLive() => _live.Sample();
 
     private void OnSaveClick(object sender, RoutedEventArgs e)
     {

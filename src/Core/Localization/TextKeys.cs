@@ -130,6 +130,22 @@ public static partial class TextKeys
     public const string SafetyReasonContainsProtected = "Safety.Reason.ContainsProtected";
     public const string SafetyReasonInsideProtected = "Safety.Reason.InsideProtected";
     public const string SafetyReasonNotFound = "Safety.Reason.NotFound";
+    public const string SafetyReasonCheckFailed = "Safety.Reason.CheckFailed";
+    public const string SafetyReasonChangedSinceBackup = "Safety.Reason.ChangedSinceBackup";
+    public const string SafetyReasonThroughLink = "Safety.Reason.ThroughLink";
+    public const string SafetyReasonNetworkDrive = "Safety.Reason.NetworkDrive";
+    public const string SafetyKindStopService = "Safety.Kind.StopService";
+    public const string SafetyKindStartService = "Safety.Kind.StartService";
+    public const string RepairServiceMissing = "Repair.Service.Missing";
+    public const string RepairServiceDisabled = "Repair.Service.Disabled";
+    public const string RepairServiceAlreadyStopped = "Repair.Service.AlreadyStopped";
+    public const string RepairServiceAlreadyRunning = "Repair.Service.AlreadyRunning";
+    public const string RepairServiceStopped = "Repair.Service.Stopped";
+    public const string RepairServiceStarted = "Repair.Service.Started";
+    public const string RepairServiceStopTimeout = "Repair.Service.StopTimeout";
+    public const string RepairServiceStartTimeout = "Repair.Service.StartTimeout";
+    public const string RepairServiceRefused = "Repair.Service.Refused";
+    public const string RepairCommandRestartNeeded = "Repair.Command.RestartNeeded";
     public const string SafetyKindDeleteFile = "Safety.Kind.DeleteFile";
     public const string SafetyKindDeleteFolder = "Safety.Kind.DeleteFolder";
     public const string SafetyKindDeleteRegistryKey = "Safety.Kind.DeleteRegistryKey";
@@ -296,6 +312,22 @@ public static partial class TextKeys
         SafetyReasonContainsProtected,
         SafetyReasonInsideProtected,
         SafetyReasonNotFound,
+        SafetyReasonCheckFailed,
+        SafetyReasonChangedSinceBackup,
+        SafetyReasonThroughLink,
+        SafetyReasonNetworkDrive,
+        SafetyKindStopService,
+        SafetyKindStartService,
+        RepairServiceMissing,
+        RepairServiceDisabled,
+        RepairServiceAlreadyStopped,
+        RepairServiceAlreadyRunning,
+        RepairServiceStopped,
+        RepairServiceStarted,
+        RepairServiceStopTimeout,
+        RepairServiceStartTimeout,
+        RepairServiceRefused,
+        RepairCommandRestartNeeded,
         SafetyKindDeleteFile,
         SafetyKindDeleteFolder,
         SafetyKindDeleteRegistryKey,
@@ -385,6 +417,7 @@ public static partial class TextKeys
         .. RepairKeys(),
         .. ActivityKeys(),
         .. StartupKeys(),
+        .. LayoutKeys(),
         .. ProgramKeys(),
     ];
 }
