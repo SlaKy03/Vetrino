@@ -54,25 +54,6 @@
                  AutomationProperties.Name="{loc:Text Programs.FilterHint}"
                  ToolTip="{loc:Text Programs.FilterHint}"
                  TextChanged="OnFilterChanged" />
-        <TextBlock x:Name="ModeLabel"
-                   Text="{loc:Text Programs.ModeLabel}"
-                   VerticalAlignment="Center"
-                   Foreground="{DynamicResource MutedTextBrush}"
-                   Margin="0,0,8,6" />
-        <StackPanel Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    Margin="0,0,0,6"
-                    AutomationProperties.LabeledBy="{Binding ElementName=ModeLabel}">
-          <RadioButton x:Name="ApplyMode"
-                       Content="{loc:Text Programs.ModeApply}"
-                       Style="{StaticResource SegmentButton}"
-                       GroupName="ProgramsMode"
-                       IsChecked="True" />
-          <RadioButton x:Name="SimulateMode"
-                       Content="{loc:Text Programs.SimulateOnly}"
-                       Style="{StaticResource SegmentButton}"
-                       GroupName="ProgramsMode" />
-        </StackPanel>
       </WrapPanel>
     </Border>
 

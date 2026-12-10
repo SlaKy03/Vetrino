@@ -41,6 +41,12 @@ public static partial class TextKeys
     public const string WindowMaximize = "Window.Maximize";
     public const string WindowRestore = "Window.Restore";
     public const string WindowClose = "Window.Close";
+    public const string WindowSimulation = "Window.Simulation";
+    public const string WindowSimulationTip = "Window.SimulationTip";
+    public const string WindowMenu = "Window.Menu";
+    public const string StatusReady = "Status.Ready";
+    public const string StatusSimulating = "Status.Simulating";
+    public const string StatusShowLog = "Status.ShowLog";
 
     private static string[] LayoutKeys() =>
     [
@@ -58,6 +64,12 @@ public static partial class TextKeys
         WindowMaximize,
         WindowRestore,
         WindowClose,
+        WindowSimulation,
+        WindowSimulationTip,
+        WindowMenu,
+        StatusReady,
+        StatusSimulating,
+        StatusShowLog,
         DashboardComputer,
         DashboardWindows,
         DashboardBuild,

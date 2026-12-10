@@ -1348,4 +1348,22 @@ Commands:
   <data name="Window.Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="Window.Simulation" xml:space="preserve">
+    <value>Simulation</value>
+  </data>
+  <data name="Window.SimulationTip" xml:space="preserve">
+    <value>When on, nothing is changed: every action only shows what it would do.</value>
+  </data>
+  <data name="Window.Menu" xml:space="preserve">
+    <value>Collapse or expand the menu</value>
+  </data>
+  <data name="Status.Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Status.Simulating" xml:space="preserve">
+    <value>Simulation is on: nothing will be changed</value>
+  </data>
+  <data name="Status.ShowLog" xml:space="preserve">
+    <value>Show activity log (Ctrl+L)</value>
+  </data>
 </root>

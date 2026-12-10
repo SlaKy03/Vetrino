@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using Vetrino.App.Theming;
 using Vetrino.Core;
 using Vetrino.Core.Localization;
@@ -100,6 +102,70 @@ public partial class MainWindow : Window
         }
     }
 
+    private bool _menuCollapsed;
+
+    // The collapsed menu keeps only the icons: group titles, theme choice and tagline are hidden, the
+    // page names are clipped by the narrow column.
+    private void OnMenuClick(object sender, RoutedEventArgs e)
+    {
+        _menuCollapsed = !_menuCollapsed;
+        var width = new GridLength(_menuCollapsed ? 64 : 220);
+        SideColumn.Width = width;
+        TitleSideColumn.Width = width;
+        var visibility = _menuCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        TaglineText.Visibility = visibility;
+        ThemePanel.Visibility = visibility;
+        foreach (var group in NavPanel.Children.OfType<TextBlock>())
+        {
+            group.Visibility = visibility;
+        }
+    }
+
+    private void OnSimulationChanged(object sender, RoutedEventArgs e)
+    {
+        _session.Simulation = SimulationSwitch.IsChecked == true;
+        StatusBarText.Text = Text.Get(_session.Simulation ? TextKeys.StatusSimulating : TextKeys.StatusReady);
+    }
+
+    private void OnShowLogClick(object sender, RoutedEventArgs e) => ActivityNav.IsChecked = true;
+
+    // Ctrl+1..6 open the pages in menu order, Ctrl+L the activity log, F5 reads the open page again.
+    private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        var ctrl = Keyboard.Modifiers == ModifierKeys.Control;
+        RadioButton? target = null;
+        if (ctrl)
+        {
+            target = e.Key switch
+            {
+                Key.D1 => OverviewNav,
+                Key.D2 => EventsNav,
+                Key.D3 => RepairsNav,
+                Key.D4 => StartupNav,
+                Key.D5 => ProgramsNav,
+                Key.D6 or Key.L => ActivityNav,
+                _ => null,
+            };
+        }
+
+        if (target is not null)
+        {
+            target.IsChecked = true;
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            e.Handled = true;
+            if (OverviewNav.IsChecked == true) { await OverviewView.RefreshAsync(); }
+            else if (EventsNav.IsChecked == true) { await EventsView.RefreshAsync(); }
+            else if (StartupNav.IsChecked == true) { await StartupView.ReadAsync(); }
+            else if (ProgramsNav.IsChecked == true) { await ProgramsView.ReadAsync(); }
+            else if (ActivityNav.IsChecked == true) { await ActivityView.RefreshAsync(); }
+        }
+    }
+
     private void OnThemeChecked(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded && !IsInitialized)
@@ -120,7 +186,7 @@ public partial class MainWindow : Window
     {
         // Show the Repairs page first, so the confirmation and the progress appear where the user expects them.
         RepairsNav.IsChecked = true;
-        await RepairsView.StartAsync(RepairCatalog.Get(id), ExecutionMode.Apply);
+        await RepairsView.StartAsync(RepairCatalog.Get(id), _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply);
     }
 
     private void OnNavChecked(object sender, RoutedEventArgs e)

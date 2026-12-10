@@ -42,24 +42,6 @@
               Style="{StaticResource PrimaryButton}"
               Margin="0,0,16,0"
               Click="OnReadClick" />
-      <TextBlock x:Name="ModeLabel"
-                 Text="{loc:Text Startup.ModeLabel}"
-                 VerticalAlignment="Center"
-                 Foreground="{DynamicResource MutedTextBrush}"
-                 Margin="0,0,8,0" />
-      <StackPanel Orientation="Horizontal"
-                  VerticalAlignment="Center"
-                  AutomationProperties.LabeledBy="{Binding ElementName=ModeLabel}">
-        <RadioButton x:Name="ApplyMode"
-                     Content="{loc:Text Startup.ModeApply}"
-                     Style="{StaticResource SegmentButton}"
-                     GroupName="StartupMode"
-                     IsChecked="True" />
-        <RadioButton x:Name="SimulateMode"
-                     Content="{loc:Text Startup.SimulateOnly}"
-                     Style="{StaticResource SegmentButton}"
-                     GroupName="StartupMode" />
-      </StackPanel>
     </WrapPanel>
     </Border>
 

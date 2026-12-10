@@ -111,6 +111,12 @@ public partial class RepairsPage : UserControl
             return;
         }
 
+        // The title bar switch wins over the button: with it on, even Run only simulates.
+        if (_session.Simulation)
+        {
+            mode = ExecutionMode.Simulate;
+        }
+
         var owner = Window.GetWindow(this);
         using var running = RunningChange.Begin();
         SetBusy(true);
