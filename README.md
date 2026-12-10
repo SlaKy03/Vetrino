@@ -66,9 +66,10 @@ errors, crashing programs and failed services, plus errors that keep coming back
 `delete` only shows what would change. With `--apply` it lists the changes,
 asks you to type `yes`, saves a backup (`.zip` for files and folders, `.reg`
 for registry keys) and then deletes exactly what the backup holds. Protected
-locations, such as Windows, Program Files itself, user profiles, personal
-folders, boot and recovery files and registry hives, are always skipped, and so
-are paths reached through a folder link or on a network drive.
+locations, such as Windows, Program Files itself, user profiles (apart from
+program data in `AppData`), boot and recovery files, registry hives and the
+Microsoft registry keys (apart from uninstall entries), are always skipped, and
+so are paths reached through a folder link or on a network drive.
 Every action is recorded in `%LOCALAPPDATA%\Vetrino\Logs`.
 
 `repair` lists the basic repairs: `restore` (create a System Restore point), `sfc`, `dism`, `update` (reset Windows Update),

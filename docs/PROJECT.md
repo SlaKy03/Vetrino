@@ -40,8 +40,8 @@ at a time, only after the 1.0 list is done.
 Each repair builds an action plan (`src/Core/Repairs`), so it is simulated, confirmed and logged
 like every other action. The plan is a list of changes of three new kinds next to the deletions:
 
-- **Run command**: a fixed Windows tool (`sfc.exe`, `dism.exe`, `net.exe`, `ipconfig.exe`,
-  `netsh.exe`) with fixed arguments, looked up in the Windows system folder only. It is refused
+- **Run command**: a fixed Windows tool (`sfc.exe`, `dism.exe`, `ipconfig.exe`, `netsh.exe`)
+  with fixed arguments, looked up in the Windows system folder only. It is refused
   unless Vetrino runs elevated, and its output is read while it works (SFC writes UTF-16, the others
   the OEM code page). A tool that ends with a code other than its success codes is a failed change.
 - After SFC, `SfcChange` reads the `[SR]` lines that SFC wrote in `Windows\Logs\CBS\CBS.log` during
@@ -49,6 +49,9 @@ like every other action. The plan is a list of changes of three new kinds next t
   which could not be. A log that cannot be read is reported, never a failure of the repair.
 - **Rename folder**: only `SoftwareDistribution` and `catroot2` can be renamed, to a `.bak` name.
   Nothing is deleted and the old folder can be put back.
+- **Stop service / Start service**: the Windows Update services are changed through the service
+  manager (`ServiceController`), not `net.exe`, so "already stopped" and "access denied" are told
+  apart. Dependent services are stopped first; a disabled service is never started, only reported.
 - **Create restore point**: asks Windows for a System Restore point through its WMI interface
   (`root\default:SystemRestore`), without starting another program, and needs administrator rights.
   Windows allows one point every 24 hours and does not report a skipped request in the return code,
@@ -105,7 +108,10 @@ All of it lives in `src/Core/Safety`:
 - `SafeDeleter` is the only code that deletes files, folders and registry keys.
   `ProtectedPaths` and `ProtectedRegistryKeys` decide what may be deleted
   (32-bit registry views are checked as the keys they mirror, and the user
-  profiles are also read from the registry); `BackupStore` names the backups.
+  profiles are also read from the registry). A whole user profile is protected
+  apart from the content of `AppData\Local`, `AppData\Roaming` and
+  `AppData\LocalLow`; the Microsoft registry keys are protected apart from
+  uninstall entries and App Paths. `BackupStore` names the backups.
 - A folder is deleted item by item from the list that went into its backup:
   anything added or changed after the backup stays where it is. Paths reached
   through a folder link (junction or symbolic link) or on a network drive are

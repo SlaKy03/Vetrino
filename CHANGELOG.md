@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Window: status, progress and error texts are announced by screen readers, buttons and sidebar entries show a visible keyboard focus on both themes, and the status marks on the cards have a spoken name.
 - The theme choice is saved in the data folder even when the profile has no local application data folder.
 - Release workflow: the tag name is read from the environment instead of being pasted into the script.
+- Windows Update reset: the services are stopped and started through the service manager instead of `net.exe`, whose exit code was the same for "already stopped" and "access denied", so a refused service is now reported as failed and a disabled service is not started.
+- DISM: exit code 3010 (done, restart needed) is a success that says to restart, not a failure.
+- Deletion protects the whole user profile apart from program data in `AppData\Local`, `AppData\Roaming` and `AppData\LocalLow`, and the Microsoft registry keys apart from uninstall entries and App Paths.
 
 ### Added
 
