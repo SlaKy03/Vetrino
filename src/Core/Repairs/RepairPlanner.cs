@@ -27,6 +27,13 @@ public sealed class RepairPlanner
 
     private static readonly string[] UpdateServices = ["wuauserv", "cryptSvc", "bits", "msiserver"];
 
+    private static readonly EnumerationOptions AllEntries = new()
+    {
+        RecurseSubdirectories = false,
+        IgnoreInaccessible = false,
+        AttributesToSkip = 0,
+    };
+
     private readonly RepairEnvironment _environment;
     private readonly ICommandExecutor _executor;
     private readonly SafeDeleter _deleter;
@@ -136,7 +143,7 @@ public sealed class RepairPlanner
                     continue;
                 }
 
-                if (entry.LastWriteTimeUtc < cutoff && !(entry is FileInfo file && IsInUse(file)))
+                if (IsOldAndUnused(entry, cutoff))
                 {
                     changes.Add(_deleter.DeletePath(entry.FullName));
                 }
@@ -144,6 +151,40 @@ public sealed class RepairPlanner
         }
 
         return changes;
+    }
+
+    /// <summary>
+    /// True when nothing in the entry was created or changed after the cutoff and no file in it is open.
+    /// A folder is checked down to its last file, so a setup that is unpacking into an old folder keeps
+    /// it; the creation time counts too, because unpacked or copied files keep their old change time.
+    /// Anything that cannot be read is treated as in use.
+    /// </summary>
+    private static bool IsOldAndUnused(FileSystemInfo entry, DateTime cutoff)
+    {
+        if (entry.CreationTimeUtc >= cutoff || entry.LastWriteTimeUtc >= cutoff)
+        {
+            return false;
+        }
+
+        if (entry is FileInfo file)
+        {
+            return !IsInUse(file);
+        }
+
+        // A link is removed as a link: what it points to is not deleted, so it is not checked.
+        if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
+        {
+            return true;
+        }
+
+        try
+        {
+            return ((DirectoryInfo)entry).EnumerateFileSystemInfos("*", AllEntries).All(child => IsOldAndUnused(child, cutoff));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            return false;
+        }
     }
 
     private static bool IsInUse(FileInfo file)

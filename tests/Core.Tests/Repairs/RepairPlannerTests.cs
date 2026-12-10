@@ -142,27 +142,77 @@ public sealed class RepairPlannerTests : IDisposable
         Assert.Contains("net.exe start wuauserv", executor.Calls);
     }
 
+    // Files made by a test are new on the real clock, so both of their times are set.
+    private static void Age(string path, DateTime timeUtc)
+    {
+        if (Directory.Exists(path))
+        {
+            Directory.SetCreationTimeUtc(path, timeUtc);
+            Directory.SetLastWriteTimeUtc(path, timeUtc);
+        }
+        else
+        {
+            File.SetCreationTimeUtc(path, timeUtc);
+            File.SetLastWriteTimeUtc(path, timeUtc);
+        }
+    }
+
+    private void AgeAll(string relativeFolder, DateTime timeUtc)
+    {
+        var folder = _fixture.Temp.Combine(relativeFolder.Split('\\'));
+        foreach (var path in Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories))
+        {
+            Age(path, timeUtc);
+        }
+    }
+
     [Fact]
     public void TempFiles_ListsOnlyOldEntriesThatAreNotInUse()
     {
-        var oldFile = _fixture.Temp.CreateFile(@"UserTemp\old.tmp");
-        var oldFolder = _fixture.Temp.CreateFile(@"UserTemp\old folder\a.tmp");
-        var newFile = _fixture.Temp.CreateFile(@"UserTemp\new.tmp");
+        _fixture.Temp.CreateFile(@"UserTemp\old.tmp");
+        _fixture.Temp.CreateFile(@"UserTemp\old folder\a.tmp");
+        _fixture.Temp.CreateFile(@"UserTemp\new.tmp");
         var busy = _fixture.Temp.CreateFile(@"UserTemp\busy.tmp");
-        var oldTime = Now.UtcDateTime.AddDays(-3);
-        foreach (var path in new[] { oldFile, busy })
-        {
-            File.SetLastWriteTimeUtc(path, oldTime);
-        }
-
-        Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(oldFolder)!, oldTime);
-        File.SetLastWriteTimeUtc(newFile, Now.UtcDateTime);
+        AgeAll("UserTemp", Now.UtcDateTime.AddDays(-3));
+        Age(_fixture.Temp.Combine("UserTemp", "new.tmp"), Now.UtcDateTime);
 
         using var lockStream = new FileStream(busy, FileMode.Open, FileAccess.Read, FileShare.None);
 
         var names = Targets(RepairId.TempFiles).Select(Path.GetFileName).Order().ToArray();
 
         Assert.Equal(["old folder", "old.tmp"], names);
+    }
+
+    [Fact]
+    public void TempFiles_KeepsAnOldFolderWithSomethingNewInside()
+    {
+        _fixture.Temp.CreateFile(@"UserTemp\setup\old.cab");
+        _fixture.Temp.CreateFile(@"UserTemp\setup\deep\new.dll");
+        AgeAll("UserTemp", Now.UtcDateTime.AddDays(-3));
+        Age(_fixture.Temp.Combine("UserTemp", "setup", "deep", "new.dll"), Now.UtcDateTime.AddHours(-1));
+
+        Assert.Empty(_fixture.Planner.Plan(RepairId.TempFiles).Changes);
+    }
+
+    [Fact]
+    public void TempFiles_KeepsAnOldFolderWithAFileInUseInside()
+    {
+        var busy = _fixture.Temp.CreateFile(@"UserTemp\app\busy.log");
+        AgeAll("UserTemp", Now.UtcDateTime.AddDays(-3));
+
+        using var lockStream = new FileStream(busy, FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Assert.Empty(_fixture.Planner.Plan(RepairId.TempFiles).Changes);
+    }
+
+    [Fact]
+    public void TempFiles_KeepsAFileUnpackedTodayWithAnOldChangeTime()
+    {
+        var unpacked = _fixture.Temp.CreateFile(@"UserTemp\unpacked.dll");
+        File.SetCreationTimeUtc(unpacked, Now.UtcDateTime.AddMinutes(-5));
+        File.SetLastWriteTimeUtc(unpacked, Now.UtcDateTime.AddYears(-2));
+
+        Assert.Empty(_fixture.Planner.Plan(RepairId.TempFiles).Changes);
     }
 
     [Fact]
@@ -179,7 +229,7 @@ public sealed class RepairPlannerTests : IDisposable
     public void TempFiles_DeletesThroughSafeDeletionWithABackup()
     {
         var oldFile = _fixture.Temp.CreateFile(@"UserTemp\old.tmp", "data");
-        File.SetLastWriteTimeUtc(oldFile, Now.UtcDateTime.AddDays(-2));
+        Age(oldFile, Now.UtcDateTime.AddDays(-2));
 
         var report = _fixture.Run(RepairId.TempFiles, ExecutionMode.Apply);
 
@@ -194,7 +244,7 @@ public sealed class RepairPlannerTests : IDisposable
     {
         using var fixture = new RepairFixture(administrator, time: new FixedTime(Now));
         var file = fixture.Temp.CreateFile(@"Windows\Temp\old.tmp");
-        File.SetLastWriteTimeUtc(file, Now.UtcDateTime.AddDays(-2));
+        Age(file, Now.UtcDateTime.AddDays(-2));
 
         var plan = fixture.Planner.Plan(RepairId.TempFiles);
 
