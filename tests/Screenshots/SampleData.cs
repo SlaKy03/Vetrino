@@ -73,7 +73,7 @@ internal static class SampleData
             RepairCatalog.Get(RepairId.WindowsUpdate).Title,
             ExecutionMode.Simulate,
             [
-                new ChangeResult(ChangeKind.RunCommand, "net.exe stop wuauserv /y", ChangeOutcome.Simulated, null),
+                new ChangeResult(ChangeKind.StopService, "wuauserv", ChangeOutcome.Simulated, null),
                 new ChangeResult(ChangeKind.RenameFolder, @"C:\Windows\SoftwareDistribution", ChangeOutcome.Simulated, null),
             ]),
     ];

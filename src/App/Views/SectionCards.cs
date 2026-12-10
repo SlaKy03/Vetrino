@@ -51,7 +51,8 @@ internal static class SectionCards
         return (good, warning);
     }
 
-    private static UIElement BuildSummary(IReadOnlyList<ViewSection> sections)
+    /// <summary>The chips with how many rows need attention, are fine and are there in all.</summary>
+    internal static UIElement BuildSummary(IReadOnlyList<ViewSection> sections)
     {
         var rows = sections.SelectMany(s => s.Rows).ToList();
         var (good, warning) = Count(rows);
