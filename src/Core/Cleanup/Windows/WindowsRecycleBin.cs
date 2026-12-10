@@ -22,7 +22,17 @@ public sealed class WindowsRecycleBin : IRecycleBin
 
     public void Empty()
     {
-        var result = SHEmptyRecycleBinW(IntPtr.Zero, null, NoConfirmation | NoProgressUi | NoSound);
+        // Shell functions are written for the single-threaded apartment that Explorer and desktop programs use;
+        // a worker thread of the thread pool is not one. The call gets a short-lived thread of its own.
+        var result = 0;
+        var thread = new Thread(() => result = SHEmptyRecycleBinW(IntPtr.Zero, null, NoConfirmation | NoProgressUi | NoSound))
+        {
+            IsBackground = true,
+            Name = "Vetrino Recycle Bin",
+        };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
 
         // An already empty bin is reported as E_UNEXPECTED on some versions of Windows: nothing was left to do.
         if (result != 0 && Query() is not { Items: 0 })

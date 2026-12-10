@@ -1680,4 +1680,23 @@ Commands:
     <value>{0} items</value>
     <comment>{0} = number of files and folders</comment>
   </data>
+  <data name="Cleanup.SelectedWithBackup" xml:space="preserve">
+    <value>Selected: {0}. Temporary files are saved in a backup first: their space comes back when that backup is removed, under Old Vetrino backups, after 7 days.</value>
+    <comment>{0} = size, for example 1.2 GB</comment>
+  </data>
+  <data name="Cleanup.DoneRemoved" xml:space="preserve">
+    <value>Cleanup finished: {0} removed from the chosen places. {1} skipped, {2} failed.</value>
+    <comment>{0} = size; {1}, {2} = numbers of changes</comment>
+  </data>
+  <data name="Cleanup.QuickTitle" xml:space="preserve">
+    <value>Free up space</value>
+  </data>
+  <data name="Cleanup.TickName" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+    <comment>Spoken name of a tick box: {0} = place, {1} = size or why it cannot be cleaned, {2} = backed up first or no backup</comment>
+  </data>
+  <data name="Cli.Cleanup.Removed" xml:space="preserve">
+    <value>Removed from the chosen areas: {0}.</value>
+    <comment>{0} = size</comment>
+  </data>
 </root>

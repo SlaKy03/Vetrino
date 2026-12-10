@@ -72,11 +72,19 @@ internal static class CleanupCommand
             areas.AddRange(cleanup.Scan().Areas.Where(a => a.CanClean).Select(a => a.Area));
         }
 
+        // A real cleanup is measured before and after, so the console says how much left the chosen areas.
+        var before = apply ? cleanup.Scan() : null;
         var plan = cleanup.Plan(areas);
         var report = safety.CreateRunner(new ConsolePrompt(input, output))
             .Run(plan, apply ? ExecutionMode.Apply : ExecutionMode.Simulate);
 
         PlanWriter.WriteRun(output, plan, report);
+        if (before is not null && !report.WasCancelled)
+        {
+            var removed = CleanupScan.Removed(before, cleanup.Scan(), areas);
+            output.WriteLine(Text.Format(TextKeys.CliCleanupRemoved, ByteSize.Format(removed, System.Globalization.CultureInfo.CurrentCulture)));
+        }
+
         output.WriteLine(Text.Format(TextKeys.CliLogLocation, safety.Log.FileFor(DateTimeOffset.Now)));
         return report.HasFailures ? CommandRunner.Failure : CommandRunner.Success;
     }
@@ -89,7 +97,7 @@ internal static class CleanupCommand
             var value = area.Problem
                 ?? (area.Items == 0
                     ? Text.Get(TextKeys.CleanupNothing)
-                    : Text.Format(TextKeys.CleanupItems, ByteSize.Format(area.Bytes, System.Globalization.CultureInfo.CurrentCulture), area.Items));
+                    : Text.Format(TextKeys.CleanupItems, ByteSize.Format(area.Bytes, System.Globalization.CultureInfo.CurrentCulture), area.Items.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)));
             var backup = Text.Get(area.Info.KeepsBackup ? TextKeys.CleanupKeepsBackup : TextKeys.CleanupNoBackup);
             output.WriteLine($"  {area.Info.CliName,-9}{area.Info.Title}: {value} ({backup})");
         }

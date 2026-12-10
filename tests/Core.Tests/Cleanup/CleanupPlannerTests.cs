@@ -264,4 +264,22 @@ public sealed class CleanupPlannerTests : IDisposable
 
         Assert.Equal([ChangeKind.DeleteFile, ChangeKind.EmptyRecycleBin], plan.Changes.Select(c => c.Kind).ToList());
     }
+
+    [Fact]
+    public void Removed_CountsOnlyTheChosenAreasAndNeverGoesBelowZero()
+    {
+        CleanupScan Scan(long temp, long bin) => new(
+        [
+            new(CleanupArea.UserTemp, temp, 1),
+            new(CleanupArea.WindowsTemp, 0, 0),
+            new(CleanupArea.UpdateDownloads, 0, 0),
+            new(CleanupArea.RecycleBin, bin, 1),
+            new(CleanupArea.OldBackups, 500, 1),
+        ]);
+
+        var before = Scan(temp: 1000, bin: 300);
+        var after = Scan(temp: 1200, bin: 0);
+
+        Assert.Equal(300, CleanupScan.Removed(before, after, [CleanupArea.UserTemp, CleanupArea.RecycleBin, CleanupArea.RecycleBin]));
+    }
 }

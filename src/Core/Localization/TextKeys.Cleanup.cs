@@ -51,9 +51,19 @@ public static partial class TextKeys
     public const string CliCleanupTitle = "Cli.Cleanup.Title";
     public const string CliCleanupUnknown = "Cli.Cleanup.Unknown";
     public const string CliCleanupHint = "Cli.Cleanup.Hint";
+    public const string CleanupSelectedWithBackup = "Cleanup.SelectedWithBackup";
+    public const string CleanupDoneRemoved = "Cleanup.DoneRemoved";
+    public const string CleanupQuickTitle = "Cleanup.QuickTitle";
+    public const string CleanupTickName = "Cleanup.TickName";
+    public const string CliCleanupRemoved = "Cli.Cleanup.Removed";
 
     private static string[] CleanupKeys() =>
     [
+        CleanupSelectedWithBackup,
+        CleanupDoneRemoved,
+        CleanupQuickTitle,
+        CleanupTickName,
+        CliCleanupRemoved,
         SafetyKindEmptyRecycleBin,
         NavCleanup,
         CleanupTitle,
