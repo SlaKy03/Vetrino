@@ -191,7 +191,11 @@ public partial class ProgramsPage : UserControl
         string SizeText,
         long SizeSort,
         string Type,
-        string Scope);
+        string Scope,
+        ProgramRiskLevel Level,
+        string Dot,
+        string Restart,
+        string RiskText);
 
     private ProgramRow ToRow(InstalledProgram p) => new(
         p,
@@ -208,14 +212,26 @@ public partial class ProgramsPage : UserControl
             ProgramScope.Machine => TextKeys.ProgramsScopeMachine,
             ProgramScope.Machine32 => TextKeys.ProgramsScopeMachine32,
             _ => TextKeys.ProgramsScopeUser,
-        }));
+        }),
+        ProgramRisk.Assess(p).Level,
+        "\u25CF",
+        ProgramRisk.Assess(p).RestartLikely ? "\u21BB" : string.Empty,
+        RiskText(p));
+
+    // The sentence behind the coloured dot, plus the restart note when one is likely.
+    private static string RiskText(InstalledProgram p)
+    {
+        var risk = ProgramRisk.Assess(p);
+        var text = Text.Get(risk.ReasonKey);
+        return risk.RestartLikely ? $"{text} {Text.Get(TextKeys.ProgramsRiskRestart)}" : text;
+    }
 
     private DataGrid ListCard(List<InstalledProgram> programs)
     {
         var grid = new DataGrid
         {
             Style = Res("TableGrid"),
-            ItemsSource = programs.Select(ToRow).ToList(),
+            ItemsSource = programs.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).Select(ToRow).ToList(),
         };
 
         void Column(string header, string path, string? sortPath = null, double width = 0)
@@ -231,13 +247,14 @@ public partial class ProgramsPage : UserControl
             grid.Columns.Add(column);
         }
 
-        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 210);
-        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 100);
-        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 150);
-        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 92);
-        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 70);
-        Column(Text.Get(TextKeys.ProgramsColType), nameof(ProgramRow.Type), width: 52);
-        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 104);
+        grid.Columns.Add(DotColumn(Text.Get(TextKeys.ProgramsColSafety)));
+        Column(Text.Get(TextKeys.ProgramsColName), nameof(ProgramRow.Name), width: 160);
+        Column(Text.Get(TextKeys.ProgramsColVersion), nameof(ProgramRow.Version), width: 80);
+        Column(Text.Get(TextKeys.ProgramsColPublisher), nameof(ProgramRow.Publisher), width: 116);
+        Column(Text.Get(TextKeys.ProgramsColInstalled), nameof(ProgramRow.Installed), nameof(ProgramRow.InstalledSort), 80);
+        Column(Text.Get(TextKeys.ProgramsColSize), nameof(ProgramRow.SizeText), nameof(ProgramRow.SizeSort), 62);
+        grid.Columns.Add(RestartColumn(Text.Get(TextKeys.ProgramsColRestart)));
+        Column(Text.Get(TextKeys.ProgramsColScope), nameof(ProgramRow.Scope), width: 84);
 
         grid.SelectionChanged += (_, _) =>
         {
@@ -263,6 +280,45 @@ public partial class ProgramsPage : UserControl
         return grid;
     }
 
+    // A coloured dot: green safe, yellow careful, red not advised. The tooltip says why.
+    private static DataGridTextColumn DotColumn(string header)
+    {
+        var style = new Style(typeof(TextBlock));
+        style.Setters.Add(new Setter(TextBlock.FontSizeProperty, 16.0));
+        style.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding(nameof(ProgramRow.RiskText))));
+        style.Setters.Add(new Setter(TextBlock.ForegroundProperty, new System.Windows.DynamicResourceExtension("GoodBrush")));
+        foreach (var (level, brush) in new[] { (ProgramRiskLevel.Caution, "WarningBrush"), (ProgramRiskLevel.Avoid, "ErrorBrush") })
+        {
+            var trigger = new DataTrigger { Binding = new System.Windows.Data.Binding(nameof(ProgramRow.Level)), Value = level };
+            trigger.Setters.Add(new Setter(TextBlock.ForegroundProperty, new System.Windows.DynamicResourceExtension(brush)));
+            style.Triggers.Add(trigger);
+        }
+
+        return new DataGridTextColumn
+        {
+            Header = header,
+            Binding = new System.Windows.Data.Binding(nameof(ProgramRow.Dot)),
+            SortMemberPath = nameof(ProgramRow.Level),
+            Width = new DataGridLength(52),
+            ElementStyle = style,
+        };
+    }
+
+    private static DataGridTextColumn RestartColumn(string header)
+    {
+        var style = new Style(typeof(TextBlock));
+        style.Setters.Add(new Setter(TextBlock.FontSizeProperty, 15.0));
+        style.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new System.Windows.Data.Binding(nameof(ProgramRow.RiskText))));
+        return new DataGridTextColumn
+        {
+            Header = header,
+            Binding = new System.Windows.Data.Binding(nameof(ProgramRow.Restart)),
+            SortMemberPath = nameof(ProgramRow.Restart),
+            Width = new DataGridLength(62),
+            ElementStyle = style,
+        };
+    }
+
     // The button and the line next to it follow the selected row: why it cannot be removed, or what to know first.
     private void UpdateSelection()
     {
@@ -275,8 +331,7 @@ public partial class ProgramsPage : UserControl
 
         var reason = WhyNot(program);
         UninstallButton.IsEnabled = reason is null && !_busy;
-        var notes = ProgramNotes.For(program);
-        SelectionText.Text = reason ?? (notes.Count > 0 ? notes[0] : program.InstallLocation);
+        SelectionText.Text = reason ?? RiskText(program);
         AutomationProperties.SetName(UninstallButton, $"{Text.Get(TextKeys.ProgramsUninstallSelected)}: {program.Name}");
     }
 

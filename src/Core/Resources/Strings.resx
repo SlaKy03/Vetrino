@@ -1438,4 +1438,31 @@ Commands:
   <data name="Events.Table.Title" xml:space="preserve">
     <value>Details</value>
   </data>
+  <data name="Programs.Risk.Safe" xml:space="preserve">
+    <value>Safe to remove: an ordinary program.</value>
+  </data>
+  <data name="Programs.Risk.Runtime" xml:space="preserve">
+    <value>Be careful: other programs may need this runtime.</value>
+  </data>
+  <data name="Programs.Risk.Sensitive" xml:space="preserve">
+    <value>Be careful: it protects, reaches or virtualizes this PC. Remove it only if you know why.</value>
+  </data>
+  <data name="Programs.Risk.Driver" xml:space="preserve">
+    <value>Not advised: a driver or firmware tool. A wrong removal can break hardware.</value>
+  </data>
+  <data name="Programs.Risk.Protected" xml:space="preserve">
+    <value>Not advised: part of Windows or needed by other programs. Vetrino never removes it.</value>
+  </data>
+  <data name="Programs.Risk.NoUninstaller" xml:space="preserve">
+    <value>Cannot be removed from here: it has no safe uninstaller.</value>
+  </data>
+  <data name="Programs.Risk.Restart" xml:space="preserve">
+    <value>A restart is likely.</value>
+  </data>
+  <data name="Programs.Col.Safety" xml:space="preserve">
+    <value>Safety</value>
+  </data>
+  <data name="Programs.Col.Restart" xml:space="preserve">
+    <value>Restart</value>
+  </data>
 </root>

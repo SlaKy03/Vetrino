@@ -43,6 +43,15 @@ public static partial class TextKeys
     public const string ProgramsNoMatch = "Programs.NoMatch";
     public const string ProgramsFailed = "Programs.Failed";
     public const string ProgramsUninstall = "Programs.Uninstall";
+    public const string ProgramsRiskSafe = "Programs.Risk.Safe";
+    public const string ProgramsRiskRuntime = "Programs.Risk.Runtime";
+    public const string ProgramsRiskSensitive = "Programs.Risk.Sensitive";
+    public const string ProgramsRiskDriver = "Programs.Risk.Driver";
+    public const string ProgramsRiskProtected = "Programs.Risk.Protected";
+    public const string ProgramsRiskNoUninstaller = "Programs.Risk.NoUninstaller";
+    public const string ProgramsRiskRestart = "Programs.Risk.Restart";
+    public const string ProgramsColSafety = "Programs.Col.Safety";
+    public const string ProgramsColRestart = "Programs.Col.Restart";
     public const string ProgramsUninstallSelected = "Programs.UninstallSelected";
     public const string ProgramsColName = "Programs.Col.Name";
     public const string ProgramsColVersion = "Programs.Col.Version";
@@ -98,6 +107,15 @@ public static partial class TextKeys
         ProgramsNoMatch,
         ProgramsFailed,
         ProgramsUninstall,
+        ProgramsRiskSafe,
+        ProgramsRiskRuntime,
+        ProgramsRiskSensitive,
+        ProgramsRiskDriver,
+        ProgramsRiskProtected,
+        ProgramsRiskNoUninstaller,
+        ProgramsRiskRestart,
+        ProgramsColSafety,
+        ProgramsColRestart,
         ProgramsUninstallSelected,
         ProgramsColName,
         ProgramsColVersion,
