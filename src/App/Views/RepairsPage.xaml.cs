@@ -22,6 +22,8 @@ public partial class RepairsPage : UserControl
     private readonly List<Button> _repairButtons = [];
     private SessionState _session = new();
     private bool _busy;
+    private CancellationTokenSource? _stop;
+    private string _runningTitle = string.Empty;
 
     public RepairsPage()
     {
@@ -152,7 +154,13 @@ public partial class RepairsPage : UserControl
 
         var owner = Window.GetWindow(this);
         var succeeded = false;
-        using var running = RunningChange.Begin();
+        using var stop = new CancellationTokenSource();
+        using var running = RunningChange.Begin(stop.Cancel);
+        var token = stop.Token;
+        _stop = stop;
+        _runningTitle = info.Title;
+        StopButton.IsEnabled = true;
+        StopButton.Visibility = Visibility.Collapsed;
         SetBusy(true);
         _outputLines.Clear();
         OutputBox.Clear();
@@ -169,7 +177,14 @@ public partial class RepairsPage : UserControl
             var report = await Task.Run(() =>
             {
                 var safety = SafetyServices.CreateDefault();
-                var plan = RepairPlanner.CreateDefault(safety).Plan(info.Id, AppendOutput);
+                var plan = RepairPlanner.CreateDefault(safety).Plan(info.Id, new RepairRun(AppendOutput, token));
+
+                // Only a Windows tool can be ended halfway; stopping a service or renaming a folder takes a moment.
+                if (mode == ExecutionMode.Apply && plan.Changes.Any(c => c.Kind == ChangeKind.RunCommand))
+                {
+                    Dispatcher.InvokeAsync(() => StopButton.Visibility = Visibility.Visible);
+                }
+
                 return safety.CreateRunner(new WindowConfirmationPrompt(owner)).Run(plan, mode);
             });
 
@@ -189,6 +204,7 @@ public partial class RepairsPage : UserControl
         }
         finally
         {
+            _stop = null;
             SetBusy(false);
 
             // Lines still queued from the worker thread run first: this callback has a lower priority.
@@ -291,6 +307,31 @@ public partial class RepairsPage : UserControl
 
             LiveOutput.Text = string.Join(Environment.NewLine, _outputLines.Skip(Math.Max(0, _outputLines.Count - LiveLines)));
         });
+
+    // Asked once more before a tool is ended: a repair stopped halfway has to be run again from the start.
+    private void OnStopClick(object sender, RoutedEventArgs e)
+    {
+        if (_stop is not { IsCancellationRequested: false } stop)
+        {
+            return;
+        }
+
+        var answer = MessageBox.Show(
+            Window.GetWindow(this)!,
+            Text.Format(TextKeys.RepairsStopConfirm, _runningTitle),
+            AppInfo.Name,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question,
+            MessageBoxResult.No);
+
+        // The repair may have ended while the question was open.
+        if (answer == MessageBoxResult.Yes && ReferenceEquals(_stop, stop))
+        {
+            stop.Cancel();
+            StopButton.IsEnabled = false;
+            StatusText.Text = Text.Format(TextKeys.RepairsStopping, _runningTitle);
+        }
+    }
 
     private void SetBusy(bool busy)
     {
