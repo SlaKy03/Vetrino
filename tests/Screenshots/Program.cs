@@ -105,6 +105,11 @@ internal static class Program
             window.OverviewNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"menu-collapsed-{themeName}.png"));
             window.SetMenuCollapsed(false);
+
+            // The title bar with Simulation on, to check the state is easy to see.
+            window.SimulationSwitch.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"title-bar-simulation-{themeName}.png"));
+            window.SimulationSwitch.IsChecked = false;
         }
 
         window.Close();
