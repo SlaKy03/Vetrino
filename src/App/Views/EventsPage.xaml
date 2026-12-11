@@ -85,5 +85,34 @@
                MinHeight="18" />
 
     <views:ResultView x:Name="Result" Grid.Row="3" Margin="0,8,0,0" RetryRequested="OnScanClick" />
+
+    <!-- The result: the problems, the steps for all of them and the description of the selected one, one at a time -->
+    <Grid x:Name="Results" Grid.Row="3" Margin="0,8,0,0" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <StackPanel x:Name="WarningsPanel" />
+      <TabControl x:Name="Tabs"
+                  Grid.Row="1"
+                  Style="{StaticResource PageTabs}"
+                  AutomationProperties.Name="{loc:Text Events.Tabs.Name}">
+        <TabItem x:Name="ProblemsTab">
+          <ScrollViewer x:Name="ProblemsScroll" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="ProblemsPanel" Margin="0,12,12,0" />
+          </ScrollViewer>
+        </TabItem>
+        <TabItem x:Name="SolutionsTab">
+          <ScrollViewer x:Name="SolutionsScroll" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="SolutionsPanel" Margin="0,12,12,0" />
+          </ScrollViewer>
+        </TabItem>
+        <TabItem x:Name="DetailsTab" Header="{loc:Text Events.Tab.Details}">
+          <ScrollViewer x:Name="DetailsScroll" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="DetailsPanel" Margin="0,12,12,0" />
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+    </Grid>
   </Grid>
 </UserControl>
