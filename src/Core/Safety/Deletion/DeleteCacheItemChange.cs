@@ -7,7 +7,7 @@ namespace Vetrino.Core.Safety.Deletion;
 /// <summary>
 /// Deletes one item of a cache that Windows fills again by itself, without a backup: a zip of files that are
 /// downloaded again would take almost the space it frees. Only items directly inside one of the
-/// <see cref="Caches"/> are accepted, and the protected paths are still checked.
+/// <see cref="Caches"/> of the Windows folder are accepted, and the protected paths are still checked.
 /// </summary>
 public sealed class DeleteCacheItemChange : IChange
 {
@@ -32,7 +32,9 @@ public sealed class DeleteCacheItemChange : IChange
 
     public ChangeCheck Check()
     {
-        var isCache = Caches.Any(c => _cacheFolder.EndsWith(Path.DirectorySeparatorChar + c, StringComparison.OrdinalIgnoreCase));
+        // The cache of the real Windows folder only: a folder elsewhere with the same name is not Windows' cache.
+        var isCache = _protection.WindowsDirectory is { } windows
+            && Caches.Any(c => _cacheFolder.Equals(Path.Combine(windows, c), StringComparison.OrdinalIgnoreCase));
         if (!isCache || !string.Equals(Path.GetDirectoryName(Target), _cacheFolder, StringComparison.OrdinalIgnoreCase))
         {
             return ChangeCheck.Blocked(Text.Format(TextKeys.CleanupReasonNotCache, _cacheFolder));

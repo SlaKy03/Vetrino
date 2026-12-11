@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deletion: Vetrino started from the root of a drive (a USB stick, `C:\`) no longer treats the whole drive as its own folder, which made it refuse every deletion there; only its own file is protected.
 - Deletion also protects the shared .NET runtime, `Common Files\microsoft shared` and `Common Files\System`, the installer cache in `ProgramData\Package Cache`, and the folders of a Windows upgrade (`$Windows.~BT`, `$Windows.~WS`, `Windows.old`).
 - Printers: clearing the queue of a printer shared by a print server (`\\server\printer`) now warns, before the confirmation, that the documents of the other users waiting in that queue are removed too.
+- Deletion: a path on a drive made with `subst` is checked under the name of the folder it stands for, so `S:\System32` is recognised as `C:\Windows\System32` and refused; a subst drive for a network share is refused. The Windows Update download cache is only accepted in the real Windows folder, not in another folder with the same name. The `.reg` backup of a registry key is now really ended after 2 minutes (before, the limit could not be reached).
 
 ## [0.2.0] - 2026-12-11
 
