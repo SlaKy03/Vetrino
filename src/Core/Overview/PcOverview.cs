@@ -11,6 +11,7 @@ public enum OverviewSection
     Startup,
     Security,
     Network,
+    Battery,
 }
 
 /// <summary>A section that could not be read, and why.</summary>
@@ -31,4 +32,5 @@ public sealed record PcOverview(
     IReadOnlyList<SecurityCheck>? Security,
     IReadOnlyList<SectionProblem> Problems,
     NetworkInfo? Network = null,
-    bool? RestartPending = null);
+    bool? RestartPending = null,
+    BatteryInfo? Battery = null);

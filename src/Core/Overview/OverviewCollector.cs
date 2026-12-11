@@ -38,6 +38,7 @@ public static class OverviewCollector
         var startup = Read(OverviewSection.Startup, source.ReadStartup);
         var security = Read(OverviewSection.Security, source.ReadSecurity);
         var network = Read(OverviewSection.Network, source.ReadNetwork);
+        var battery = Read(OverviewSection.Battery, source.ReadBattery);
 
         // The restart flag is one yes or no, so it is read by hand; when it cannot be read it is simply not shown.
         bool? restartPending = null;
@@ -61,6 +62,7 @@ public static class OverviewCollector
             security,
             problems,
             network,
-            restartPending);
+            restartPending,
+            battery);
     }
 }
