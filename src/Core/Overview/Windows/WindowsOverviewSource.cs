@@ -19,4 +19,8 @@ public sealed class WindowsOverviewSource : IOverviewSource
     public IReadOnlyList<StartupItem> ReadStartup() => StartupReader.Read();
 
     public IReadOnlyList<SecurityCheck> ReadSecurity() => SecurityReader.Read();
+
+    public NetworkInfo? ReadNetwork() => NetworkReader.Read();
+
+    public bool? ReadRestartPending() => RestartPendingReader.Read();
 }

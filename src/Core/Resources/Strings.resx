@@ -1769,5 +1769,73 @@ Commands:
   <data name="Cleanup.BackupsCard.OpenFailed" xml:space="preserve">
     <value>The folder could not be opened: {0}</value>
     <comment>{0} = error message</comment>
+  <data name="Dashboard.Network" xml:space="preserve">
+    <value>Network</value>
+    <comment>Title of the network tile</comment>
+  </data>
+  <data name="Dashboard.NetworkDetail" xml:space="preserve">
+    <value>{0} · gateway {1}</value>
+    <comment>{0} = adapter name, {1} = gateway address</comment>
+  </data>
+  <data name="Dashboard.NetworkNoGateway" xml:space="preserve">
+    <value>{0} · no gateway</value>
+    <comment>{0} = adapter name</comment>
+  </data>
+  <data name="Dashboard.NetworkNone" xml:space="preserve">
+    <value>Not connected</value>
+    <comment>Value when no adapter is connected</comment>
+  </data>
+  <data name="Dashboard.NetworkNoneDetail" xml:space="preserve">
+    <value>No adapter has an IPv4 address</value>
+  </data>
+  <data name="Dashboard.Restart" xml:space="preserve">
+    <value>Restart</value>
+    <comment>Title of the tile that says if Windows waits for a restart</comment>
+  </data>
+  <data name="Dashboard.RestartNo" xml:space="preserve">
+    <value>Not needed</value>
+  </data>
+  <data name="Dashboard.RestartYes" xml:space="preserve">
+    <value>Needed</value>
+  </data>
+  <data name="Dashboard.RestartDetail" xml:space="preserve">
+    <value>To finish an update or change</value>
+  </data>
+  <data name="Dashboard.RestartNoDetail" xml:space="preserve">
+    <value>Nothing is waiting for a restart</value>
+  </data>
+  <data name="Overview.Section.Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Overview.NetworkNone" xml:space="preserve">
+    <value>No connected adapter has an IPv4 address.</value>
+  </data>
+  <data name="Overview.Network.Adapter" xml:space="preserve">
+    <value>Adapter</value>
+  </data>
+  <data name="Overview.Network.IPv4" xml:space="preserve">
+    <value>IPv4 address</value>
+  </data>
+  <data name="Overview.Network.Gateway" xml:space="preserve">
+    <value>Default gateway</value>
+  </data>
+  <data name="Overview.Network.Dns" xml:space="preserve">
+    <value>DNS servers</value>
+  </data>
+  <data name="Overview.Network.Mac" xml:space="preserve">
+    <value>MAC address</value>
+  </data>
+  <data name="Overview.Network.Dhcp" xml:space="preserve">
+    <value>Address from DHCP</value>
+  </data>
+  <data name="Overview.Network.Speed" xml:space="preserve">
+    <value>Link speed</value>
+  </data>
+  <data name="Overview.Network.SpeedValue" xml:space="preserve">
+    <value>{0} Mbit/s</value>
+    <comment>{0} = speed in megabits per second</comment>
+  </data>
+  <data name="Overview.RestartPending" xml:space="preserve">
+    <value>Restart pending</value>
   </data>
 </root>

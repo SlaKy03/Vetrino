@@ -154,4 +154,54 @@ public class OverviewViewBuilderTests
             Assert.False(string.IsNullOrWhiteSpace(Vetrino.Core.Localization.Text.Get(OverviewViewBuilder.SecurityNameKey(kind), English)));
         }
     }
+
+    [Fact]
+    public void Build_NetworkSection_ListsTheAdapterWithoutIpv6()
+    {
+        var adapter = new NetworkAdapterInfo(
+            "Wi-Fi", "Intel AX211", "AA-BB-CC-DD-EE-FF", ["192.168.1.20"], "192.168.1.1", ["192.168.1.1", "8.8.8.8"], true, 866_000_000);
+        var sections = BuildFrom(new SampleSource { Network = new NetworkInfo([adapter]) });
+
+        var network = sections[^1];
+        Assert.Equal("Network", network.Title);
+        Assert.Equal("Wi-Fi (Intel AX211)", network.Rows.Single(r => r.Label == "Adapter").Value);
+        Assert.Equal("192.168.1.20", network.Rows.Single(r => r.Label == "IPv4 address").Value);
+        Assert.Equal("192.168.1.1", network.Rows.Single(r => r.Label == "Default gateway").Value);
+        Assert.Equal("192.168.1.1, 8.8.8.8", network.Rows.Single(r => r.Label == "DNS servers").Value);
+        Assert.Equal("AA-BB-CC-DD-EE-FF", network.Rows.Single(r => r.Label == "MAC address").Value);
+        Assert.Equal("Yes", network.Rows.Single(r => r.Label == "Address from DHCP").Value);
+        Assert.Equal("866 Mbit/s", network.Rows.Single(r => r.Label == "Link speed").Value);
+        Assert.DoesNotContain(network.Rows, r => r.Label.Contains("IPv6", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Build_WithoutNetworkData_LeavesTheNetworkSectionOut()
+    {
+        Assert.DoesNotContain(BuildFrom(new SampleSource()), s => s.Title == "Network");
+    }
+
+    [Fact]
+    public void Build_NoConnectedAdapter_SaysSo()
+    {
+        var network = BuildFrom(new SampleSource { Network = new NetworkInfo([]) })[^1];
+
+        Assert.Equal("No connected adapter has an IPv4 address.", Assert.Single(network.Rows).Value);
+    }
+
+    [Theory]
+    [InlineData(true, "Yes", RowLevel.Warning)]
+    [InlineData(false, "No", RowLevel.Normal)]
+    public void Build_WindowsSection_ShowsARestartPending(bool pending, string value, RowLevel level)
+    {
+        var row = Row(BuildFrom(new SampleSource { RestartPending = pending }), 1, "Restart pending");
+
+        Assert.Equal(value, row.Value);
+        Assert.Equal(level, row.Level);
+    }
+
+    [Fact]
+    public void Build_WithoutRestartData_HasNoRestartRow()
+    {
+        Assert.DoesNotContain(BuildFrom(new SampleSource())[1].Rows, r => r.Label == "Restart pending");
+    }
 }

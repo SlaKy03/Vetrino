@@ -19,4 +19,10 @@ public interface IOverviewSource
     IReadOnlyList<StartupItem> ReadStartup();
 
     IReadOnlyList<SecurityCheck> ReadSecurity();
+
+    /// <summary>The connected network adapters. A source that cannot tell leaves the section out.</summary>
+    NetworkInfo? ReadNetwork() => null;
+
+    /// <summary>Whether Windows waits for a restart. <c>null</c> when the source cannot tell.</summary>
+    bool? ReadRestartPending() => null;
 }
