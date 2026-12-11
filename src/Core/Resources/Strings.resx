@@ -1769,6 +1769,7 @@ Commands:
   <data name="Cleanup.BackupsCard.OpenFailed" xml:space="preserve">
     <value>The folder could not be opened: {0}</value>
     <comment>{0} = error message</comment>
+  </data>
   <data name="Dashboard.Network" xml:space="preserve">
     <value>Network</value>
     <comment>Title of the network tile</comment>
