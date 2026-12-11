@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -63,6 +64,20 @@ internal static class Program
 
             window.OverviewNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"overview-{themeName}.png"));
+
+            // The Network card, with the virtual adapters folded and then opened.
+            var networkTitle = NetworkTitle(window);
+            ScrollToCard(window, networkTitle, atEnd: false);
+            Save(window, Path.Combine(outputFolder, $"overview-network-{themeName}.png"));
+            if ((networkTitle.Parent as Panel)?.Children.OfType<Expander>().FirstOrDefault() is { } folded)
+            {
+                folded.IsExpanded = true;
+                ScrollToCard(window, networkTitle, atEnd: true);
+                Save(window, Path.Combine(outputFolder, $"overview-network-virtual-{themeName}.png"));
+                folded.IsExpanded = false;
+            }
+
+            window.OverviewView.Result.ResultsState.ScrollToHome();
 
             window.EventsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"events-{themeName}.png"));
@@ -135,6 +150,42 @@ internal static class Program
 
         window.OverviewView.ShowOverview(SampleData.Overview());
         window.OverviewView.SaveButton.IsEnabled = true;
+    }
+
+    // The title of the Network card of the overview: the text in the card style, not the one of the dashboard tile.
+    private static TextBlock NetworkTitle(MainWindow window)
+    {
+        window.UpdateLayout();
+        var cardTitle = Application.Current.FindResource("CardTitle");
+        return Descendants(window.OverviewView)
+            .OfType<TextBlock>()
+            .First(t => ReferenceEquals(t.Style, cardTitle) && t.Text == Text.Get(TextKeys.OverviewNetwork));
+    }
+
+    // Scrolls the overview to the card the title belongs to: its top at the top of the page, or its end at the bottom.
+    private static void ScrollToCard(MainWindow window, TextBlock title, bool atEnd)
+    {
+        var scroll = window.OverviewView.Result.ResultsState;
+        window.UpdateLayout();
+
+        var card = (FrameworkElement)((FrameworkElement)title.Parent).Parent;
+        var top = card.TransformToAncestor((Visual)scroll.Content).Transform(new Point(0, 0)).Y;
+        var offset = atEnd ? top + card.ActualHeight - scroll.ViewportHeight + 12 : top - 8;
+        scroll.ScrollToVerticalOffset(Math.Max(0, offset));
+        window.UpdateLayout();
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            yield return child;
+            foreach (var inner in Descendants(child))
+            {
+                yield return inner;
+            }
+        }
     }
 
     private static void FillEvents(MainWindow window)

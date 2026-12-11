@@ -252,10 +252,19 @@ internal static class SampleData
             new StartupItem("Sample Updater", @"C:\Apps\Updater\updater.exe", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run", StartupScope.Machine, true),
         ];
 
+        // A laptop on a cable and on Wi-Fi, with VMware and the Windows Subsystem for Linux installed.
         public NetworkInfo? ReadNetwork() => new(
         [
             new NetworkAdapterInfo(
+                "Ethernet", "Realtek USB GbE Family Controller", "38-22-E2-E9-2B-DC", ["10.0.10.124"], "10.0.10.1", ["8.8.8.8", "1.1.1.1"], true, 1_000_000_000),
+            new NetworkAdapterInfo(
                 "Wi-Fi", "Intel(R) Wi-Fi 6E AX211", "3C-58-C2-1A-9B-07", ["192.168.1.24"], "192.168.1.1", ["192.168.1.1", "1.1.1.1"], true, 866_700_000),
+            new NetworkAdapterInfo(
+                "VMware Network Adapter VMnet1", "VMware Virtual Ethernet Adapter for VMnet1", "00-50-56-C0-00-01", ["192.168.182.1"], null, [], true, 100_000_000),
+            new NetworkAdapterInfo(
+                "VMware Network Adapter VMnet8", "VMware Virtual Ethernet Adapter for VMnet8", "00-50-56-C0-00-08", ["192.168.15.1"], null, [], true, 100_000_000),
+            new NetworkAdapterInfo(
+                "vEthernet (WSL)", "Hyper-V Virtual Ethernet Adapter", "00-15-5D-4C-21-0A", ["172.24.64.1"], null, [], false, 10_000_000_000),
         ]);
 
         public BatteryInfo? ReadBattery() => new(
