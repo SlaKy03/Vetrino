@@ -10,7 +10,7 @@ hand for this project; no third-party artwork is used.
 | `vetrino.ico` | Made from the two drawings above: 16, 24, 32, 48, 64, 128 and 256 px. Used as the icon of `Vetrino.exe` and `vetrino-cli.exe`, and for the window (taskbar and Alt+Tab). |
 | `tools/build-icon.mjs` | Builds `vetrino.ico` from the two SVG files. |
 
-Inside the window the logo is drawn as a vector image, `AppLogo`, in `src/App/Themes/Logo.xaml`. It repeats the
+Inside the window (title bar, next to the name) the logo is drawn as a vector image, `AppLogo`, in `src/App/Themes/Logo.xaml`. It repeats the
 drawing of `vetrino-small.svg`, so change both together.
 
 ## Rebuilding the .ico
