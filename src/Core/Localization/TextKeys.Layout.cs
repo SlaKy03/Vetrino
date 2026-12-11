@@ -2,6 +2,9 @@ namespace Vetrino.Core.Localization;
 
 public static partial class TextKeys
 {
+    public const string WindowAlreadyOpen = "Window.AlreadyOpen";
+    public const string WindowErrorSaved = "Window.ErrorSaved";
+    public const string WindowErrorNotSaved = "Window.ErrorNotSaved";
     public const string SummaryAttention = "Summary.Attention";
     public const string SummaryFine = "Summary.Fine";
     public const string SummaryItems = "Summary.Items";
@@ -58,6 +61,9 @@ public static partial class TextKeys
 
     private static string[] LayoutKeys() =>
     [
+        WindowAlreadyOpen,
+        WindowErrorSaved,
+        WindowErrorNotSaved,
         SummaryAttention,
         SummaryFine,
         SummaryItems,
