@@ -2021,6 +2021,7 @@ Commands:
   </data>
   <data name="Cli.Profiles.Header" xml:space="preserve">
     <value>User profiles</value>
+  </data>
   <data name="Nav.Updates" xml:space="preserve">
     <value>Windows Update</value>
   </data>
