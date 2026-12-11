@@ -1006,6 +1006,13 @@ Commands:
     <value>The activity log could not be read: {0}</value>
     <comment>{0} = error message</comment>
   </data>
+  <data name="Activity.RunBy" xml:space="preserve">
+    <value>Run by</value>
+  </data>
+  <data name="Activity.RunByValue" xml:space="preserve">
+    <value>{0} on {1}, Vetrino {2}</value>
+    <comment>{0} = account, {1} = PC name, {2} = version</comment>
+  </data>
   <data name="Activity.RunTitle" xml:space="preserve">
     <value>{0:g} – {1}</value>
     <comment>{0} = start time of the run, {1} = what was run</comment>

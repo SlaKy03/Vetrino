@@ -34,9 +34,23 @@ public sealed class ActivityViewBuilder(CultureInfo? culture = null)
                     var section = rows.Build([ActionHistory.ToRuns(r.Entries)[0]])[0];
                     var title = string.Format(
                         _culture, Text.Get(TextKeys.ActivityRunTitle, _culture), r.Started.ToLocalTime(), section.Title);
-                    return section with { Title = title };
+                    return section with { Title = title, Rows = [.. section.Rows, .. RunBy(r.Entries)] };
                 }),
         ];
+    }
+
+    // Who ran it, on which PC and with which Vetrino; nothing for lines written before this was recorded.
+    private IEnumerable<ViewRow> RunBy(IReadOnlyList<ActionLogEntry> entries)
+    {
+        if (entries.FirstOrDefault(e => !string.IsNullOrEmpty(e.User)) is not { } stamped)
+        {
+            yield break;
+        }
+
+        yield return new ViewRow(
+            Text.Get(TextKeys.ActivityRunBy, _culture),
+            string.Format(_culture, Text.Get(TextKeys.ActivityRunByValue, _culture), stamped.User, stamped.Computer ?? "?", stamped.Version ?? "?"),
+            IsDetail: true);
     }
 
     /// <summary>How many runs the entries hold, before any filter.</summary>
