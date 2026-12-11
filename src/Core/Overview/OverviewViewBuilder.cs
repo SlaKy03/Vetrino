@@ -23,6 +23,7 @@ public sealed class OverviewViewBuilder(CultureInfo? culture = null)
             Section(TextKeys.OverviewComputer, OverviewSection.Computer, overview, ComputerRows(overview)),
             Section(TextKeys.OverviewWindows, OverviewSection.Windows, overview, WindowsRows(overview)),
             .. NetworkSection(overview),
+            .. BatterySection(overview),
             Section(TextKeys.OverviewHardware, OverviewSection.Hardware, overview, HardwareRows(overview)),
             Section(TextKeys.OverviewMemory, OverviewSection.Memory, overview, MemoryRows(overview)),
             Section(TextKeys.OverviewDisks, OverviewSection.Disks, overview, DiskRows(overview)),
@@ -73,6 +74,85 @@ public sealed class OverviewViewBuilder(CultureInfo? culture = null)
 
         return rows;
     }
+
+    // A source that cannot read the battery leaves the section out; a PC without one says so in one line.
+    private IEnumerable<ViewSection> BatterySection(PcOverview overview)
+    {
+        if (overview.Battery is not null || overview.Problems.Any(p => p.Section == OverviewSection.Battery))
+        {
+            yield return Section(TextKeys.OverviewBattery, OverviewSection.Battery, overview, BatteryRows(overview));
+        }
+    }
+
+    internal const int WornHealthPercent = 60;
+    internal const int GoodHealthPercent = 80;
+
+    private List<ViewRow>? BatteryRows(PcOverview overview)
+    {
+        if (overview.Battery is not { } battery)
+        {
+            return null;
+        }
+
+        if (battery.Batteries.Count == 0)
+        {
+            return [new ViewRow(T(TextKeys.OverviewBatteryName), T(TextKeys.OverviewBatteryNone))];
+        }
+
+        var rows = new List<ViewRow>();
+        foreach (var unit in battery.Batteries)
+        {
+            AddIfPresent(rows, T(TextKeys.OverviewBatteryName), unit.Name);
+            AddIfPresent(rows, T(TextKeys.OverviewBatteryManufacturer), unit.Manufacturer);
+            if (unit.Chemistry is { } code)
+            {
+                var key = BatteryChemistry.KeyFor(code);
+                rows.Add(new ViewRow(T(TextKeys.OverviewBatteryChemistry), key is null ? code : T(key)));
+            }
+
+            if (unit.DesignCapacityMilliwattHours is { } design)
+            {
+                rows.Add(new ViewRow(T(TextKeys.OverviewBatteryDesign), WattHours(design)));
+            }
+
+            if (unit.FullChargeCapacityMilliwattHours is { } full)
+            {
+                rows.Add(new ViewRow(T(TextKeys.OverviewBatteryFull), WattHours(full)));
+            }
+
+            if (unit.HealthPercent is { } health)
+            {
+                rows.Add(new ViewRow(T(TextKeys.OverviewBatteryHealth), T(TextKeys.OverviewBatteryHealthValue, health.ToString("0", _culture)), HealthLevel(health)));
+            }
+
+            if (unit.ChargePercent is { } charge)
+            {
+                rows.Add(new ViewRow(T(TextKeys.OverviewBatteryCharge), T(TextKeys.OverviewBatteryChargeValue, charge.ToString("0", _culture))));
+            }
+
+            rows.Add(new ViewRow(T(TextKeys.OverviewBatteryStatus), StateText(unit.State)));
+            if (unit.CycleCount is { } cycles)
+            {
+                rows.Add(new ViewRow(T(TextKeys.OverviewBatteryCycles), cycles.ToString("N0", _culture)));
+            }
+        }
+
+        return rows;
+    }
+
+    internal static RowLevel HealthLevel(int healthPercent) =>
+        healthPercent < WornHealthPercent ? RowLevel.Warning : healthPercent >= GoodHealthPercent ? RowLevel.Good : RowLevel.Normal;
+
+    private string WattHours(long milliwattHours) =>
+        T(TextKeys.OverviewBatteryCapacityValue, (milliwattHours / 1000.0).ToString("N1", _culture));
+
+    private string StateText(BatteryState state) => T(state switch
+    {
+        BatteryState.Charging => TextKeys.BatteryStateCharging,
+        BatteryState.Discharging => TextKeys.BatteryStateDischarging,
+        BatteryState.NotCharging => TextKeys.BatteryStateNotCharging,
+        _ => TextKeys.BatteryStateUnknown,
+    });
 
     private string T(string key, params object?[] args) =>
         args.Length == 0 ? Text.Get(key, _culture) : string.Format(_culture, Text.Get(key, _culture), args);

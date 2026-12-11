@@ -222,6 +222,11 @@ internal static class SampleData
                 "Wi-Fi", "Intel(R) Wi-Fi 6E AX211", "3C-58-C2-1A-9B-07", ["192.168.1.24"], "192.168.1.1", ["192.168.1.1", "1.1.1.1"], true, 866_700_000),
         ]);
 
+        public BatteryInfo? ReadBattery() => new(
+        [
+            new BatteryUnit("DELL 9JM71", "SMP", "LION", 54_000, 46_100, 29_900, 214, BatteryState.Discharging),
+        ]);
+
         public bool? ReadRestartPending() => true;
 
         public IReadOnlyList<SecurityCheck> ReadSecurity() =>

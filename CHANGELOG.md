@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Battery health in the Overview and in the HTML report: original capacity, capacity when full today, health (share of the original capacity), charge level, power status and charge cycles, plus the maker and type of the battery when it reports them. A tile with the health and the charge appears on the dashboard. Read-only, with the battery driver of Windows (no command is run, nothing is changed). A PC without a battery, such as a desktop, shows no tile and one line saying so. Values the battery does not report are left out.
 - Event log: the selected line has its own card: what the problem is, how often and when, the likely cause, what it means and what to do. The steps are in the order to try them (restore point first, then DISM before System File Checker, then the more invasive ones). The steps Vetrino can do have a tick box, ticked by default; "Run selected" runs the ticked ones in order on the Repairs page, each with its own confirmation, and stops at the first one that is declined or fails. "Copy for a ticket" copies the problem and the steps as plain text. The texts follow Microsoft's guidance and are general suggestions, not a diagnosis.
 
 ### Changed

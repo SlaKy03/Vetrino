@@ -25,6 +25,9 @@ internal sealed class SampleSource : IOverviewSource
 
     public bool? RestartPending { get; init; }
 
+    /// <summary>Left empty, a source that cannot read the battery: the section and the tile are then left out.</summary>
+    public BatteryInfo? Battery { get; init; }
+
     public ComputerInfo ReadComputer() =>
         ComputerOverride?.Invoke() ?? new ComputerInfo(ComputerName, @"OFFICE\anna", true, "Dell Inc.", "Latitude 5540", "ABC123", "WORKGROUP");
 
@@ -54,6 +57,8 @@ internal sealed class SampleSource : IOverviewSource
     public IReadOnlyList<SecurityCheck> ReadSecurity() => Security;
 
     public NetworkInfo? ReadNetwork() => Network;
+
+    public BatteryInfo? ReadBattery() => Battery;
 
     public bool? ReadRestartPending() => RestartPending;
 }
