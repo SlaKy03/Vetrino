@@ -8,9 +8,18 @@ public sealed class ProfileRulesTests
     [InlineData("S-1-5-18", true)]
     [InlineData("S-1-5-19", true)]
     [InlineData("S-1-5-20", true)]
+    [InlineData("S-1-5-80-3880718306-3832830129-1677859214-2598158968-1052248003", true)]
+    [InlineData("S-1-5-82-3006700770-424185619-1745488364-794895919-4004696415", true)]
+    [InlineData("S-1-5-83-1-2-3-4", true)]
+    [InlineData("S-1-5-90-0-1", true)]
+    [InlineData("S-1-5-96-0-1", true)]
+    [InlineData("S-1-5-99-0", true)]
+    [InlineData("", true)]
     [InlineData("S-1-5-21-1-2-3-1001", false)]
     [InlineData("S-1-5-21-1-2-3-500", false)]
-    public void ServiceProfiles_AreTheThreeWindowsServiceAccounts(string sid, bool expected) =>
+    [InlineData("S-1-5-21-1-2-3-1001.bak", false)]
+    [InlineData("S-1-12-1-1-2-3-4", false)]
+    public void ServiceProfiles_AreEveryAccountThatIsNotAPerson(string sid, bool expected) =>
         Assert.Equal(expected, ProfileRules.IsServiceSid(sid));
 
     [Theory]
