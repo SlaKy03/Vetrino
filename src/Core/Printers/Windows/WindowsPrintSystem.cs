@@ -37,7 +37,7 @@ public sealed class WindowsPrintSystem : IPrintSystem
     {
         var buffer = Enumerate(
             (IntPtr memory, uint size, out uint needed, out uint returned) =>
-                EnumPrinters(EnumLocal | EnumConnections, null, 2, memory, size, out needed, out returned),
+                EnumPrintersW(EnumLocal | EnumConnections, null, 2, memory, size, out needed, out returned),
             out var count);
         if (buffer == IntPtr.Zero)
         {
@@ -201,7 +201,7 @@ public sealed class WindowsPrintSystem : IPrintSystem
     }
 
     [DllImport("winspool.drv", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
-    private static extern bool EnumPrinters(uint flags, string? name, uint level, IntPtr printerEnum, uint size, out uint needed, out uint returned);
+    private static extern bool EnumPrintersW(uint flags, string? name, uint level, IntPtr printerEnum, uint size, out uint needed, out uint returned);
 
     [DllImport("winspool.drv", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
     private static extern bool EnumJobsW(IntPtr printer, uint firstJob, uint jobCount, uint level, IntPtr jobs, uint size, out uint needed, out uint returned);
