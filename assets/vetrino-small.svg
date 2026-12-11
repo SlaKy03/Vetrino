@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vetrino icon, simplified for 16 to 32 px: the same microscope with bolder parts, no slide and no shadow. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A874F2" />
+      <stop offset="1" stop-color="#7632DD" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#tile)" />
+  <g fill="#FFFFFF" transform="translate(-10 0)">
+    <!-- tube with eyepiece and objective -->
+    <g transform="translate(108 96) rotate(24)">
+      <rect x="-24" y="-52" width="48" height="100" rx="12" />
+      <rect x="-16" y="-66" width="32" height="20" rx="7" />
+      <rect x="-13" y="42" width="26" height="28" rx="7" />
+    </g>
+    <!-- arm -->
+    <path d="M144 84 C210 86 216 174 150 190" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" />
+    <!-- stage and base -->
+    <rect x="58" y="170" width="104" height="16" rx="8" />
+    <rect x="50" y="196" width="134" height="28" rx="14" />
+  </g>
+</svg>
