@@ -143,6 +143,9 @@ internal sealed class ReportWriter(CultureInfo culture)
                 case TableBlock table:
                     Table(table, id);
                     break;
+                case GroupsBlock groups:
+                    Groups(groups);
+                    break;
             }
         }
 
@@ -176,6 +179,57 @@ internal sealed class ReportWriter(CultureInfo culture)
         }
 
         _html.Append("</tbody>\n</table>\n</div>\n");
+    }
+
+    private void Groups(GroupsBlock block)
+    {
+        GroupGrid(block.Open);
+        if (block.Folded.Count > 0)
+        {
+            // The window folds these away; on paper and in a ticket they are written out, under their own heading.
+            _html.Append("<h3>").Append(Encode(block.FoldedTitle ?? string.Empty)).Append("</h3>\n");
+            GroupGrid(block.Folded);
+        }
+    }
+
+    private void GroupGrid(IReadOnlyList<ViewGroup> groups)
+    {
+        var columns = groups.Count switch { 1 => 1, _ when groups.Count % 3 == 0 => 3, _ => 2 };
+        _html.Append("<div class=\"groups\" style=\"--cols: ").Append(columns.ToString(CultureInfo.InvariantCulture)).Append("\">\n");
+        foreach (var group in groups)
+        {
+            _html.Append(group.Badge is null ? "<div class=\"group\">\n" : "<div class=\"group main\">\n");
+            _html.Append("<div class=\"group-head\"><strong>").Append(Encode(group.Title)).Append("</strong>");
+            if (group.Badge is { Length: > 0 } badge)
+            {
+                _html.Append("<span class=\"badge\">").Append(Encode(badge)).Append("</span>");
+            }
+
+            _html.Append("</div>\n<div class=\"group-value\">").Append(Encode(group.Value)).Append("</div>\n");
+            var quiet = new List<string>();
+            if (!string.IsNullOrWhiteSpace(group.Detail))
+            {
+                quiet.Add(group.Detail);
+            }
+
+            quiet.AddRange(group.Rows.Where(r => r.IsDetail).Select(r => $"{r.Label}: {r.Value}"));
+            if (quiet.Count > 0)
+            {
+                _html.Append("<div class=\"group-sub\">").Append(Encode(string.Join(" · ", quiet))).Append("</div>\n");
+            }
+
+            _html.Append("<dl>\n");
+            foreach (var row in group.Rows.Where(r => !r.IsDetail))
+            {
+                _html.Append("<dt>").Append(Encode(row.Label)).Append("</dt><dd>");
+                Marker(row.Level);
+                _html.Append(Encode(row.Value)).Append("</dd>\n");
+            }
+
+            _html.Append("</dl>\n</div>\n");
+        }
+
+        _html.Append("</div>\n");
     }
 
     private void Table(TableBlock block, string headingId)

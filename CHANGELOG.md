@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- HTML report redesigned: a header with the computer and what it is, a list of what needs attention, the dashboard tiles as cards (a grid that always fills its rows), a heading and a table per section (disks and volumes with a usage bar, startup items, repeated errors, what was done), one block per network adapter, and short sections two by two. It follows the light or dark setting of the system and has a Light / dark switch in the page that needs no script; printed, it is always on white and rows do not split across pages. Still one file with no script and nothing loaded from outside, and every status is also written in words, not only coloured.
 - Confirmation: a change that keeps no backup (deleting a user profile, clearing a print queue, emptying the Recycle Bin) is now told apart from the ones that can be undone. The window shows a warning in words above the list, marks those lines "cannot be undone", and "Make the changes" stays off until the box "I understand that these changes cannot be undone" is ticked. The console prints the same warning before it asks to type `yes`.
 
 - Event log page reworked for daily use: one filter button per kind of problem found (with the number of events) instead of nine tiles, the kinds with nothing found in one line, buttons that open Event Viewer, Reliability Monitor and the minidump folder, and, on a wide window, the card next to the table instead of under it. The "Likely cause" column moved into the card.

@@ -92,15 +92,28 @@ internal static class ReportStyle
         .usage { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; }
         .usage .meter { flex: 1 1 4rem; min-width: 4rem; max-width: 8rem; margin-top: 0; }
 
+        .groups { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 0.75rem; }
+        .group { min-width: 0; padding: 0.75rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; }
+        .group.main { border-color: var(--accent); }
+        .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; }
+        .badge { padding: 0 0.5rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 0.75rem; font-weight: 600; }
+        .group-value { margin-top: 0.2rem; font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+        .group-sub { color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+        .group dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 0.75rem; margin: 0.6rem 0 0; font-size: 0.8125rem; }
+        .group dt { color: var(--muted); }
+        .group dd { margin: 0; overflow-wrap: anywhere; }
+        .panel h3 + .groups { margin-top: 0; }
+        .panel .groups + h3 { margin-top: 1.5rem; }
+
         footer { margin-top: 2rem; padding-top: 0.9rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8125rem; }
 
         @media (max-width: 60rem) {
-          .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .cards, .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .panels { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 36rem) {
           .page { padding: 1rem; }
-          .cards { grid-template-columns: minmax(0, 1fr); }
+          .cards, .groups { grid-template-columns: minmax(0, 1fr); }
           .stamp { text-align: left; }
           .kv th { width: 38%; min-width: 0; }
         }
@@ -114,7 +127,7 @@ internal static class ReportStyle
           .theme-switch, .sr:focus-visible + .theme-switch { display: none; }
           .box { overflow: visible; }
           .panel h2, .panel h3 { break-after: avoid; }
-          .card, .banner, tr { break-inside: avoid; }
+          .card, .group, .banner, tr { break-inside: avoid; }
         }
         """;
 }

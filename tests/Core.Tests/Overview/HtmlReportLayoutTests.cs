@@ -99,6 +99,23 @@ public partial class HtmlReportLayoutTests
     }
 
     [Fact]
+    public void Network_HasOneBlockPerAdapter_WithTheVirtualOnesUnderTheirOwnHeading()
+    {
+        var wifi = new NetworkAdapterInfo("Wi-Fi", "Intel AX211", "3C-58-C2-1A-9B-07", ["192.168.1.24"], "192.168.1.1", ["1.1.1.1"], true, 866_700_000);
+        var lan = new NetworkAdapterInfo("Ethernet", "Realtek", "AA-BB-CC-00-11-22", ["10.0.0.5"], null, [], false, 1_000_000_000);
+        var vm = new NetworkAdapterInfo("VMware Network Adapter VMnet1", "VMware Virtual Ethernet Adapter", "00-50-56-C0-00-01", ["192.168.182.1"], null, [], true, 100_000_000);
+
+        var html = Render(new SampleSource { Network = new NetworkInfo([wifi, lan, vm]) });
+
+        Assert.Equal(3, Regex.Matches(html, "<div class=\"group( main)?\">").Count);
+        Assert.Contains("<div class=\"group main\">", html, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"badge\">Main connection</span>", html, StringComparison.Ordinal);
+        Assert.Contains("<div class=\"group-value\">192.168.1.24</div>", html, StringComparison.Ordinal);
+        Assert.Contains("<dt>Default gateway</dt><dd>192.168.1.1</dd>", html, StringComparison.Ordinal);
+        Assert.Contains("Virtual adapters (1)", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Startup_IsATableWithTheStateOfEachItem()
     {
         var html = Render();

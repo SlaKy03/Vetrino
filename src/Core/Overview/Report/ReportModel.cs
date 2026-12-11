@@ -29,6 +29,9 @@ internal sealed record RowsBlock(IReadOnlyList<ViewRow> Rows) : ReportBlock;
 /// <summary>A real table, with a header row.</summary>
 internal sealed record TableBlock(string? Caption, IReadOnlyList<ReportColumn> Columns, IReadOnlyList<IReadOnlyList<ReportCell>> Rows) : ReportBlock;
 
+/// <summary>One block per member of a group, such as one per network adapter; the folded ones follow under their own heading.</summary>
+internal sealed record GroupsBlock(IReadOnlyList<ViewGroup> Open, IReadOnlyList<ViewGroup> Folded, string? FoldedTitle) : ReportBlock;
+
 /// <param name="Attention">How many of its rows need attention.</param>
 /// <param name="Wide">Takes the whole width; a part that is not wide shares the row with the one next to it.</param>
 internal sealed record ReportPart(string Title, int Attention, IReadOnlyList<ReportBlock> Blocks, bool Wide = true);

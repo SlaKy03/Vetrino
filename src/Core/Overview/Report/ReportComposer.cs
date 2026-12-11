@@ -115,6 +115,11 @@ internal sealed class ReportComposer(CultureInfo culture)
     // read has the same title and no facts behind it, so it falls back to the plain rows with the reason.
     private ReportPart OverviewPart(PcOverview overview, ViewSection section)
     {
+        if (section.Groups.Count + section.FoldedGroups.Count > 0)
+        {
+            return new ReportPart(section.Title, Attention(section), [new GroupsBlock(section.Groups, section.FoldedGroups, section.FoldedTitle)]);
+        }
+
         if (section.Title == T(TextKeys.OverviewDisks) && overview.Disks is { } disks && DiskTables(disks) is { Count: > 0 } tables)
         {
             return new ReportPart(section.Title, Attention(section), tables);
