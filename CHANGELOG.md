@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Overview: Network comes right after Windows; Startup moves to the end.
 - Title bar redrawn: one bar of the same height and colour across the window (the colour of the sidebar and the status bar), the name and version always visible, also with the menu collapsed. The version is shown as "v0.2.0"; a label such as "dev" appears next to it only on builds that are not a final release. Simulation is a clearer switch with its state written out ("On" or "Off"). The window buttons are taller and wider, with a hover and a pressed look in both themes (red when closing) and a tooltip.
 
+### Fixed
+
+- "Restart as administrator" keeps the simulation switch and the open page. Before, the new window opened with the simulation off and on the Overview, so the next click after the Windows prompt was a real change.
+- Cleanup: "Open the backup folder" starts File Explorer by its full path in the Windows folder. Started by name alone, a file called `explorer.exe` next to Vetrino (in the Downloads folder, on a USB stick) would have been started in its place.
+- User profiles: the profiles of single services and application pools (the accounts a database engine or a web server runs under) are no longer listed as people, so they cannot be selected or deleted. Only local, domain and Microsoft Entra ID accounts are listed; every other kind of profile counts as a Windows service profile.
+
 ## [0.2.0] - 2026-12-11
 
 ### Changed

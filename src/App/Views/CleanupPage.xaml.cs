@@ -134,7 +134,7 @@ public partial class CleanupPage : UserControl
         try
         {
             // The folder is opened by Explorer itself; nothing is run from it.
-            var start = new ProcessStartInfo("explorer.exe") { UseShellExecute = false };
+            var start = new ProcessStartInfo(RepairEnvironment.FromSystem().ExplorerPath) { UseShellExecute = false };
             start.ArgumentList.Add(backups.Folder);
             Process.Start(start)?.Dispose();
         }

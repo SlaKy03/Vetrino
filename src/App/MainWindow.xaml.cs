@@ -27,6 +27,8 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        // Read before the window is built: building it already checks the first page.
+        var launch = Elevation.Current;
         InitializeComponent();
         Title = Text.Format(TextKeys.MainWindowTitle, AppInfo.Version);
         ShowVersion();
@@ -49,6 +51,36 @@ public partial class MainWindow : Window
             ThemeChoice.Dark => ThemeDark,
             _ => ThemeSystem,
         }).IsChecked = true;
+
+        ApplyLaunchOptions(launch);
+    }
+
+    private bool _launchApplied;
+
+    // After "Restart as administrator" the new window opens as the old one was: same switch, same page.
+    private void ApplyLaunchOptions(LaunchOptions options)
+    {
+        if (options.Page is { } page && FindName(NavName(page)) is RadioButton nav)
+        {
+            nav.IsChecked = true;
+        }
+
+        SimulationSwitch.IsChecked = options.Simulation;
+        _launchApplied = true;
+        RememberForRestart();
+    }
+
+    private static string NavName(string page) => string.Concat(char.ToUpperInvariant(page[0]).ToString(), page.AsSpan(1), "Nav");
+
+    private void RememberForRestart()
+    {
+        if (!_launchApplied)
+        {
+            return;
+        }
+
+        var page = LaunchOptions.Pages.FirstOrDefault(p => FindName(NavName(p)) is RadioButton { IsChecked: true });
+        Elevation.Current = new LaunchOptions(SimulationSwitch.IsChecked == true, page);
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
@@ -179,6 +211,7 @@ public partial class MainWindow : Window
     {
         _session.Simulation = SimulationSwitch.IsChecked == true;
         StatusBarText.Text = Text.Get(_session.Simulation ? TextKeys.StatusSimulating : TextKeys.StatusReady);
+        RememberForRestart();
     }
 
     // Ctrl+1..7 open the pages in menu order, Ctrl+8 Windows Update, Ctrl+9 Printers, F5 reads the open page again.
@@ -289,5 +322,6 @@ public partial class MainWindow : Window
         ProfilesView.Visibility = ProfilesNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ActivityView.Visibility = ActivityNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         UpdatesView.Visibility = UpdatesNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        RememberForRestart();
     }
 }
