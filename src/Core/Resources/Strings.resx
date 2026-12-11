@@ -2098,6 +2098,7 @@ Commands:
   </data>
   <data name="Cli.Printers.NoName" xml:space="preserve">
     <value>Give the name of at least one printer, or --all.</value>
+  </data>
   <data name="Nav.Updates" xml:space="preserve">
     <value>Windows Update</value>
   </data>
