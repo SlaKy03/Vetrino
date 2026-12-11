@@ -4,7 +4,7 @@ public static partial class TextKeys
 {
     public const string AdviceTitle = "Events.Advice.Title";
     public const string AdviceNote = "Events.Advice.Note";
-    public const string AdviceOpenRepair = "Events.Advice.OpenRepair";
+    public const string AdviceRunRepairs = "Events.Advice.RunRepairs";
     public const string AdviceBackup = "Events.Advice.Backup";
     public const string AdviceRestorePoint = "Events.Advice.RestorePoint";
     public const string AdviceComponentStore = "Events.Advice.ComponentStore";
@@ -24,7 +24,7 @@ public static partial class TextKeys
     [
         AdviceTitle,
         AdviceNote,
-        AdviceOpenRepair,
+        AdviceRunRepairs,
         AdviceBackup,
         AdviceRestorePoint,
         AdviceComponentStore,

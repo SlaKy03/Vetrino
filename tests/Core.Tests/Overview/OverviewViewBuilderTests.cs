@@ -24,7 +24,7 @@ public class OverviewViewBuilderTests
     {
         var sections = BuildFrom(new SampleSource());
 
-        Assert.Equal(["Computer", "Windows", "Hardware", "Memory", "Disks", "Startup", "Security"], sections.Select(s => s.Title));
+        Assert.Equal(["Computer", "Windows", "Hardware", "Memory", "Disks", "Security", "Startup"], sections.Select(s => s.Title));
     }
 
     [Fact]
@@ -162,7 +162,10 @@ public class OverviewViewBuilderTests
             "Wi-Fi", "Intel AX211", "AA-BB-CC-DD-EE-FF", ["192.168.1.20"], "192.168.1.1", ["192.168.1.1", "8.8.8.8"], true, 866_000_000);
         var sections = BuildFrom(new SampleSource { Network = new NetworkInfo([adapter]) });
 
-        var network = sections[^1];
+        // Network comes right after Windows, before the hardware; Startup is last.
+        Assert.Equal(["Computer", "Windows", "Network"], sections.Take(3).Select(s => s.Title));
+        Assert.Equal("Startup", sections[^1].Title);
+        var network = sections[2];
         Assert.Equal("Network", network.Title);
         Assert.Equal("Wi-Fi (Intel AX211)", network.Rows.Single(r => r.Label == "Adapter").Value);
         Assert.Equal("192.168.1.20", network.Rows.Single(r => r.Label == "IPv4 address").Value);

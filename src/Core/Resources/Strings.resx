@@ -1845,8 +1845,8 @@ Commands:
   <data name="Events.Advice.Note" xml:space="preserve">
     <value>General suggestions, in the order to try them. They come from Microsoft's guidance and are not a diagnosis of your PC.</value>
   </data>
-  <data name="Events.Advice.OpenRepair" xml:space="preserve">
-    <value>Open in Repairs</value>
+  <data name="Events.Advice.RunRepairs" xml:space="preserve">
+    <value>Run steps {0} in Vetrino, in this order</value>
   </data>
   <data name="Events.Advice.Backup" xml:space="preserve">
     <value>Back up your important files first: a drive that reports errors can fail.</value>

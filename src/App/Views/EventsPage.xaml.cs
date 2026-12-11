@@ -37,8 +37,8 @@ public partial class EventsPage : UserControl
         Result.ShowEmpty(Text.Get(TextKeys.EventsEmpty));
     }
 
-    /// <summary>Raised when the user asks for a repair from the "What to do" panel.</summary>
-    internal event EventHandler<Vetrino.Core.Repairs.RepairId>? RepairRequested;
+    /// <summary>Raised when the user asks to run the repairs of the "What to do" panel.</summary>
+    internal event EventHandler<IReadOnlyList<Vetrino.Core.Repairs.RepairId>>? RepairsRequested;
 
     internal void Attach(SessionState session) => _session = session;
 
@@ -240,29 +240,32 @@ public partial class EventsPage : UserControl
             var grid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             var number = new TextBlock { Text = line.Number.ToString(CultureInfo.CurrentCulture) + ".", VerticalAlignment = VerticalAlignment.Top };
             var text = new TextBlock { Text = line.Text, TextWrapping = TextWrapping.Wrap };
+            number.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            text.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
             Grid.SetColumn(text, 1);
             grid.Children.Add(number);
             grid.Children.Add(text);
-
-            if (line.Repair is { } repair)
-            {
-                var button = new Button
-                {
-                    Content = Text.Get(TextKeys.AdviceOpenRepair),
-                    Style = (Style)Application.Current.FindResource("SecondaryButton"),
-                    Margin = new Thickness(12, 0, 0, 0),
-                    VerticalAlignment = VerticalAlignment.Top,
-                };
-                button.Click += (_, _) => RepairRequested?.Invoke(this, repair);
-                Grid.SetColumn(button, 2);
-                grid.Children.Add(button);
-            }
-
             inner.Children.Add(grid);
+        }
+
+        // One button for all the steps Vetrino can do, in the order of the list; each still asks for confirmation.
+        var repairs = lines.Where(l => l.Repair is not null).ToList();
+        if (repairs.Count > 0)
+        {
+            var ids = repairs.Select(l => l.Repair!.Value).ToList();
+            var numbers = string.Join(", ", repairs.Select(l => l.Number.ToString(CultureInfo.CurrentCulture)));
+            var button = new Button
+            {
+                Content = Text.Format(TextKeys.AdviceRunRepairs, numbers),
+                Style = (Style)Application.Current.FindResource("PrimaryButton"),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 6, 0, 0),
+            };
+            button.Click += (_, _) => RepairsRequested?.Invoke(this, ids);
+            inner.Children.Add(button);
         }
 
         _advicePanel.Children.Add(new Border { Style = (Style)Application.Current.FindResource("Card"), Child = inner });
