@@ -13,7 +13,7 @@
       <TextBlock Text="{loc:Text Cleanup.Intro}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
     </StackPanel>
 
-    <!-- One scroll for the page: banner, actions, the places to clean, then progress and result -->
+    <!-- One scroll for the page: banner, actions, the places to clean, then progress and the result summary -->
     <ScrollViewer x:Name="PageScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
       <StackPanel Margin="0,0,12,0">
 
@@ -90,8 +90,39 @@
                        AutomationProperties.Name="{loc:Text State.Working}" />
         </Border>
 
-        <!-- Result of the last cleanup, one card -->
-        <StackPanel x:Name="ResultPanel" />
+        <!-- Result of the last cleanup: a summary only; every file is in the activity log -->
+        <Border x:Name="ResultCard"
+                Style="{StaticResource Card}"
+                Padding="16,12"
+                Margin="0,0,0,12"
+                Visibility="Collapsed">
+          <DockPanel>
+            <Button x:Name="OpenActivityButton"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource SecondaryButton}"
+                    VerticalAlignment="Center"
+                    Margin="16,0,0,0"
+                    Click="OnOpenActivityClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE81C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,1,8,0" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Text Cleanup.OpenActivity}" />
+              </StackPanel>
+            </Button>
+            <TextBlock x:Name="ResultIcon"
+                       DockPanel.Dock="Left"
+                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       FontSize="20"
+                       VerticalAlignment="Top"
+                       Margin="0,2,14,0" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="ResultText"
+                         Style="{StaticResource CardTitle}"
+                         TextWrapping="Wrap"
+                         AutomationProperties.LiveSetting="Polite" />
+              <TextBlock Text="{loc:Text Cleanup.ResultHint}" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
 
       </StackPanel>
     </ScrollViewer>

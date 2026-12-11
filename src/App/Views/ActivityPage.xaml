@@ -16,21 +16,75 @@
       <TextBlock Text="{loc:Text Activity.Intro}" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
     </StackPanel>
 
+    <!-- First line reads the log again; second line only filters what was read, without reading again -->
     <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10" Margin="0,16,0,0">
-    <StackPanel Orientation="Horizontal">
-      <Button x:Name="RefreshButton"
-              Content="{loc:Text Activity.Refresh}"
-              Style="{StaticResource PrimaryButton}"
-              Click="OnRefreshClick" />
-      <TextBlock x:Name="PeriodLabel"
-                 Text="{loc:Text Events.PeriodChoice}"
-                 VerticalAlignment="Center"
-                 Foreground="{DynamicResource MutedTextBrush}"
-                 Margin="16,0,8,0" />
-      <StackPanel x:Name="PeriodPanel"
-                  Orientation="Horizontal"
-                  AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}" />
-    </StackPanel>
+      <StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="RefreshButton"
+                  Content="{loc:Text Activity.Refresh}"
+                  Style="{StaticResource PrimaryButton}"
+                  Click="OnRefreshClick" />
+          <TextBlock x:Name="PeriodLabel"
+                     Text="{loc:Text Events.PeriodChoice}"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource MutedTextBrush}"
+                     Margin="16,0,8,0" />
+          <StackPanel x:Name="PeriodPanel"
+                      Orientation="Horizontal"
+                      AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}" />
+        </StackPanel>
+
+        <WrapPanel Margin="0,10,0,0">
+          <TextBlock x:Name="CategoryLabel"
+                     Text="{loc:Text Activity.Show}"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource MutedTextBrush}"
+                     Margin="0,0,8,6" />
+          <StackPanel x:Name="CategoryPanel"
+                      Orientation="Horizontal"
+                      Margin="0,0,16,6"
+                      AutomationProperties.LabeledBy="{Binding ElementName=CategoryLabel}" />
+          <CheckBox x:Name="ProblemsBox"
+                    Style="{StaticResource TickBox}"
+                    Content="{loc:Text Activity.OnlyProblems}"
+                    VerticalAlignment="Center"
+                    Margin="0,0,16,6"
+                    Checked="OnFilterChanged"
+                    Unchecked="OnFilterChanged" />
+          <Grid Width="260" Margin="0,0,0,6">
+            <TextBox x:Name="SearchInput"
+                     Style="{StaticResource SearchBox}"
+                     Padding="30,6,8,6"
+                     VerticalContentAlignment="Center"
+                     AutomationProperties.Name="{loc:Text Activity.SearchHint}"
+                     ToolTip="{loc:Text Activity.SearchHint}"
+                     TextChanged="OnSearchChanged" />
+            <TextBlock Text="&#xE721;"
+                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       IsHitTestVisible="False"
+                       Margin="10,1,0,0"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource MutedTextBrush}" />
+            <!-- Hint shown while the box is empty; it never takes the mouse or the focus -->
+            <TextBlock Text="{loc:Text Activity.SearchHint}"
+                       IsHitTestVisible="False"
+                       Margin="31,0,0,0"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource MutedTextBrush}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Text, ElementName=SearchInput}" Value="">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+        </WrapPanel>
+      </StackPanel>
     </Border>
 
     <TextBlock x:Name="StatusText"

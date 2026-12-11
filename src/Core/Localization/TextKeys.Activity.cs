@@ -12,6 +12,16 @@ public static partial class TextKeys
     public const string ActivityNone = "Activity.None";
     public const string ActivityFailed = "Activity.Failed";
     public const string ActivityRunTitle = "Activity.RunTitle";
+    public const string ActivityShow = "Activity.Show";
+    public const string ActivityCategoryAll = "Activity.Category.All";
+    public const string ActivityCategoryCleanup = "Activity.Category.Cleanup";
+    public const string ActivityCategoryRepairs = "Activity.Category.Repairs";
+    public const string ActivityCategoryStartup = "Activity.Category.Startup";
+    public const string ActivityCategoryPrograms = "Activity.Category.Programs";
+    public const string ActivityOnlyProblems = "Activity.OnlyProblems";
+    public const string ActivitySearchHint = "Activity.SearchHint";
+    public const string ActivityDoneFiltered = "Activity.DoneFiltered";
+    public const string ActivityNoneFiltered = "Activity.NoneFiltered";
 
     private static string[] ActivityKeys() =>
     [
@@ -25,5 +35,15 @@ public static partial class TextKeys
         ActivityNone,
         ActivityFailed,
         ActivityRunTitle,
+        ActivityShow,
+        ActivityCategoryAll,
+        ActivityCategoryCleanup,
+        ActivityCategoryRepairs,
+        ActivityCategoryStartup,
+        ActivityCategoryPrograms,
+        ActivityOnlyProblems,
+        ActivitySearchHint,
+        ActivityDoneFiltered,
+        ActivityNoneFiltered,
     ];
 }

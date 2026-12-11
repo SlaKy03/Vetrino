@@ -15,6 +15,7 @@ namespace Vetrino.App.Views;
 /// <summary>
 /// Cleanup page: Analyze measures every place that can be cleaned, one row each with a tick box and the space it
 /// takes; Simulate and Clean up run the plan for the ticked rows. Places removed without a backup start unticked.
+/// The result is a summary only: every file, backup and error is in the activity log, one click away.
 /// </summary>
 public partial class CleanupPage : UserControl
 {
@@ -30,6 +31,11 @@ public partial class CleanupPage : UserControl
     }
 
     internal void Attach(SessionState session) => _session = session;
+
+    /// <summary>Raised when the user asks to see the details of the last cleanup in the activity log.</summary>
+    public event EventHandler? ActivityRequested;
+
+    private void OnOpenActivityClick(object sender, RoutedEventArgs e) => ActivityRequested?.Invoke(this, EventArgs.Empty);
 
     private async void OnAnalyzeClick(object sender, RoutedEventArgs e) => await AnalyzeAsync();
 
@@ -75,7 +81,7 @@ public partial class CleanupPage : UserControl
 
         AreasPanel.Children.Clear();
         AreasPanel.Children.Add(new Border { Style = Res("Card"), Padding = new Thickness(20, 2, 20, 2), Child = list });
-        StatusText.Text = Text.Format(TextKeys.CleanupFreeable, ByteSize.Format(scan.FreeableBytes, CultureInfo.CurrentCulture));
+        StatusText.Text = FreeableText(scan);
         UpdateSelection();
     }
 
@@ -164,6 +170,9 @@ public partial class CleanupPage : UserControl
         return cell;
     }
 
+    private static string FreeableText(CleanupScan scan) =>
+        Text.Format(TextKeys.CleanupFreeable, ByteSize.Format(scan.FreeableBytes, CultureInfo.CurrentCulture));
+
     private static string SizeText(CleanupAreaScan area) =>
         area.Problem ?? (area.Items == 0 ? Text.Get(TextKeys.CleanupNothing) : ByteSize.Format(area.Bytes, CultureInfo.CurrentCulture));
 
@@ -232,7 +241,7 @@ public partial class CleanupPage : UserControl
         var owner = Window.GetWindow(this);
         using var running = RunningChange.Begin();
         SetBusy(true);
-        ResultPanel.Children.Clear();
+        ResultCard.Visibility = Visibility.Collapsed;
         StatusText.Text = Text.Get(mode == ExecutionMode.Simulate ? TextKeys.CleanupSimulating : TextKeys.CleanupRunning);
         ScrollToStatus();
 
@@ -256,15 +265,17 @@ public partial class CleanupPage : UserControl
                 ShowScan(scan);
             }
 
-            if (!report.WasCancelled)
+            if (report.WasCancelled)
+            {
+                StatusText.Text = Summary(report);
+            }
+            else
             {
                 _session.Runs.Add(report);
-                SectionCards.Fill(ResultPanel, new RepairsViewBuilder().Build([report]));
+                ShowResult(report, before is not null && scan is not null ? CleanupScan.Removed(before, scan, areas) : null);
+                StatusText.Text = _scan is null ? string.Empty : FreeableText(_scan);
             }
 
-            StatusText.Text = before is not null && scan is not null && !report.WasCancelled
-                ? Summary(report, CleanupScan.Removed(before, scan, areas))
-                : Summary(report);
             ScrollToStatus();
         }
         catch (Exception ex)
@@ -277,6 +288,20 @@ public partial class CleanupPage : UserControl
         }
     }
 
+    /// <summary>Shows the summary card of a finished run. Also used by the screenshots.</summary>
+    internal void ShowResult(RunReport report, long? removedBytes = null)
+    {
+        var simulated = report.Mode == ExecutionMode.Simulate;
+        var problems = report.HasFailures || report.Count(ChangeOutcome.Blocked) > 0;
+
+        // Check mark when all went well, warning sign when something failed or was refused, info sign for a simulation.
+        ResultIcon.Text = simulated ? "\uE946" : problems ? "\uE7BA" : "\uE73E";
+        ResultIcon.SetResourceReference(
+            TextBlock.ForegroundProperty, simulated ? "AccentBrush" : problems ? "WarningBrush" : "GoodBrush");
+        ResultText.Text = Summary(report, removedBytes);
+        ResultCard.Visibility = Visibility.Visible;
+    }
+
     internal static string Summary(RunReport report, long? removedBytes = null)
     {
         if (report.WasCancelled)
@@ -284,19 +309,22 @@ public partial class CleanupPage : UserControl
             return Text.Get(TextKeys.CleanupCancelled);
         }
 
+        var skipped = Number(report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound));
         if (report.Mode == ExecutionMode.Simulate)
         {
-            return Text.Get(TextKeys.CleanupSimulationDone);
+            return Text.Format(TextKeys.CleanupSimulationCount, Number(report.Count(ChangeOutcome.Simulated)), skipped);
         }
 
-        var skipped = report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound);
-        var failed = report.Count(ChangeOutcome.Failed);
+        var failed = Number(report.Count(ChangeOutcome.Failed));
         return removedBytes is { } removed
             ? Text.Format(TextKeys.CleanupDoneRemoved, ByteSize.Format(removed, CultureInfo.CurrentCulture), skipped, failed)
-            : Text.Format(TextKeys.CleanupDone, report.Count(ChangeOutcome.Applied), skipped, failed);
+            : Text.Format(TextKeys.CleanupDone, Number(report.Count(ChangeOutcome.Applied)), skipped, failed);
     }
 
-    // The result appears below the list: once a cleanup starts or ends, scroll so the status line is in view.
+    private static string Number(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
+
+    // The result appears below the list: once a cleanup starts or ends, scroll so the status line is at the top,
+    // with the progress or the summary right below it.
     private void ScrollToStatus() =>
         Dispatcher.InvokeAsync(
             () =>
