@@ -14,9 +14,11 @@ public sealed class ActionRunner
     private readonly IActionLog _log;
     private readonly IConfirmationPrompt _prompt;
     private readonly TimeProvider _time;
+    private readonly LogStamp _stamp;
 
-    public ActionRunner(IActionLog log, IConfirmationPrompt prompt, TimeProvider? time = null)
+    public ActionRunner(IActionLog log, IConfirmationPrompt prompt, TimeProvider? time = null, LogStamp? stamp = null)
     {
+        _stamp = stamp ?? LogStamp.Current;
         ArgumentNullException.ThrowIfNull(log);
         ArgumentNullException.ThrowIfNull(prompt);
 
@@ -37,7 +39,7 @@ public sealed class ActionRunner
         {
             results.Add(new ChangeResult(change.Kind, change.Target, outcome, detail));
             _log.Write(new ActionLogEntry(
-                _time.GetLocalNow(), runId, plan.Title, mode, change.Kind, change.Target, outcome, detail));
+                _time.GetLocalNow(), runId, plan.Title, mode, change.Kind, change.Target, outcome, detail, _stamp.User, _stamp.Computer, _stamp.Version));
         }
 
         var anyReady = preview.Any(p => p.Check.IsReady);

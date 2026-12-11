@@ -55,6 +55,25 @@ public sealed class JsonLinesActionLogTests : IDisposable
     }
 
     [Fact]
+    public void WhoRanIt_IsKeptAndOldLinesWithoutItStillRead()
+    {
+        var log = new JsonLinesActionLog(_temp.Path);
+        var time = new DateTimeOffset(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
+        var stamped = Entry(time, "a") with { User = @"CORP\tech", Computer = "PC-042", Version = "0.2.1" };
+        File.WriteAllText(
+            log.FileFor(time),
+            "{\"time\":\"2026-12-08T10:00:00+00:00\",\"runId\":\"old\",\"action\":\"Clean\",\"mode\":\"Apply\",\"kind\":\"DeleteFile\",\"target\":\"b\",\"outcome\":\"Applied\",\"detail\":null}" + Environment.NewLine);
+
+        log.Write(stamped);
+        var entries = JsonLinesActionLog.ReadFile(log.FileFor(time));
+
+        Assert.Equal(2, entries.Count);
+        Assert.Null(entries[0].User);
+        Assert.Null(entries[0].Computer);
+        Assert.Equal(stamped, entries[1]);
+    }
+
+    [Fact]
     public void ReadFile_SkipsDamagedLines()
     {
         var log = new JsonLinesActionLog(_temp.Path);
