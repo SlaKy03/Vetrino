@@ -16,9 +16,16 @@ public sealed class ProgramPlanner
     private readonly IUninstallerRunner _runner;
     private readonly RepairEnvironment _environment;
     private readonly LeftoverRoots _roots;
+    private readonly Func<FolderUse> _use;
 
-    public ProgramPlanner(IProgramSource source, IUninstallerRunner runner, RepairEnvironment environment, LeftoverRoots? roots = null)
+    public ProgramPlanner(
+        IProgramSource source,
+        IUninstallerRunner runner,
+        RepairEnvironment environment,
+        LeftoverRoots? roots = null,
+        Func<FolderUse>? use = null)
     {
+        _use = use ?? (() => FolderUse.None);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(runner);
         ArgumentNullException.ThrowIfNull(environment);
@@ -34,7 +41,7 @@ public sealed class ProgramPlanner
     {
         var environment = RepairEnvironment.FromSystem();
         return OperatingSystem.IsWindows()
-            ? new ProgramPlanner(new WindowsProgramRegistry(new ProgramRegistryLayout()), new WindowsUninstallerRunner(), environment, LeftoverRoots.FromSystem())
+            ? new ProgramPlanner(new WindowsProgramRegistry(new ProgramRegistryLayout()), new WindowsUninstallerRunner(), environment, LeftoverRoots.FromSystem(), WindowsFolderUse.Read)
             : new ProgramPlanner(new UnavailableProgramSource(), new UnavailableUninstallerRunner(), environment);
     }
 
@@ -53,10 +60,11 @@ public sealed class ProgramPlanner
 
     /// <summary>
     /// The folders a program that was just uninstalled left behind: its own install folder, when it is a
-    /// program folder that no other installed program uses. Empty when there is nothing to clean.
+    /// program folder that no other installed program, running program, service or startup item uses.
+    /// Empty when there is nothing to clean.
     /// </summary>
     public IReadOnlyList<string> FindLeftovers(InstalledProgram removed) =>
-        ProgramLeftovers.Find(removed, _source.ReadAll().Programs, _roots, Directory.Exists);
+        ProgramLeftovers.Find(removed, _source.ReadAll().Programs, _roots, Directory.Exists, _use());
 
     /// <summary>A plan that deletes the leftovers through the safe deleter: protected paths are refused and a backup is saved first.</summary>
     public ActionPlan PlanLeftovers(InstalledProgram removed, IEnumerable<string> folders, SafeDeleter deleter)
