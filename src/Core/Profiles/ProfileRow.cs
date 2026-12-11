@@ -29,13 +29,13 @@ public sealed record ProfileRow(
         p,
         p.DisplayName,
         p.Path,
-        SizeText(p, culture),
+        FormatSize(p, culture),
         p.SizeBytes ?? 0,
-        LastUsedText(p, culture),
+        FormatLastUsed(p, culture),
         p.LastUse ?? DateTime.MinValue,
-        StatusText(p));
+        FormatStatus(p));
 
-    private static string SizeText(UserProfile p, CultureInfo culture)
+    private static string FormatSize(UserProfile p, CultureInfo culture)
     {
         if (p.SizeBytes is not { } bytes)
         {
@@ -46,12 +46,12 @@ public sealed record ProfileRow(
         return p.SizeComplete ? size : Text.Format(TextKeys.ProfilesSizeAtLeast, size);
     }
 
-    private static string LastUsedText(UserProfile p, CultureInfo culture) =>
+    private static string FormatLastUsed(UserProfile p, CultureInfo culture) =>
         p.IsSignedIn ? Text.Get(TextKeys.ProfilesStatusSignedIn)
         : p.LastUse is { } at ? at.ToString("g", culture)
         : Text.Get(TextKeys.ProfilesNever);
 
-    private static string StatusText(UserProfile p)
+    private static string FormatStatus(UserProfile p)
     {
         var notes = new List<string>();
         if (p.IsCurrent)
