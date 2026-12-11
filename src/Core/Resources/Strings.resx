@@ -114,6 +114,9 @@ Commands:
     <value>It could not be checked, so it is left alone: {0}</value>
     <comment>{0} = error message</comment>
   </data>
+  <data name="Safety.Reason.EarlierStepFailed" xml:space="preserve">
+    <value>Left alone because an earlier step failed.</value>
+  </data>
   <data name="Safety.Reason.ChangedSinceBackup" xml:space="preserve">
     <value>{0} changed after the backup was made, so it was left in place with whatever it still holds.</value>
     <comment>{0} = path</comment>
@@ -1329,6 +1332,22 @@ Commands:
   <data name="Confirm.Question" xml:space="preserve">
     <value>Do you want to make these changes?</value>
   </data>
+  <data name="Confirm.Irreversible.Title" xml:space="preserve">
+    <value>This cannot be undone</value>
+  </data>
+  <data name="Confirm.Irreversible.Understand" xml:space="preserve">
+    <value>I understand that these changes cannot be undone</value>
+  </data>
+  <data name="Confirm.Irreversible.Mark" xml:space="preserve">
+    <value>cannot be undone</value>
+    <comment>Shown in brackets after a change in the confirmation list</comment>
+  </data>
+  <data name="Printers.PurgeWarning" xml:space="preserve">
+    <value>The documents waiting in the queue are removed and must be printed again. Nothing is saved first.</value>
+  </data>
+  <data name="Cleanup.Bin.Warning" xml:space="preserve">
+    <value>The files in the Recycle Bin are removed for good. There is no backup.</value>
+  </data>
   <data name="Confirm.Accept" xml:space="preserve">
     <value>Make the changes</value>
   </data>
@@ -1465,6 +1484,22 @@ Commands:
   </data>
   <data name="Window.Close" xml:space="preserve">
     <value>Close</value>
+  </data>
+  <data name="Window.AlreadyOpen" xml:space="preserve">
+    <value>Vetrino is already open. Use the window that is open, or close it first.</value>
+  </data>
+  <data name="Window.ErrorSaved" xml:space="preserve">
+    <value>Something went wrong: {0}
+
+Vetrino stays open. If a change was running, check its outcome on the Activity page. The details were saved in:
+{1}</value>
+    <comment>{0} = error message, {1} = file with the details</comment>
+  </data>
+  <data name="Window.ErrorNotSaved" xml:space="preserve">
+    <value>Something went wrong: {0}
+
+Vetrino stays open. If a change was running, check its outcome on the Activity page.</value>
+    <comment>{0} = error message</comment>
   </data>
   <data name="Window.Simulation" xml:space="preserve">
     <value>Simulation</value>
@@ -2565,6 +2600,13 @@ Commands:
   </data>
   <data name="Profiles.Reason.NoFolder" xml:space="preserve">
     <value>The folder of this profile is gone, so there is nothing to restore.</value>
+  </data>
+  <data name="Profiles.Reason.NoSettings" xml:space="preserve">
+    <value>The folder of this profile has no settings file (NTUSER.DAT), so Windows could not load it.</value>
+  </data>
+  <data name="Profiles.Reason.OtherProfile" xml:space="preserve">
+    <value>This account has another profile, in {0}, and it is not a temporary one. Restoring the old profile would replace it.</value>
+    <comment>{0} = folder of the profile the account uses now</comment>
   </data>
   <data name="Profiles.Repair.Detail" xml:space="preserve">
     <value>The profile has its entry back. The old entries were saved in {0}</value>

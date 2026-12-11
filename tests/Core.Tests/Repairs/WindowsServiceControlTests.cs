@@ -34,4 +34,24 @@ public class WindowsServiceControlTests
 
         Assert.Null(new WindowsServiceControl().GetStatus("VetrinoNoSuchService"));
     }
+
+    [Fact]
+    public void RunningDependents_OfAMissingService_IsEmpty()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+
+        Assert.Empty(new WindowsServiceControl().RunningDependents("VetrinoNoSuchService"));
+    }
+
+    [Fact]
+    public void RunningDependents_ListsEachRunningServiceOnce()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+
+        // Many Windows services depend on the remote procedure call service; none of them is touched here.
+        var dependents = new WindowsServiceControl().RunningDependents("RpcSs");
+
+        Assert.NotEmpty(dependents);
+        Assert.Equal(dependents.Count, dependents.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
 }

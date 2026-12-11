@@ -81,12 +81,6 @@ internal static class ProfilesCommand
         var safety = services();
         var repair = verb == "repair";
         var plan = repair ? profiles.PlanRepair(chosen, safety.Backups) : profiles.PlanDelete(chosen);
-        if (apply && !repair)
-        {
-            output.WriteLine(Text.Get(TextKeys.ProfilesDeleteWarning));
-            output.WriteLine();
-        }
-
         var report = safety.CreateRunner(new ConsolePrompt(input, output))
             .Run(plan, apply ? ExecutionMode.Apply : ExecutionMode.Simulate);
 
