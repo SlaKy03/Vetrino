@@ -176,6 +176,19 @@ public sealed class PrinterTests : IDisposable
     }
 
     [Fact]
+    public void RestartSpooler_StartsAgainTheServicesThatDependOnIt()
+    {
+        _services.Services["PCPrintProvider"] = new ServiceStatus(ServiceState.Running, false);
+        _services.Dependents["Spooler"] = ["PCPrintProvider"];
+
+        var report = Run(Planner().RestartSpooler(), ExecutionMode.Apply);
+
+        Assert.Equal(["stop Spooler", "start Spooler", "start PCPrintProvider"], _services.Calls);
+        Assert.Equal(ServiceState.Running, _services.Services["PCPrintProvider"].State);
+        Assert.Equal(3, report.Count(ChangeOutcome.Applied));
+    }
+
+    [Fact]
     public void RestartSpooler_Simulated_ChangesNothing()
     {
         Run(Planner().RestartSpooler(), ExecutionMode.Simulate);

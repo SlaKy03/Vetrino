@@ -35,6 +35,13 @@ public interface IServiceControl
     /// Starts the service and waits until it runs. Throws like <see cref="Stop"/>.
     /// </summary>
     void Start(string name, TimeSpan timeout);
+
+    /// <summary>
+    /// The services that are running now and would be stopped together with this one, because they depend on it
+    /// directly or through another service. A service always comes after the ones it depends on, so they can be
+    /// started again in this order. Empty when the service is missing or cannot be read.
+    /// </summary>
+    IReadOnlyList<string> RunningDependents(string name) => [];
 }
 
 /// <summary>Used where there are no Windows services (not Windows): it never changes anything.</summary>

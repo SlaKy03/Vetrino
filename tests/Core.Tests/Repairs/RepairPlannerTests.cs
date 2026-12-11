@@ -60,6 +60,23 @@ public sealed class RepairPlannerTests : IDisposable
     }
 
     [Fact]
+    public void WindowsUpdate_StartsAgainWhatDependsOnItsServices_EachOnce()
+    {
+        var services = new FakeServices();
+        services.Services["AppIDSvc"] = new ServiceStatus(ServiceState.Running, false);
+        services.Dependents["cryptSvc"] = ["AppIDSvc", "bits"];
+        services.Dependents["bits"] = ["AppIDSvc"];
+        using var fixture = new RepairFixture(services: services);
+
+        var plan = fixture.Planner.Plan(RepairId.WindowsUpdate);
+
+        // bits is one of the services the plan starts itself, so it is not started twice.
+        Assert.Equal(
+            ["wuauserv", "cryptSvc", "bits", "msiserver", "AppIDSvc"],
+            plan.Changes.Where(c => c.Kind == ChangeKind.StartService).Select(c => c.Target));
+    }
+
+    [Fact]
     public void WindowsUpdate_StopsServicesThenRenamesThenStartsServices()
     {
         var plan = _fixture.Planner.Plan(RepairId.WindowsUpdate);

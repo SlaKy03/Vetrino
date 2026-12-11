@@ -102,6 +102,7 @@ public sealed class RepairPlanner
         changes.AddRange(UpdateServices.Select(s => ServiceChange.Stop(s, _services, _environment)));
         changes.AddRange(_environment.RenamableFolders.Select(f => new RenameFolderChange(f, _environment, _time)));
         changes.AddRange(UpdateServices.Select(s => ServiceChange.Start(s, _services, _environment)));
+        changes.AddRange(ServiceChange.StartDependents(UpdateServices, _services, _environment));
         return changes;
     }
 
