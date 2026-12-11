@@ -42,4 +42,7 @@ public enum ChangeKind
 
     /// <summary>Removes the documents waiting in the queue of one printer, through the print spooler.</summary>
     PurgePrintQueue,
+
+    /// <summary>Writes the network settings of the PC to a text file among the backups, before they are reset.</summary>
+    SaveNetworkSettings,
 }

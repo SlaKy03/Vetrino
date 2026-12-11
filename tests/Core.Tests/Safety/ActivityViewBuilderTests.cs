@@ -80,6 +80,7 @@ public sealed class ActivityViewBuilderTests : IDisposable
     [InlineData(new[] { ChangeKind.StopService, ChangeKind.RenameFolder, ChangeKind.StartService }, ActivityCategory.Repairs)]
     [InlineData(new[] { ChangeKind.CreateRestorePoint, ChangeKind.RunCommand }, ActivityCategory.Repairs)]
     [InlineData(new[] { ChangeKind.PurgePrintQueue }, ActivityCategory.Repairs)]
+    [InlineData(new[] { ChangeKind.SaveNetworkSettings, ChangeKind.RunCommand }, ActivityCategory.Repairs)]
     [InlineData(new[] { ChangeKind.DisableStartupItem }, ActivityCategory.Startup)]
     [InlineData(new[] { ChangeKind.EnableStartupItem }, ActivityCategory.Startup)]
     [InlineData(new[] { ChangeKind.CreateRestorePoint, ChangeKind.UninstallProgram }, ActivityCategory.Programs)]

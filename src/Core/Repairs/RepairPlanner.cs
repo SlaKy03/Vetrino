@@ -1,5 +1,7 @@
 using Vetrino.Core.Cleanup;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Overview;
+using Vetrino.Core.Overview.Windows;
 using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Repairs.RestorePoints;
@@ -30,6 +32,8 @@ public sealed class RepairPlanner
     private readonly IRestorePointService _restorePoints;
     private readonly ICbsLogReader _cbsLog;
     private readonly IServiceControl _services;
+    private readonly BackupStore? _backups;
+    private readonly Func<NetworkInfo?> _network;
 
     public RepairPlanner(
         RepairEnvironment environment,
@@ -38,7 +42,9 @@ public sealed class RepairPlanner
         TimeProvider? time = null,
         IRestorePointService? restorePoints = null,
         ICbsLogReader? cbsLog = null,
-        IServiceControl? services = null)
+        IServiceControl? services = null,
+        BackupStore? backups = null,
+        Func<NetworkInfo?>? network = null)
     {
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(executor);
@@ -51,6 +57,8 @@ public sealed class RepairPlanner
         _restorePoints = restorePoints ?? new UnavailableRestorePointService();
         _cbsLog = cbsLog ?? new FileCbsLogReader(Path.Combine(environment.WindowsDirectory, "Logs", "CBS", "CBS.log"));
         _services = services ?? new UnavailableServiceControl();
+        _backups = backups;
+        _network = network ?? (() => null);
     }
 
     /// <summary>A planner for the running system, deleting through the given safety services.</summary>
@@ -63,7 +71,15 @@ public sealed class RepairPlanner
         IServiceControl services = OperatingSystem.IsWindows()
             ? new WindowsServiceControl()
             : new UnavailableServiceControl();
-        return new RepairPlanner(RepairEnvironment.FromSystem(), new ProcessCommandExecutor(), safety.Deleter, restorePoints: restorePoints, services: services);
+        static NetworkInfo? Network() => OperatingSystem.IsWindows() ? NetworkReader.Read() : null;
+        return new RepairPlanner(
+            RepairEnvironment.FromSystem(),
+            new ProcessCommandExecutor(),
+            safety.Deleter,
+            restorePoints: restorePoints,
+            services: services,
+            backups: safety.Backups,
+            network: Network);
     }
 
     /// <summary>Plans a repair. <paramref name="onOutput"/> receives the output of its commands while they run.</summary>
@@ -83,7 +99,8 @@ public sealed class RepairPlanner
         })
         {
             // A folder is renamed only after its services stopped; the services are started again in any case.
-            StopsAtFirstFailure = id == RepairId.WindowsUpdate,
+            // The network is reset only once a copy of its settings is saved.
+            StopsAtFirstFailure = id is RepairId.WindowsUpdate or RepairId.Network,
         };
     }
 
@@ -110,12 +127,20 @@ public sealed class RepairPlanner
         return changes;
     }
 
-    private List<IChange> Network(Action<string>? onOutput) =>
-    [
-        Command("ipconfig.exe", "/flushdns", onOutput),
-        Command("netsh.exe", "winsock reset", onOutput),
-        Command("netsh.exe", "int ip reset", onOutput),
-    ];
+    // A copy of the settings comes first: the reset forgets addresses and DNS servers typed by hand.
+    private List<IChange> Network(Action<string>? onOutput)
+    {
+        var changes = new List<IChange>();
+        if (_backups is not null)
+        {
+            changes.Add(new SaveNetworkSettingsChange(_network, _backups, _environment));
+        }
+
+        changes.Add(Command("ipconfig.exe", "/flushdns", onOutput));
+        changes.Add(Command("netsh.exe", "winsock reset", onOutput));
+        changes.Add(Command("netsh.exe", "int ip reset", onOutput));
+        return changes;
+    }
 
     // Windows\Temp is only cleaned with administrator rights: without them every item would just fail.
     private List<IChange> TempFiles()

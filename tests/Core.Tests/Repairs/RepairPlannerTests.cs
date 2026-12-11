@@ -119,9 +119,45 @@ public sealed class RepairPlannerTests : IDisposable
     }
 
     [Fact]
-    public void Network_ClearsDnsThenResetsWinsockAndIp()
+    public void Network_SavesTheSettingsThenClearsDnsThenResetsWinsockAndIp()
     {
-        Assert.Equal(["ipconfig.exe /flushdns", "netsh.exe winsock reset", "netsh.exe int ip reset"], Targets(RepairId.Network));
+        Assert.Equal(
+        [
+            "Network settings of 2 adapters, to a text file among the backups (set by hand on: Ethernet)",
+            "ipconfig.exe /flushdns",
+            "netsh.exe winsock reset",
+            "netsh.exe int ip reset",
+        ], Targets(RepairId.Network));
+    }
+
+    [Fact]
+    public void Network_TheCopyHoldsEveryAdapterAndSaysWhichOnesAreSetByHand()
+    {
+        var report = _fixture.Run(RepairId.Network, ExecutionMode.Apply);
+
+        var saved = report.Results[0];
+        Assert.Equal(ChangeKind.SaveNetworkSettings, saved.Kind);
+        Assert.Equal(ChangeOutcome.Applied, saved.Outcome);
+        var file = Assert.Single(Directory.GetFiles(_fixture.Safety.Backups.Directory, "*.txt", SearchOption.AllDirectories));
+        Assert.Contains(file, saved.Detail, StringComparison.Ordinal);
+        var text = File.ReadAllText(file);
+        Assert.Contains("Ethernet", text, StringComparison.Ordinal);
+        Assert.Contains("set by hand (static)", text, StringComparison.Ordinal);
+        Assert.Contains("192.168.1.50", text, StringComparison.Ordinal);
+        Assert.Contains("192.168.1.10, 1.1.1.1", text, StringComparison.Ordinal);
+        Assert.Contains("Wi-Fi", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Network_SettingsThatCannotBeReadAreNeverReset()
+    {
+        _fixture.NetworkSettings = null;
+
+        var report = _fixture.Run(RepairId.Network, ExecutionMode.Apply);
+
+        Assert.Equal(ChangeOutcome.Failed, report.Results[0].Outcome);
+        Assert.All(report.Results.Skip(1), r => Assert.NotEqual(ChangeOutcome.Applied, r.Outcome));
+        Assert.Empty(_fixture.Executor.Calls);
     }
 
     [Fact]
@@ -166,7 +202,7 @@ public sealed class RepairPlannerTests : IDisposable
         var report = _fixture.Run(RepairId.Network, ExecutionMode.Apply);
 
         Assert.Equal(["ipconfig.exe /flushdns", "netsh.exe winsock reset", "netsh.exe int ip reset"], _fixture.Executor.Calls);
-        Assert.Equal(3, report.Count(ChangeOutcome.Applied));
+        Assert.Equal(4, report.Count(ChangeOutcome.Applied));
         var logged = Vetrino.Core.Safety.Logging.JsonLinesActionLog.ReadFile(_fixture.Safety.Log.FileFor(DateTimeOffset.Now));
         Assert.Equal(3, logged.Count(e => e.Kind == ChangeKind.RunCommand && e.Outcome == ChangeOutcome.Applied));
     }

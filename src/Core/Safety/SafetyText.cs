@@ -22,6 +22,7 @@ public static class SafetyText
         ChangeKind.PurgePrintQueue => TextKeys.SafetyKindPurgePrintQueue,
         ChangeKind.DeleteProfile => TextKeys.SafetyKindDeleteProfile,
         ChangeKind.RepairProfile => TextKeys.SafetyKindRepairProfile,
+        ChangeKind.SaveNetworkSettings => TextKeys.SafetyKindSaveNetworkSettings,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     });
 
