@@ -33,7 +33,7 @@ public partial class MainWindow : Window
         OverviewView.Attach(_session);
         OverviewView.QuickActionRequested += OnQuickActionRequested;
         EventsView.Attach(_session);
-        EventsView.RepairRequested += OnQuickActionRequested;
+        EventsView.RepairsRequested += OnRepairsRequested;
         RepairsView.Attach(_session);
         CleanupView.Attach(_session);
         CleanupView.ActivityRequested += OnCleanupActivityRequested;
@@ -217,6 +217,13 @@ public partial class MainWindow : Window
         {
             ThemeManager.SetMode(mode);
         }
+    }
+
+    private async void OnRepairsRequested(object? sender, IReadOnlyList<RepairId> ids)
+    {
+        // The Repairs page shows each confirmation and the progress; the steps run in the order of the list.
+        RepairsNav.IsChecked = true;
+        await RepairsView.StartSequenceAsync(ids, _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply);
     }
 
     private async void OnQuickActionRequested(object? sender, RepairId id)

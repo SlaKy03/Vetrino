@@ -22,12 +22,12 @@ public sealed class OverviewViewBuilder(CultureInfo? culture = null)
         [
             Section(TextKeys.OverviewComputer, OverviewSection.Computer, overview, ComputerRows(overview)),
             Section(TextKeys.OverviewWindows, OverviewSection.Windows, overview, WindowsRows(overview)),
+            .. NetworkSection(overview),
             Section(TextKeys.OverviewHardware, OverviewSection.Hardware, overview, HardwareRows(overview)),
             Section(TextKeys.OverviewMemory, OverviewSection.Memory, overview, MemoryRows(overview)),
             Section(TextKeys.OverviewDisks, OverviewSection.Disks, overview, DiskRows(overview)),
-            Section(TextKeys.OverviewStartup, OverviewSection.Startup, overview, StartupRows(overview)),
             Section(TextKeys.OverviewSecurity, OverviewSection.Security, overview, SecurityRows(overview)),
-            .. NetworkSection(overview),
+            Section(TextKeys.OverviewStartup, OverviewSection.Startup, overview, StartupRows(overview)),
         ];
     }
 

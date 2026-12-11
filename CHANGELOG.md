@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Event log: selecting a line shows a "What to do" card with numbered steps for that kind of problem (and, for a blue screen, for its likely cause), in the order to try them: restore point first, then DISM before System File Checker, then the more invasive steps. Steps that Vetrino can do (restore point, DISM, System File Checker, Windows Update reset) have an "Open in Repairs" button. The texts follow Microsoft's guidance and are general suggestions, not a diagnosis.
+- Event log: the selected line has its own card: what the problem is, how often and when, the likely cause, what it means and what to do. The steps are in the order to try them (restore point first, then DISM before System File Checker, then the more invasive ones). The steps Vetrino can do have a tick box, ticked by default; "Run selected" runs the ticked ones in order on the Repairs page, each with its own confirmation, and stops at the first one that is declined or fails. "Copy for a ticket" copies the problem and the steps as plain text. The texts follow Microsoft's guidance and are general suggestions, not a diagnosis.
+
+### Changed
+
+- Event log page reworked for daily use: one filter button per kind of problem found (with the number of events) instead of nine tiles, the kinds with nothing found in one line, buttons that open Event Viewer, Reliability Monitor and the minidump folder, and, on a wide window, the card next to the table instead of under it. The "Likely cause" column moved into the card.
+- Overview: Network comes right after Windows; Startup moves to the end.
 
 ## [0.2.0] - 2026-12-11
 

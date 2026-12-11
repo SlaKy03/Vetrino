@@ -134,13 +134,14 @@ public partial class RepairsPage : UserControl
     }
 
     /// <summary>Runs a repair as if its button had been pressed. Ignored while another repair is running.</summary>
-    internal async Task StartAsync(RepairInfo info, ExecutionMode mode)
+    /// <returns>True when the repair ran to the end without being cancelled and without failures.</returns>
+    internal async Task<bool> StartAsync(RepairInfo info, ExecutionMode mode)
     {
         if (_busy || RunningChange.IsActive)
         {
             // A quick action or a button pressed while another change runs: say so instead of doing nothing.
             StatusText.Text = Text.Get(TextKeys.RepairsBusyWait);
-            return;
+            return false;
         }
 
         // The title bar switch wins over the button: with it on, even Run only simulates.
@@ -150,6 +151,7 @@ public partial class RepairsPage : UserControl
         }
 
         var owner = Window.GetWindow(this);
+        var succeeded = false;
         using var running = RunningChange.Begin();
         SetBusy(true);
         _outputLines.Clear();
@@ -177,6 +179,7 @@ public partial class RepairsPage : UserControl
                 SectionCards.Fill(ResultPanel, new RepairsViewBuilder().Build([report]));
             }
 
+            succeeded = !report.WasCancelled && !report.HasFailures;
             StatusText.Text = Summary(info, report);
             ScrollToProgress();
         }
@@ -190,6 +193,23 @@ public partial class RepairsPage : UserControl
 
             // Lines still queued from the worker thread run first: this callback has a lower priority.
             await Dispatcher.InvokeAsync(ShowFinishedOutput, DispatcherPriority.Background);
+        }
+
+        return succeeded;
+    }
+
+    /// <summary>
+    /// Runs several repairs one after the other, each with its own confirmation. It stops at the first one that is
+    /// declined, blocked or fails, so a later step never runs on top of a broken earlier one.
+    /// </summary>
+    internal async Task StartSequenceAsync(IReadOnlyList<RepairId> ids, ExecutionMode mode)
+    {
+        foreach (var id in ids)
+        {
+            if (!await StartAsync(RepairCatalog.Get(id), mode))
+            {
+                return;
+            }
         }
     }
 
