@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A plan that stops services starts them again even when the run is cut short because the activity log cannot be written (a full disk). Before, the Windows Update services or the print spooler could be left stopped.
 - Windows Update reset: when a service cannot be stopped, the folders are not renamed and the other services are not stopped; the services are still started again.
 - Printers: the page no longer hangs when a shared printer's print server is down. The list is read from the PC's own printer list first, then each printer is asked on its own with a limit of 5 seconds; a printer that does not answer stays in the list as "Not responding", and its queue is not cleared blindly. A list that changes while it is read (a document arrives) is read again instead of being reported as unreadable.
+- Deletion: Vetrino started from the root of a drive (a USB stick, `C:\`) no longer treats the whole drive as its own folder, which made it refuse every deletion there; only its own file is protected.
+- Deletion also protects the shared .NET runtime, `Common Files\microsoft shared` and `Common Files\System`, the installer cache in `ProgramData\Package Cache`, and the folders of a Windows upgrade (`$Windows.~BT`, `$Windows.~WS`, `Windows.old`).
+- Printers: clearing the queue of a printer shared by a print server (`\\server\printer`) now warns, before the confirmation, that the documents of the other users waiting in that queue are removed too.
 
 ## [0.2.0] - 2026-12-11
 

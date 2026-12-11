@@ -188,6 +188,19 @@ public sealed class PrinterTests : IDisposable
         Assert.Equal(3, report.Count(ChangeOutcome.Applied));
     }
 
+    [Theory]
+    [InlineData("Office laser", false)]
+    [InlineData(@"\\PRINTSRV\Floor2", true)]
+    [InlineData(@"\Odd name", false)]
+    public void ClearQueues_WarnsAboutOtherPeoplesDocumentsOnASharedPrinter(string name, bool shared)
+    {
+        var change = Assert.IsType<PurgeQueueChange>(Planner().ClearQueues([name]).Changes.Single());
+
+        Assert.Equal(shared, change.IsShared);
+        Assert.Equal(shared, change.Warning.Contains("other users", StringComparison.Ordinal));
+        Assert.Contains("printed again", change.Warning, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void RestartSpooler_Simulated_ChangesNothing()
     {

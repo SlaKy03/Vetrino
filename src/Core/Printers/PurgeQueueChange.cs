@@ -26,7 +26,13 @@ public sealed class PurgeQueueChange : IIrreversibleChange
     /// <summary>The name of the printer.</summary>
     public string Target { get; }
 
-    public string Warning => Text.Get(TextKeys.PrintersPurgeWarning);
+    /// <summary>
+    /// A connection to a printer shared by a print server is named <c>\\server\printer</c>. Its queue is on the
+    /// server and is the same for everybody, so emptying it also removes other people's documents.
+    /// </summary>
+    public bool IsShared => Target.StartsWith(@"\\", StringComparison.Ordinal);
+
+    public string Warning => Text.Get(IsShared ? TextKeys.PrintersPurgeSharedWarning : TextKeys.PrintersPurgeWarning);
 
     public ChangeCheck Check()
     {
