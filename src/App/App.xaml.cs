@@ -34,6 +34,9 @@ public partial class App : Application
             args.SetObserved();
         };
 
+        // Windows is shutting down or the user signs out: a tool that is still running is ended with Vetrino, not left alone.
+        SessionEnding += (_, _) => RunningChange.StopAll();
+
         // The palette is chosen before the first window is created.
         ThemeManager.Initialize();
         LiveRegions.Register();
