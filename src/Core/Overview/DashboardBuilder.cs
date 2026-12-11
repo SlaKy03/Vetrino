@@ -13,7 +13,8 @@ public enum DashboardTileKind
     Memory,
     Security,
     Disk,
-    Startup,
+    Network,
+    Restart,
     Events,
 }
 
@@ -48,7 +49,8 @@ public sealed class DashboardBuilder(CultureInfo? culture = null)
         AddIfNotNull(tiles, Memory(overview));
         AddIfNotNull(tiles, Disk(overview));
         AddIfNotNull(tiles, Security(overview));
-        AddIfNotNull(tiles, Startup(overview));
+        AddIfNotNull(tiles, Network(overview));
+        AddIfNotNull(tiles, Restart(overview));
         return tiles;
     }
 
@@ -185,17 +187,37 @@ public sealed class DashboardBuilder(CultureInfo? culture = null)
             Math.Clamp(usedShare, 0, 1));
     }
 
-    private DashboardTile? Startup(PcOverview overview)
+    private DashboardTile? Network(PcOverview overview)
     {
-        if (overview.Startup is not { } items)
+        if (overview.Network is not { } network)
         {
             return null;
         }
 
+        if (network.Primary is not { } adapter)
+        {
+            return new DashboardTile(
+                DashboardTileKind.Network, T(TextKeys.DashboardNetwork), T(TextKeys.DashboardNetworkNone), T(TextKeys.DashboardNetworkNoneDetail), RowLevel.Warning);
+        }
+
+        var detail = adapter.HasGateway
+            ? T(TextKeys.DashboardNetworkDetail, adapter.Name, adapter.Gateway)
+            : T(TextKeys.DashboardNetworkNoGateway, adapter.Name);
         return new DashboardTile(
-            DashboardTileKind.Startup,
-            T(TextKeys.DashboardStartup),
-            T(TextKeys.DashboardStartupCount, items.Count),
-            T(TextKeys.DashboardStartupEnabled, items.Count(i => i.IsEnabled)));
+            DashboardTileKind.Network, T(TextKeys.DashboardNetwork), adapter.IPv4Addresses[0], detail, adapter.HasGateway ? RowLevel.Normal : RowLevel.Warning);
+    }
+
+    private DashboardTile? Restart(PcOverview overview)
+    {
+        if (overview.RestartPending is not { } pending)
+        {
+            return null;
+        }
+
+        return pending
+            ? new DashboardTile(
+                DashboardTileKind.Restart, T(TextKeys.DashboardRestart), T(TextKeys.DashboardRestartYes), T(TextKeys.DashboardRestartDetail), RowLevel.Warning)
+            : new DashboardTile(
+                DashboardTileKind.Restart, T(TextKeys.DashboardRestart), T(TextKeys.DashboardRestartNo), T(TextKeys.DashboardRestartNoDetail), RowLevel.Good);
     }
 }
