@@ -2468,6 +2468,13 @@ Commands:
   <data name="Profiles.Reason.NoFolder" xml:space="preserve">
     <value>The folder of this profile is gone, so there is nothing to restore.</value>
   </data>
+  <data name="Profiles.Reason.NoSettings" xml:space="preserve">
+    <value>The folder of this profile has no settings file (NTUSER.DAT), so Windows could not load it.</value>
+  </data>
+  <data name="Profiles.Reason.OtherProfile" xml:space="preserve">
+    <value>This account has another profile, in {0}, and it is not a temporary one. Restoring the old profile would replace it.</value>
+    <comment>{0} = folder of the profile the account uses now</comment>
+  </data>
   <data name="Profiles.Repair.Detail" xml:space="preserve">
     <value>The profile has its entry back. The old entries were saved in {0}</value>
   </data>

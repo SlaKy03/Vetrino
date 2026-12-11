@@ -113,6 +113,7 @@ public sealed class ProfilesCommandTests : IDisposable
         var users = Path.Combine(_root, "Users");
         var folder = Path.Combine(users, "ada");
         Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "NTUSER.DAT"), string.Empty);
         var keys = new MemoryKeys();
         keys.Keys.Add(new ProfileKey("S-1-5-21-1-2-3-1001.bak", folder, 0));
         keys.Keys.Add(new ProfileKey("S-1-5-21-1-2-3-1001", Path.Combine(users, "TEMP"), 4));
