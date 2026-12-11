@@ -904,7 +904,26 @@ Commands:
     <value>Clears the DNS cache, resets Winsock and resets TCP/IP. Use it when connection problems remain after the usual checks.</value>
   </data>
   <data name="Repair.Network.Warning" xml:space="preserve">
-    <value>Manual TCP/IP settings such as a static IP address or DNS servers may be lost: note them down first.</value>
+    <value>Manual TCP/IP settings such as a static IP address or DNS servers may be lost. Vetrino saves a copy of them among its backups first.</value>
+  </data>
+  <data name="Safety.Kind.SaveNetworkSettings" xml:space="preserve">
+    <value>Save a copy of the network settings</value>
+  </data>
+  <data name="Repair.Network.CopyTarget" xml:space="preserve">
+    <value>Network settings of {0} adapters, to a text file among the backups</value>
+    <comment>{0} = number of adapters</comment>
+  </data>
+  <data name="Repair.Network.CopyStatic" xml:space="preserve">
+    <value>set by hand on: {0}</value>
+    <comment>{0} = adapter names with a static address; added to the target in brackets</comment>
+  </data>
+  <data name="Repair.Network.CopySaved" xml:space="preserve">
+    <value>Saved in {0}</value>
+    <comment>{0} = file</comment>
+  </data>
+  <data name="Repair.Network.CopyFailed" xml:space="preserve">
+    <value>The network settings could not be read, so nothing is reset: {0}</value>
+    <comment>{0} = error message</comment>
   </data>
   <data name="Safety.Kind.CreateRestorePoint" xml:space="preserve">
     <value>Create restore point</value>

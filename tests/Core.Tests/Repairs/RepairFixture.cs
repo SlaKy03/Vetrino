@@ -1,3 +1,4 @@
+using Vetrino.Core.Overview;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Repairs.Execution;
@@ -157,7 +158,7 @@ internal sealed class RepairFixture : IDisposable
         RestorePoints = restorePoints ?? new FakeRestorePoints();
         CbsLog = cbsLog ?? new FakeCbsLog();
         Services = services ?? new FakeServices();
-        Planner = new RepairPlanner(Environment, Executor, Safety.Deleter, time, RestorePoints, CbsLog, Services);
+        Planner = new RepairPlanner(Environment, Executor, Safety.Deleter, time, RestorePoints, CbsLog, Services, Safety.Backups, () => NetworkSettings);
     }
 
     public TempFolder Temp { get; } = new();
@@ -173,6 +174,13 @@ internal sealed class RepairFixture : IDisposable
     public FakeCbsLog CbsLog { get; }
 
     public FakeServices Services { get; }
+
+    /// <summary>What "Windows" reports as the network settings; null when they cannot be read.</summary>
+    public NetworkInfo? NetworkSettings { get; set; } = new(
+    [
+        new NetworkAdapterInfo("Ethernet", "Intel Ethernet", "00-11-22-33-44-55", ["192.168.1.50"], "192.168.1.1", ["192.168.1.10", "1.1.1.1"], false, 1_000_000_000),
+        new NetworkAdapterInfo("Wi-Fi", "Wireless", null, ["10.0.0.7"], null, [], true, null),
+    ]);
 
     public RepairPlanner Planner { get; }
 

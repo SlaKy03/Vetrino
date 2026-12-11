@@ -42,6 +42,11 @@ public static partial class TextKeys
     public const string RepairNetworkTitle = "Repair.Network.Title";
     public const string RepairNetworkText = "Repair.Network.Text";
     public const string RepairNetworkWarning = "Repair.Network.Warning";
+    public const string SafetyKindSaveNetworkSettings = "Safety.Kind.SaveNetworkSettings";
+    public const string RepairNetworkCopyTarget = "Repair.Network.CopyTarget";
+    public const string RepairNetworkCopyStatic = "Repair.Network.CopyStatic";
+    public const string RepairNetworkCopySaved = "Repair.Network.CopySaved";
+    public const string RepairNetworkCopyFailed = "Repair.Network.CopyFailed";
     public const string RepairTempTitle = "Repair.Temp.Title";
     public const string RepairTempText = "Repair.Temp.Text";
     public const string RepairRestartNeeded = "Repair.RestartNeeded";
@@ -119,6 +124,11 @@ public static partial class TextKeys
         RepairNetworkTitle,
         RepairNetworkText,
         RepairNetworkWarning,
+        SafetyKindSaveNetworkSettings,
+        RepairNetworkCopyTarget,
+        RepairNetworkCopyStatic,
+        RepairNetworkCopySaved,
+        RepairNetworkCopyFailed,
         RepairTempTitle,
         RepairTempText,
         RepairRestartNeeded,
