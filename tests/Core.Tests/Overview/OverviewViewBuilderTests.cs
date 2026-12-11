@@ -97,15 +97,15 @@ public class OverviewViewBuilderTests
 
         var sections = BuildFrom(source);
 
-        var antivirus = Row(sections, 6, "Antivirus");
+        var antivirus = Row(sections, 5, "Antivirus");
         Assert.Equal(RowLevel.Good, antivirus.Level);
         Assert.Equal("Active and up to date (Windows Defender)", antivirus.Value);
 
-        var firewall = Row(sections, 6, "Firewall");
+        var firewall = Row(sections, 5, "Firewall");
         Assert.Equal(RowLevel.Warning, firewall.Level);
         Assert.Equal("Off for some network types (Public)", firewall.Value);
 
-        Assert.Equal(RowLevel.Normal, Row(sections, 6, "TPM").Level);
+        Assert.Equal(RowLevel.Normal, Row(sections, 5, "TPM").Level);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class OverviewViewBuilderTests
             ],
         };
 
-        var rows = Builder.Build(overview)[5].Rows;
+        var rows = Builder.Build(overview)[6].Rows;
 
         Assert.Equal("teams.exe", rows.First(r => r.Label == "Teams").Value);
         Assert.Equal("up.exe (disabled)", rows.First(r => r.Label == "Updater").Value);
@@ -131,7 +131,7 @@ public class OverviewViewBuilderTests
     {
         var overview = OverviewCollector.Collect(new SampleSource()) with { Startup = [] };
 
-        Assert.Equal("None", Builder.Build(overview)[5].Rows.Single().Value);
+        Assert.Equal("None", Builder.Build(overview)[6].Rows.Single().Value);
     }
 
     [Fact]
