@@ -5,6 +5,7 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>Vetrino.Cli</RootNamespace>
     <AssemblyName>vetrino-cli</AssemblyName>
+    <ApplicationIcon>../../assets/vetrino.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

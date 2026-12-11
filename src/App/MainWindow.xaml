@@ -5,6 +5,7 @@
         xmlns:views="clr-namespace:Vetrino.App.Views"
         Width="1040"
         Height="720"
+        Icon="Assets/Vetrino.ico"
         MinWidth="760"
         MinHeight="480"
         Background="{DynamicResource WindowBrush}"
