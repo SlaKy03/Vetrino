@@ -703,6 +703,104 @@ Commands:
   <data name="Report.Status.Warning" xml:space="preserve">
     <value>Needs attention</value>
   </data>
+  <data name="Report.Heading" xml:space="preserve">
+    <value>System report</value>
+  </data>
+  <data name="Report.Summary" xml:space="preserve">
+    <value>At a glance</value>
+  </data>
+  <data name="Report.ThemeSwitch" xml:space="preserve">
+    <value>Light / dark</value>
+    <comment>Label of the switch that changes the colours of the report</comment>
+  </data>
+  <data name="Report.Section.Attention" xml:space="preserve">
+    <value>{0} to check</value>
+    <comment>{0} = number of rows that need attention in a section</comment>
+  </data>
+  <data name="Report.Disks.Physical" xml:space="preserve">
+    <value>Physical disks</value>
+  </data>
+  <data name="Report.Disks.Volumes" xml:space="preserve">
+    <value>Volumes</value>
+  </data>
+  <data name="Report.State.Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Report.State.Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Report.Col.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Report.Col.Disk" xml:space="preserve">
+    <value>Disk</value>
+  </data>
+  <data name="Report.Col.Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Report.Col.Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Report.Col.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Report.Col.Interface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="Report.Col.Health" xml:space="preserve">
+    <value>Health</value>
+  </data>
+  <data name="Report.Col.Drive" xml:space="preserve">
+    <value>Drive</value>
+  </data>
+  <data name="Report.Col.Label" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="Report.Col.FileSystem" xml:space="preserve">
+    <value>File system</value>
+  </data>
+  <data name="Report.Col.Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Report.Col.Used" xml:space="preserve">
+    <value>Used</value>
+  </data>
+  <data name="Report.Col.Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Report.Col.State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Report.Col.Command" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="Report.Col.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Report.Col.EventId" xml:space="preserve">
+    <value>Event ID</value>
+  </data>
+  <data name="Report.Col.Count" xml:space="preserve">
+    <value>Times</value>
+  </data>
+  <data name="Report.Col.Last" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Report.Col.Example" xml:space="preserve">
+    <value>Example</value>
+  </data>
+  <data name="Report.Col.Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Report.Col.Target" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="Report.Col.Result" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Report.Col.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
   <data name="Theme.Label" xml:space="preserve">
     <value>Theme</value>
   </data>
