@@ -706,6 +706,12 @@ Commands:
   <data name="Report.Status.Warning" xml:space="preserve">
     <value>Needs attention</value>
   </data>
+  <data name="Printers.State.NotResponding" xml:space="preserve">
+    <value>Not responding</value>
+  </data>
+  <data name="Printers.Reason.NotResponding" xml:space="preserve">
+    <value>The printer did not answer in time, so its queue could not be read. Check that its print server is on, then read the printers again.</value>
+  </data>
   <data name="Report.Heading" xml:space="preserve">
     <value>System report</value>
   </data>
@@ -854,6 +860,16 @@ Commands:
     <value>The command could not be started: {0}</value>
     <comment>{0} = error message</comment>
   </data>
+  <data name="Repair.Command.Stopped" xml:space="preserve">
+    <value>Stopped on request before it ended. Windows may still finish part of the work on its own; the repair can be run again.</value>
+  </data>
+  <data name="Repair.Command.TimedOut" xml:space="preserve">
+    <value>Stopped: it was still running after {0} minutes. The repair can be run again.</value>
+    <comment>{0} = minutes</comment>
+  </data>
+  <data name="Repair.Reason.Stopped" xml:space="preserve">
+    <value>Not started: the repair was stopped.</value>
+  </data>
   <data name="Repair.SystemFiles.Title" xml:space="preserve">
     <value>Check and repair system files (SFC)</value>
   </data>
@@ -888,7 +904,26 @@ Commands:
     <value>Clears the DNS cache, resets Winsock and resets TCP/IP. Use it when connection problems remain after the usual checks.</value>
   </data>
   <data name="Repair.Network.Warning" xml:space="preserve">
-    <value>Manual TCP/IP settings such as a static IP address or DNS servers may be lost: note them down first.</value>
+    <value>Manual TCP/IP settings such as a static IP address or DNS servers may be lost. Vetrino saves a copy of them among its backups first.</value>
+  </data>
+  <data name="Safety.Kind.SaveNetworkSettings" xml:space="preserve">
+    <value>Save a copy of the network settings</value>
+  </data>
+  <data name="Repair.Network.CopyTarget" xml:space="preserve">
+    <value>Network settings of {0} adapters, to a text file among the backups</value>
+    <comment>{0} = number of adapters</comment>
+  </data>
+  <data name="Repair.Network.CopyStatic" xml:space="preserve">
+    <value>set by hand on: {0}</value>
+    <comment>{0} = adapter names with a static address; added to the target in brackets</comment>
+  </data>
+  <data name="Repair.Network.CopySaved" xml:space="preserve">
+    <value>Saved in {0}</value>
+    <comment>{0} = file</comment>
+  </data>
+  <data name="Repair.Network.CopyFailed" xml:space="preserve">
+    <value>The network settings could not be read, so nothing is reset: {0}</value>
+    <comment>{0} = error message</comment>
   </data>
   <data name="Safety.Kind.CreateRestorePoint" xml:space="preserve">
     <value>Create restore point</value>
@@ -1297,7 +1332,7 @@ Commands:
     <value>Another change is still running: wait until it ends.</value>
   </data>
   <data name="Repairs.BusyClosing" xml:space="preserve">
-    <value>Vetrino is still making a change. Wait until it ends before closing, so that no Windows tool is left running and the log is complete.</value>
+    <value>Vetrino is still making a change. Wait until it ends, or stop the repair with its Stop button, before closing, so that no Windows tool is left running and the log is complete.</value>
   </data>
   <data name="Repairs.OutputTitle" xml:space="preserve">
     <value>Output</value>
@@ -1320,6 +1355,17 @@ Commands:
   </data>
   <data name="Repairs.Cancelled" xml:space="preserve">
     <value>{0}: cancelled, nothing was changed.</value>
+    <comment>{0} = repair</comment>
+  </data>
+  <data name="Repairs.Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Repairs.StopConfirm" xml:space="preserve">
+    <value>Stop "{0}"? The Windows tool that is running is ended now and the steps after it are not started. The repair can be run again later.</value>
+    <comment>{0} = repair</comment>
+  </data>
+  <data name="Repairs.Stopping" xml:space="preserve">
+    <value>{0}: stopping…</value>
     <comment>{0} = repair</comment>
   </data>
   <data name="Repairs.Failed" xml:space="preserve">

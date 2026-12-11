@@ -7,18 +7,36 @@ namespace Vetrino.App;
 /// </summary>
 internal static class RunningChange
 {
+    private static readonly List<Action> Stops = [];
     private static int _count;
 
     public static bool IsActive => _count > 0;
 
-    /// <summary>Marks a change as running until the returned object is disposed.</summary>
-    public static IDisposable Begin()
+    /// <summary>
+    /// Marks a change as running until the returned object is disposed. <paramref name="stop"/>, when the
+    /// change has one, ends it early; it is used when Windows shuts down.
+    /// </summary>
+    public static IDisposable Begin(Action? stop = null)
     {
         _count++;
-        return new Scope();
+        if (stop is not null)
+        {
+            Stops.Add(stop);
+        }
+
+        return new Scope(stop);
     }
 
-    private sealed class Scope : IDisposable
+    /// <summary>Asks every running change that can be stopped to stop.</summary>
+    public static void StopAll()
+    {
+        foreach (var stop in Stops.ToArray())
+        {
+            stop();
+        }
+    }
+
+    private sealed class Scope(Action? stop) : IDisposable
     {
         private bool _disposed;
 
@@ -28,6 +46,10 @@ internal static class RunningChange
             {
                 _disposed = true;
                 _count--;
+                if (stop is not null)
+                {
+                    Stops.Remove(stop);
+                }
             }
         }
     }

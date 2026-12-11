@@ -13,6 +13,7 @@ public static class PrinterText
         PrinterState.Paused => TextKeys.PrintersStatePaused,
         PrinterState.Offline => TextKeys.PrintersStateOffline,
         PrinterState.NeedsAttention => TextKeys.PrintersStateAttention,
+        PrinterState.NotResponding => TextKeys.PrintersStateNotResponding,
         _ => throw new ArgumentOutOfRangeException(nameof(state), state, null),
     });
 

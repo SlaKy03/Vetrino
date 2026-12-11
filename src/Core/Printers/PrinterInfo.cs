@@ -10,6 +10,9 @@ public enum PrinterState
 
     /// <summary>Paper jam or out of paper, toner, an open door, an error, or someone has to step in.</summary>
     NeedsAttention,
+
+    /// <summary>Windows could not read it in time, usually because its print server does not answer.</summary>
+    NotResponding,
 }
 
 /// <summary>One document waiting in the queue of a printer.</summary>
