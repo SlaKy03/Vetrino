@@ -1900,6 +1900,14 @@ Vetrino stays open. If a change was running, check its outcome on the Activity p
     <value>{0} Mbit/s</value>
     <comment>{0} = speed in megabits per second</comment>
   </data>
+  <data name="Overview.Network.Main" xml:space="preserve">
+    <value>Main connection</value>
+    <comment>Label on the network adapter the PC reaches the network through</comment>
+  </data>
+  <data name="Overview.Network.Virtual" xml:space="preserve">
+    <value>Virtual adapters ({0})</value>
+    <comment>{0} = number of adapters made by software (virtual machines, VPN); shown folded</comment>
+  </data>
   <data name="Overview.RestartPending" xml:space="preserve">
     <value>Restart pending</value>
   </data>

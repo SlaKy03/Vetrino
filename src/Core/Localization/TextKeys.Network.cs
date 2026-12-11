@@ -22,6 +22,8 @@ public static partial class TextKeys
     public const string OverviewDhcp = "Overview.Network.Dhcp";
     public const string OverviewSpeed = "Overview.Network.Speed";
     public const string OverviewSpeedValue = "Overview.Network.SpeedValue";
+    public const string OverviewNetworkMain = "Overview.Network.Main";
+    public const string OverviewNetworkVirtual = "Overview.Network.Virtual";
     public const string OverviewRestartPending = "Overview.RestartPending";
 
     private static string[] NetworkKeys() =>
@@ -46,6 +48,8 @@ public static partial class TextKeys
         OverviewDhcp,
         OverviewSpeed,
         OverviewSpeedValue,
+        OverviewNetworkMain,
+        OverviewNetworkVirtual,
         OverviewRestartPending,
     ];
 }

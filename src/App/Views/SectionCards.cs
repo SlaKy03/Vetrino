@@ -104,6 +104,12 @@ internal static class SectionCards
 
     private static UIElement BuildSection(ViewSection section, bool first)
     {
+        // A section made of blocks (one per network adapter) draws them in place of the rows.
+        if (section.Groups.Count > 0 || section.FoldedGroups.Count > 0)
+        {
+            return GroupCards.Build(section);
+        }
+
         var table = IsTable(section);
         var (good, warning) = Count(section.Rows);
         var card = new Border { Style = Res("Card"), Margin = new Thickness(0, 0, 0, 12) };
