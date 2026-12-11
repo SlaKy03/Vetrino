@@ -1,3 +1,5 @@
+using System.Runtime.Versioning;
+using System.Security.Principal;
 using Vetrino.Core.Safety.Deletion;
 using Vetrino.Core.Safety.Logging;
 using Vetrino.Core.Safety.Protection;
@@ -7,7 +9,7 @@ namespace Vetrino.Core.Safety;
 
 /// <summary>
 /// Where Vetrino keeps its own data, and the safety services built on it.
-/// Default folder: <c>%LOCALAPPDATA%\Vetrino</c>, with <c>Logs</c> and <c>Backups</c>.
+/// Default folder: see <see cref="DefaultDataDirectory"/>, with <c>Logs</c> and <c>Backups</c>.
 /// </summary>
 public sealed class SafetyServices
 {
@@ -17,9 +19,11 @@ public sealed class SafetyServices
         Log = new JsonLinesActionLog(Path.Combine(DataDirectory, "Logs"));
         Backups = new BackupStore(Path.Combine(DataDirectory, "Backups"), keepDays: keepDays);
 
-        var paths = environment is null
-            ? ProtectedPaths.ForSystem(DataDirectory)
-            : new ProtectedPaths(environment with { OwnDirectories = [.. environment.OwnDirectories, DataDirectory] });
+        // On the running system the folder of the account stays protected too when the shared one is used:
+        // it holds the history from before.
+        var own = environment ?? PathEnvironment.FromSystem(DataDirectory);
+        var extra = environment is null ? UserDataDirectory : DataDirectory;
+        var paths = new ProtectedPaths(own with { OwnDirectories = [.. own.OwnDirectories, extra] });
         Deleter = new SafeDeleter(paths, new ProtectedRegistryKeys(), registry, Backups);
     }
 
@@ -32,13 +36,40 @@ public sealed class SafetyServices
 
     public SafeDeleter Deleter { get; }
 
-    public static string DefaultDataDirectory
+    private static readonly Lazy<string> SystemDataDirectory = new(ChooseDataDirectory);
+
+    /// <summary>
+    /// Folder for logs and backups: <c>%ProgramData%\Vetrino</c> when Vetrino runs as administrator and that folder
+    /// is safe (see <see cref="SharedDataFolder"/>), so every administrator account of the PC sees the same history;
+    /// otherwise <see cref="UserDataDirectory"/>.
+    /// </summary>
+    public static string DefaultDataDirectory => SystemDataDirectory.Value;
+
+    /// <summary>Folder of the current account, <c>%LOCALAPPDATA%\Vetrino</c>, for its own settings and reports.</summary>
+    public static string UserDataDirectory
     {
         get
         {
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             return Path.Combine(string.IsNullOrEmpty(local) ? Path.GetTempPath() : local, AppInfo.Name);
         }
+    }
+
+    private static string ChooseDataDirectory()
+    {
+        if (OperatingSystem.IsWindows() && IsElevated() && SharedDataFolder.Prepare(SharedDataFolder.DefaultPath) is { } shared)
+        {
+            return shared;
+        }
+
+        return UserDataDirectory;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static bool IsElevated()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
     }
 
     /// <summary>Services for the running system.</summary>
