@@ -10,7 +10,7 @@
     <Product>Vetrino</Product>
     <Company>Vetrino contributors</Company>
     <Copyright>Copyright (c) 2026 SlaKy03</Copyright>
-    <VersionPrefix>0.2.0</VersionPrefix>
+    <VersionPrefix>0.2.1</VersionPrefix>
     <VersionSuffix>dev</VersionSuffix>
 
     <!-- English is the neutral language; other cultures come as Strings.<culture>.resx files. -->
