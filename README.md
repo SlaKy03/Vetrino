@@ -91,13 +91,13 @@ Click a picture to see it full size. They follow your GitHub theme and show made
       <br><sub><b>Activity</b></sub>
     </td>
     <td align="center" width="50%">
-      <a href="docs/images/menu-collapsed-light.png">
+      <a href="docs/images/cleanup-result-light.png">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-collapsed-dark.png">
-          <img alt="Compact menu" src="docs/images/menu-collapsed-light.png" width="420">
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/cleanup-result-dark.png">
+          <img alt="Cleanup result" src="docs/images/cleanup-result-light.png" width="420">
         </picture>
       </a>
-      <br><sub><b>Compact menu</b></sub>
+      <br><sub><b>After a cleanup</b></sub>
     </td>
   </tr>
 </table>
