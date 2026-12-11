@@ -29,7 +29,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Title = Text.Format(TextKeys.MainWindowTitle, AppInfo.Version);
-        VersionText.Text = AppInfo.Version;
+        ShowVersion();
         OverviewView.Attach(_session);
         OverviewView.QuickActionRequested += OnQuickActionRequested;
         EventsView.Attach(_session);
@@ -52,6 +52,21 @@ public partial class MainWindow : Window
     }
 
     private void OnSourceInitialized(object? sender, EventArgs e) => ThemeManager.StyleTitleBar(this);
+
+    // The number is always shown; a label such as "dev" is shown only when the build is not a final release.
+    private void ShowVersion()
+    {
+        var (number, preRelease) = AppInfo.SplitVersion(AppInfo.Version);
+        VersionText.Text = string.Concat("v", number);
+        System.Windows.Automation.AutomationProperties.SetName(VersionText, Text.Format(TextKeys.WindowVersion, number));
+
+        if (preRelease is not null)
+        {
+            PreReleaseText.Text = preRelease;
+            System.Windows.Automation.AutomationProperties.SetName(PreReleaseText, Text.Get(TextKeys.WindowPreRelease));
+            PreReleaseChip.Visibility = Visibility.Visible;
+        }
+    }
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
 
@@ -76,9 +91,10 @@ public partial class MainWindow : Window
         // A maximized window without a system frame is a few pixels larger than the screen on every side.
         RootGrid.Margin = maximized ? new Thickness(SystemParameters.WindowNonClientFrameThickness.Left) : new Thickness(0);
 
+        var maximizeName = Text.Get(maximized ? TextKeys.WindowRestore : TextKeys.WindowMaximize);
         MaximizeButton.Content = maximized ? "\uE923" : "\uE922";
-        System.Windows.Automation.AutomationProperties.SetName(
-            MaximizeButton, Text.Get(maximized ? TextKeys.WindowRestore : TextKeys.WindowMaximize));
+        MaximizeButton.ToolTip = maximizeName;
+        System.Windows.Automation.AutomationProperties.SetName(MaximizeButton, maximizeName);
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -115,7 +131,7 @@ public partial class MainWindow : Window
     private void OnMenuClick(object sender, RoutedEventArgs e) => SetMenuCollapsed(!_menuCollapsed);
 
     // The collapsed menu is a column of centred icons (names move to tooltips); group titles keep a small
-    // gap so the groups stay apart; theme choice, tagline and the app name are hidden.
+    // gap so the groups stay apart; theme choice and tagline are hidden.
     internal void SetMenuCollapsed(bool collapsed)
     {
         if (_menuCollapsed == collapsed)
@@ -124,14 +140,12 @@ public partial class MainWindow : Window
         }
 
         _menuCollapsed = collapsed;
-        var width = new GridLength(collapsed ? 64 : 220);
-        SideColumn.Width = width;
-        TitleSideColumn.Width = width;
-        MenuButton.Width = collapsed ? 64 : 78;
+        SideColumn.Width = new GridLength(collapsed ? 64 : 220);
+
+        // The menu button stays over the sidebar icons; the name and the version next to it do not move.
+        MenuButton.Margin = new Thickness(collapsed ? 15 : 21, 0, 0, 0);
         var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         SidebarPanel.Margin = new Thickness(collapsed ? 8 : 16);
-        TitleText.Visibility = visibility;
-        VersionText.Visibility = visibility;
         TaglineText.Visibility = visibility;
         ThemePanel.Visibility = visibility;
         foreach (var group in NavPanel.Children.OfType<TextBlock>())
