@@ -1390,6 +1390,22 @@ Commands:
   <data name="Window.Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="Window.AlreadyOpen" xml:space="preserve">
+    <value>Vetrino is already open. Use the window that is open, or close it first.</value>
+  </data>
+  <data name="Window.ErrorSaved" xml:space="preserve">
+    <value>Something went wrong: {0}
+
+Vetrino stays open. If a change was running, check its outcome on the Activity page. The details were saved in:
+{1}</value>
+    <comment>{0} = error message, {1} = file with the details</comment>
+  </data>
+  <data name="Window.ErrorNotSaved" xml:space="preserve">
+    <value>Something went wrong: {0}
+
+Vetrino stays open. If a change was running, check its outcome on the Activity page.</value>
+    <comment>{0} = error message</comment>
+  </data>
   <data name="Window.Simulation" xml:space="preserve">
     <value>Simulation</value>
   </data>
