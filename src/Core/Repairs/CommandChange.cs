@@ -15,9 +15,16 @@ public sealed class CommandChange : IChange
     private readonly RepairEnvironment _environment;
     private readonly ICommandExecutor _executor;
     private readonly Action<string>? _onOutput;
+    private readonly CancellationToken _stop;
 
-    internal CommandChange(CommandSpec spec, RepairEnvironment environment, ICommandExecutor executor, Action<string>? onOutput)
+    internal CommandChange(
+        CommandSpec spec,
+        RepairEnvironment environment,
+        ICommandExecutor executor,
+        Action<string>? onOutput,
+        CancellationToken stop = default)
     {
+        _stop = stop;
         _spec = spec;
         _environment = environment;
         _executor = executor;
@@ -42,6 +49,12 @@ public sealed class CommandChange : IChange
             return ChangeCheck.Blocked(Text.Get(TextKeys.SafetyReasonNeedsAdmin));
         }
 
+        // After a stop the commands that follow in the same repair are not started either.
+        if (_stop.IsCancellationRequested)
+        {
+            return ChangeCheck.Blocked(Text.Get(TextKeys.RepairReasonStopped));
+        }
+
         return File.Exists(ProgramPath)
             ? ChangeCheck.Ready
             : ChangeCheck.NotFound(Text.Format(TextKeys.SafetyReasonProgramMissing, _spec.Program));
@@ -52,7 +65,19 @@ public sealed class CommandChange : IChange
         CommandResult result;
         try
         {
-            result = _executor.Run(ProgramPath, _spec.Arguments, _onOutput);
+            result = _executor.Run(ProgramPath, _spec.Arguments, _onOutput, _spec.TimeLimit, _stop);
+        }
+        catch (CommandStoppedException ex)
+        {
+            throw new InvalidOperationException(
+                ex.TimedOut
+                    ? Text.Format(TextKeys.RepairCommandTimedOut, (int)_spec.TimeLimit.TotalMinutes)
+                    : Text.Get(TextKeys.RepairCommandStopped),
+                ex);
+        }
+        catch (OperationCanceledException ex)
+        {
+            throw new InvalidOperationException(Text.Get(TextKeys.RepairReasonStopped), ex);
         }
         catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException)
         {

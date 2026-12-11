@@ -87,7 +87,7 @@ public sealed class UninstallChange : IChange
     public string? Apply()
     {
         var command = Program.Uninstaller ?? throw new InvalidOperationException(Program.Id);
-        var code = _runner.Run(command.Resolve(_environment.SystemDirectory), command.Arguments);
+        var code = _runner.Run(command.Resolve(_environment.SystemDirectory), command.Arguments, () => !_source.IsInstalled(Program));
 
         if (code == UserCancelled)
         {

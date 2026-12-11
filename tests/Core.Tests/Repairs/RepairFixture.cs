@@ -30,6 +30,20 @@ internal sealed class FakeExecutor : ICommandExecutor
 
         return Handler?.Invoke(Calls[^1]) ?? new CommandResult(0, string.Join('\n', Lines));
     }
+
+    /// <summary>The limit each command was given, in the order of <see cref="Calls"/>.</summary>
+    public List<TimeSpan> Limits { get; } = [];
+
+    /// <summary>What the command "does" when it is ended early: null runs it normally.</summary>
+    public Func<string, CommandStoppedException?>? Stopped { get; init; }
+
+    public CommandResult Run(string programPath, string arguments, Action<string>? onLine, TimeSpan limit, CancellationToken stop)
+    {
+        Limits.Add(limit);
+        stop.ThrowIfCancellationRequested();
+        var result = Run(programPath, arguments, onLine);
+        return Stopped?.Invoke(Calls[^1]) is { } ended ? throw ended : result;
+    }
 }
 
 /// <summary>Records the restore points it is asked for instead of asking Windows.</summary>

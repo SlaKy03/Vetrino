@@ -11,6 +11,11 @@ using Vetrino.Core.Safety.Deletion;
 
 namespace Vetrino.Core.Repairs;
 
+/// <summary>How a running repair is followed from outside.</summary>
+/// <param name="OnOutput">Receives the output of the commands while they run.</param>
+/// <param name="Stop">When signalled, the command that is running is ended and the ones after it are not started.</param>
+public sealed record RepairRun(Action<string>? OnOutput = null, CancellationToken Stop = default);
+
 /// <summary>
 /// Builds the <see cref="ActionPlan"/> of each repair. A plan only lists changes: simulation,
 /// confirmation, the log and the safety checks are done by <see cref="ActionRunner"/>, and every
@@ -83,17 +88,41 @@ public sealed class RepairPlanner
     }
 
     /// <summary>Plans a repair. <paramref name="onOutput"/> receives the output of its commands while they run.</summary>
-    public ActionPlan Plan(RepairId id, Action<string>? onOutput = null)
+    public ActionPlan Plan(RepairId id, Action<string>? onOutput = null) => Plan(id, new RepairRun(onOutput));
+
+    /// <summary>Plans a repair that can be followed and stopped while it runs.</summary>
+    public ActionPlan Plan(RepairId id, RepairRun run)
     {
+        ArgumentNullException.ThrowIfNull(run);
+        var (onOutput, stop) = run;
+
+        CommandChange Command(string program, string arguments, int[]? successCodes = null, TimeSpan? limit = null) =>
+            new(new CommandSpec(program, arguments, successCodes, limit), _environment, _executor, onOutput, stop);
+
         var title = RepairCatalog.Get(id).Title;
         return new ActionPlan(title, id switch
         {
             RepairId.RestorePoint => [new RestorePointChange(Text.Get(TextKeys.RepairRestorePointName), _restorePoints, _environment)],
-            RepairId.SystemFiles => [new SfcChange(Command("sfc.exe", "/scannow", onOutput), _cbsLog, _time)],
-            RepairId.ComponentStore => ComponentStore(onOutput),
+            RepairId.SystemFiles => [new SfcChange(Command("sfc.exe", "/scannow", limit: CommandSpec.LongLimit), _cbsLog, _time)],
+
+            // The documented order: a quick check, a full scan, then the repair itself.
+            // DISM ends with 3010 when the work is done but needs a restart.
+            RepairId.ComponentStore =>
+            [
+                Command("dism.exe", "/Online /Cleanup-Image /CheckHealth", DismCodes, CommandSpec.LongLimit),
+                Command("dism.exe", "/Online /Cleanup-Image /ScanHealth", DismCodes, CommandSpec.LongLimit),
+                Command("dism.exe", "/Online /Cleanup-Image /RestoreHealth", DismCodes, CommandSpec.LongLimit),
+            ],
             RepairId.WindowsUpdate => WindowsUpdate(),
-            RepairId.DnsCache => [Command("ipconfig.exe", "/flushdns", onOutput)],
-            RepairId.Network => Network(onOutput),
+            RepairId.DnsCache => [Command("ipconfig.exe", "/flushdns")],
+            RepairId.Network =>
+            [
+                // A copy of the settings comes first: the reset forgets addresses and DNS servers typed by hand.
+                .. SaveNetworkSettings(),
+                Command("ipconfig.exe", "/flushdns"),
+                Command("netsh.exe", "winsock reset"),
+                Command("netsh.exe", "int ip reset"),
+            ],
             RepairId.TempFiles => TempFiles(),
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
         })
@@ -104,17 +133,8 @@ public sealed class RepairPlanner
         };
     }
 
-    private CommandChange Command(string program, string arguments, Action<string>? onOutput, int[]? successCodes = null) =>
-        new(new CommandSpec(program, arguments, successCodes), _environment, _executor, onOutput);
-
-    // The documented order: a quick check, a full scan, then the repair itself.
-    // DISM ends with 3010 when the work is done but needs a restart.
-    private List<IChange> ComponentStore(Action<string>? onOutput) =>
-    [
-        Command("dism.exe", "/Online /Cleanup-Image /CheckHealth", onOutput, DismCodes),
-        Command("dism.exe", "/Online /Cleanup-Image /ScanHealth", onOutput, DismCodes),
-        Command("dism.exe", "/Online /Cleanup-Image /RestoreHealth", onOutput, DismCodes),
-    ];
+    private IEnumerable<IChange> SaveNetworkSettings() =>
+        _backups is null ? [] : [new SaveNetworkSettingsChange(_network, _backups, _environment)];
 
     // Stop the services, rename their folders so Windows makes new ones, start the services again.
     private List<IChange> WindowsUpdate()
@@ -124,21 +144,6 @@ public sealed class RepairPlanner
         changes.AddRange(_environment.RenamableFolders.Select(f => new RenameFolderChange(f, _environment, _time)));
         changes.AddRange(UpdateServices.Select(s => ServiceChange.Start(s, _services, _environment)));
         changes.AddRange(ServiceChange.StartDependents(UpdateServices, _services, _environment));
-        return changes;
-    }
-
-    // A copy of the settings comes first: the reset forgets addresses and DNS servers typed by hand.
-    private List<IChange> Network(Action<string>? onOutput)
-    {
-        var changes = new List<IChange>();
-        if (_backups is not null)
-        {
-            changes.Add(new SaveNetworkSettingsChange(_network, _backups, _environment));
-        }
-
-        changes.Add(Command("ipconfig.exe", "/flushdns", onOutput));
-        changes.Add(Command("netsh.exe", "winsock reset", onOutput));
-        changes.Add(Command("netsh.exe", "int ip reset", onOutput));
         return changes;
     }
 

@@ -13,4 +13,32 @@ public interface ICommandExecutor
     /// line of output as it appears, possibly from another thread.
     /// </summary>
     CommandResult Run(string programPath, string arguments, Action<string>? onLine);
+
+    /// <summary>
+    /// Runs the program like <see cref="Run(string, string, Action{string}?)"/>, but ends it, with the programs
+    /// it started, when <paramref name="stop"/> is signalled or when it is still running after
+    /// <paramref name="limit"/>. Both cases throw <see cref="CommandStoppedException"/>.
+    /// </summary>
+    CommandResult Run(string programPath, string arguments, Action<string>? onLine, TimeSpan limit, CancellationToken stop)
+    {
+        stop.ThrowIfCancellationRequested();
+        return Run(programPath, arguments, onLine);
+    }
+}
+
+/// <summary>The program was ended before it finished: on request, or because it ran longer than its limit.</summary>
+public sealed class CommandStoppedException : Exception
+{
+    public CommandStoppedException(bool timedOut, string output)
+        : base(timedOut ? "The program ran longer than its limit." : "The program was stopped on request.")
+    {
+        TimedOut = timedOut;
+        Output = output;
+    }
+
+    /// <summary>True when the limit ended the program, false when a person asked for it.</summary>
+    public bool TimedOut { get; }
+
+    /// <summary>What the program wrote before it was ended.</summary>
+    public string Output { get; }
 }

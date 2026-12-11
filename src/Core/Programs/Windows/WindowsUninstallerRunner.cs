@@ -9,15 +9,23 @@ namespace Vetrino.Core.Programs.Windows;
 /// Starts an uninstaller with its own window, through the shell so that Windows can ask for administrator
 /// rights when it needs them, and waits until it has ended. Many uninstallers copy themselves to a
 /// temporary folder, start the copy and exit at once: the process is put in a job object, and the wait
-/// goes on until every process of the job has ended. The job never ends them: closing Vetrino does not
-/// stop an uninstall.
+/// goes on while a process of the job runs and the program is still installed (see <see cref="UninstallWait"/>).
+/// The job never ends them: closing Vetrino does not stop an uninstall.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public sealed class WindowsUninstallerRunner : IUninstallerRunner
 {
     private const int JobObjectBasicAccountingInformation = 1;
 
-    public int Run(string programPath, string arguments)
+    public int Run(string programPath, string arguments) => Start(programPath, arguments, null);
+
+    public int Run(string programPath, string arguments, Func<bool> isGone)
+    {
+        ArgumentNullException.ThrowIfNull(isGone);
+        return Start(programPath, arguments, isGone);
+    }
+
+    private static int Start(string programPath, string arguments, Func<bool>? isGone)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(programPath);
 
@@ -35,11 +43,7 @@ public sealed class WindowsUninstallerRunner : IUninstallerRunner
         var tracked = !job.IsInvalid && AssignProcessToJobObject(job, process.Handle);
 
         process.WaitForExit();
-        while (tracked && ActiveProcesses(job) > 0)
-        {
-            Thread.Sleep(500);
-        }
-
+        UninstallWait.Run(tracked ? () => ActiveProcesses(job) : null, isGone, Thread.Sleep);
         return process.ExitCode;
     }
 

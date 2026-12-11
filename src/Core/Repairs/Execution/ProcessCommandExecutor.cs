@@ -14,7 +14,12 @@ public sealed class ProcessCommandExecutor : ICommandExecutor
     private const int ReadBufferSize = 4096;
     private const int MaxLines = 2000;
 
-    public CommandResult Run(string programPath, string arguments, Action<string>? onLine)
+    private static readonly TimeSpan PipeWait = TimeSpan.FromSeconds(10);
+
+    public CommandResult Run(string programPath, string arguments, Action<string>? onLine) =>
+        Run(programPath, arguments, onLine, Timeout.InfiniteTimeSpan, CancellationToken.None);
+
+    public CommandResult Run(string programPath, string arguments, Action<string>? onLine, TimeSpan limit, CancellationToken stop)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(programPath);
         ArgumentNullException.ThrowIfNull(arguments);
@@ -57,13 +62,60 @@ public sealed class ProcessCommandExecutor : ICommandExecutor
             Task.Run(() => Pump(process.StandardError.BaseStream, oem, Collect)),
         };
 
-        process.WaitForExit();
+        var ended = WaitFor(process, limit, stop);
         // A helper process that outlives the tool may keep the pipes open: do not wait for it forever.
-        Task.WaitAll(readers, TimeSpan.FromSeconds(10));
+        Task.WaitAll(readers, PipeWait);
 
         lock (gate)
         {
-            return new CommandResult(process.ExitCode, string.Join('\n', lines));
+            var output = string.Join('\n', lines);
+            return ended switch
+            {
+                Ending.Finished => new CommandResult(process.ExitCode, output),
+                _ => throw new CommandStoppedException(ended == Ending.TimedOut, output),
+            };
+        }
+    }
+
+    private enum Ending
+    {
+        Finished,
+        Stopped,
+        TimedOut,
+    }
+
+    private static Ending WaitFor(Process process, TimeSpan limit, CancellationToken stop)
+    {
+        using var timer = new CancellationTokenSource();
+        if (limit > TimeSpan.Zero)
+        {
+            timer.CancelAfter(limit);
+        }
+
+        using var either = CancellationTokenSource.CreateLinkedTokenSource(stop, timer.Token);
+        try
+        {
+            process.WaitForExitAsync(either.Token).GetAwaiter().GetResult();
+            return Ending.Finished;
+        }
+        catch (OperationCanceledException)
+        {
+            End(process);
+            return stop.IsCancellationRequested ? Ending.Stopped : Ending.TimedOut;
+        }
+    }
+
+    // The tool and whatever it started are ended together, so nothing keeps working with nobody watching it.
+    private static void End(Process process)
+    {
+        try
+        {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit(PipeWait);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException or AggregateException)
+        {
+            // It ended on its own in the meantime, or Windows refuses: there is nothing more to end.
         }
     }
 
