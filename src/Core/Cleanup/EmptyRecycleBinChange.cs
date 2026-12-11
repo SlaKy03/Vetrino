@@ -9,7 +9,7 @@ namespace Vetrino.Core.Cleanup;
 /// Empties the Recycle Bin of the current user on every drive, through Windows. There is no backup: the Recycle
 /// Bin is already the second chance, and a copy of it would keep the space it is meant to free.
 /// </summary>
-public sealed class EmptyRecycleBinChange : IChange
+public sealed class EmptyRecycleBinChange : IIrreversibleChange
 {
     private readonly IRecycleBin _bin;
     private readonly RepairEnvironment _environment;
@@ -23,6 +23,8 @@ public sealed class EmptyRecycleBinChange : IChange
     public ChangeKind Kind => ChangeKind.EmptyRecycleBin;
 
     public string Target => Text.Get(TextKeys.CleanupBinTitle);
+
+    public string Warning => Text.Get(TextKeys.CleanupBinWarning);
 
     public ChangeCheck Check()
     {

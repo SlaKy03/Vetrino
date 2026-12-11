@@ -10,7 +10,7 @@ namespace Vetrino.Core.Repairs.Services;
 /// wanted state apart from one that Windows refused to change. A disabled service is never started: it may
 /// have been turned off on purpose, so it is reported instead.
 /// </summary>
-public sealed class ServiceChange : IChange
+public sealed class ServiceChange : IRestoreStep
 {
     /// <summary>A service that is installing updates can take a while to stop.</summary>
     internal static readonly TimeSpan StopTimeout = TimeSpan.FromMinutes(2);
@@ -31,6 +31,9 @@ public sealed class ServiceChange : IChange
     }
 
     public ChangeKind Kind => _start ? ChangeKind.StartService : ChangeKind.StopService;
+
+    /// <summary>Starting a service is what puts the PC back after a plan stopped it.</summary>
+    public bool PutsBack => _start;
 
     /// <summary>The service name, for example <c>wuauserv</c>.</summary>
     public string Target { get; }

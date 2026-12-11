@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Confirmation: a change that keeps no backup (deleting a user profile, clearing a print queue, emptying the Recycle Bin) is now told apart from the ones that can be undone. The window shows a warning in words above the list, marks those lines "cannot be undone", and "Make the changes" stays off until the box "I understand that these changes cannot be undone" is ticked. The console prints the same warning before it asks to type `yes`.
+
 - Event log page reworked for daily use: one filter button per kind of problem found (with the number of events) instead of nine tiles, the kinds with nothing found in one line, buttons that open Event Viewer, Reliability Monitor and the minidump folder, and, on a wide window, the card next to the table instead of under it. The "Likely cause" column moved into the card.
 - Overview: Network comes right after Windows; Startup moves to the end.
 - Title bar redrawn: one bar of the same height and colour across the window (the colour of the sidebar and the status bar), the name and version always visible, also with the menu collapsed. The version is shown as "v0.2.0"; a label such as "dev" appears next to it only on builds that are not a final release. Simulation is a clearer switch with its state written out ("On" or "Off"). The window buttons are taller and wider, with a hover and a pressed look in both themes (red when closing) and a tooltip.
@@ -31,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cleanup: "Open the backup folder" starts File Explorer by its full path in the Windows folder. Started by name alone, a file called `explorer.exe` next to Vetrino (in the Downloads folder, on a USB stick) would have been started in its place.
 - User profiles: the profiles of single services and application pools (the accounts a database engine or a web server runs under) are no longer listed as people, so they cannot be selected or deleted. Only local, domain and Microsoft Entra ID accounts are listed; every other kind of profile counts as a Windows service profile.
 - Restarting the print spooler, the Windows Update reset and the cleanup of update downloads start again the services that depend on the ones they stop. Windows stops those together with the service, and starting the service alone left them off until the next restart of the PC (a print accounting service that depends on the spooler, for example). Only the ones that were running are started.
+- A plan that stops services starts them again even when the run is cut short because the activity log cannot be written (a full disk). Before, the Windows Update services or the print spooler could be left stopped.
+- Windows Update reset: when a service cannot be stopped, the folders are not renamed and the other services are not stopped; the services are still started again.
 
 ## [0.2.0] - 2026-12-11
 

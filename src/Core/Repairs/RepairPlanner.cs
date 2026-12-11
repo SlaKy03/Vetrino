@@ -80,7 +80,11 @@ public sealed class RepairPlanner
             RepairId.Network => Network(onOutput),
             RepairId.TempFiles => TempFiles(),
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
-        });
+        })
+        {
+            // A folder is renamed only after its services stopped; the services are started again in any case.
+            StopsAtFirstFailure = id == RepairId.WindowsUpdate,
+        };
     }
 
     private CommandChange Command(string program, string arguments, Action<string>? onOutput, int[]? successCodes = null) =>

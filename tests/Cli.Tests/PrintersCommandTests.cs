@@ -71,6 +71,15 @@ public sealed class PrintersCommandTests : IDisposable
     }
 
     [Fact]
+    public void Clear_SaysBeforeAskingThatTheDocumentsAreLost()
+    {
+        Run("no", "clear", "Office laser", "--apply");
+
+        Assert.Contains("This cannot be undone", _output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("must be printed again", _output.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Clear_WithApply_NotConfirmed_ChangesNothing()
     {
         Assert.Equal(CommandRunner.Success, Run("no", "clear", "Office laser", "--apply"));

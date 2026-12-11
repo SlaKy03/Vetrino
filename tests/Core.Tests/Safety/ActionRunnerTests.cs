@@ -182,4 +182,103 @@ public class ActionRunnerTests
     {
         public void Write(ActionLogEntry entry) => throw new IOException("disk full");
     }
+
+    private sealed class PutBackChange(string target) : IRestoreStep
+    {
+        public ChangeKind Kind => ChangeKind.StartService;
+
+        public string Target { get; } = target;
+
+        public bool PutsBack => true;
+
+        public int ApplyCount { get; private set; }
+
+        public ChangeCheck Check() => ChangeCheck.Ready;
+
+        public string? Apply()
+        {
+            ApplyCount++;
+            return null;
+        }
+    }
+
+    /// <summary>A log that works for a number of entries and then fails, like a disk that fills up.</summary>
+    private sealed class FullDiskLog(int working) : IActionLog
+    {
+        private int _written;
+
+        public void Write(ActionLogEntry entry)
+        {
+            if (_written++ >= working)
+            {
+                throw new IOException("There is not enough space on the disk.");
+            }
+        }
+    }
+
+    [Fact]
+    public void WhenTheLogBreaks_TheRunStopsButWhatWasStoppedIsStartedAgain()
+    {
+        var stop = new FakeChange("stop service");
+        var work = new FakeChange("work");
+        var start = new PutBackChange("start service");
+        var runner = new ActionRunner(new FullDiskLog(working: 1), new FakePrompt(true));
+
+        Assert.Throws<IOException>(() => runner.Run(new ActionPlan("Test action", [stop, work, start]), ExecutionMode.Apply));
+
+        Assert.Equal(1, stop.ApplyCount);
+        Assert.Equal(1, work.ApplyCount);
+        Assert.Equal(1, start.ApplyCount);
+    }
+
+    [Fact]
+    public void WhenTheLogBreaks_OnlyStepsThatPutBackAreStillRun()
+    {
+        var first = new FakeChange("a");
+        var later = new FakeChange("b");
+        var runner = new ActionRunner(new FullDiskLog(working: 0), new FakePrompt(true));
+
+        Assert.Throws<IOException>(() => runner.Run(new ActionPlan("Test action", [first, later]), ExecutionMode.Apply));
+
+        Assert.Equal(0, later.ApplyCount);
+    }
+
+    [Fact]
+    public void WhenTheLogBreaksInASimulation_NothingIsApplied()
+    {
+        var start = new PutBackChange("start service");
+        var runner = new ActionRunner(new FullDiskLog(working: 0), new FakePrompt(true));
+
+        Assert.Throws<IOException>(() => runner.Run(new ActionPlan("Test action", [new FakeChange("a"), start]), ExecutionMode.Simulate));
+
+        Assert.Equal(0, start.ApplyCount);
+    }
+
+    [Fact]
+    public void APlanThatStopsAtTheFirstFailure_SkipsTheRestButStillPutsBack()
+    {
+        var broken = new FakeChange("stop service") { Failure = new InvalidOperationException("Access is denied") };
+        var work = new FakeChange("rename folder");
+        var start = new PutBackChange("start service");
+        var runner = new ActionRunner(_log, new FakePrompt(true));
+
+        var report = runner.Run(new ActionPlan("Test action", [broken, work, start]) { StopsAtFirstFailure = true }, ExecutionMode.Apply);
+
+        Assert.Equal(0, work.ApplyCount);
+        Assert.Equal(1, start.ApplyCount);
+        Assert.Equal(
+            [ChangeOutcome.Failed, ChangeOutcome.Blocked, ChangeOutcome.Applied],
+            report.Results.Select(r => r.Outcome));
+    }
+
+    [Fact]
+    public void ByDefault_APlanKeepsGoingAfterAFailure()
+    {
+        var broken = new FakeChange("a") { Failure = new InvalidOperationException("no") };
+        var next = new FakeChange("b");
+
+        Run(ExecutionMode.Apply, true, out _, broken, next);
+
+        Assert.Equal(1, next.ApplyCount);
+    }
 }

@@ -11,7 +11,7 @@ namespace Vetrino.Core.Profiles;
 /// user is signed in, when it is a profile of Windows itself, a built-in account (Administrator, Guest, DefaultUser...) or a leftover entry of a temporary profile, or when
 /// its folder is not directly inside the profiles folder. After the deletion Windows is asked again, to be sure.
 /// </summary>
-public sealed class DeleteProfileChange : IChange
+public sealed class DeleteProfileChange : IIrreversibleChange
 {
     private readonly UserProfile _profile;
     private readonly IProfileSource _source;
@@ -29,6 +29,8 @@ public sealed class DeleteProfileChange : IChange
     public ChangeKind Kind => ChangeKind.DeleteProfile;
 
     public string Target => $"{_profile.DisplayName} ({_profile.Path})";
+
+    public string Warning => Text.Get(TextKeys.ProfilesDeleteWarning);
 
     public ChangeCheck Check()
     {
