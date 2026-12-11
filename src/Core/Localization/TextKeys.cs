@@ -449,6 +449,7 @@ public static partial class TextKeys
         .. LayoutKeys(),
         .. ProgramKeys(),
         .. CleanupKeys(),
+        .. ProfileKeys(),
         .. UpdateKeys(),
     ];
 }

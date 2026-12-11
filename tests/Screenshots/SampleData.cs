@@ -1,6 +1,7 @@
 using Vetrino.Core.Cleanup;
 using Vetrino.Core.Events;
 using Vetrino.Core.Overview;
+using Vetrino.Core.Profiles;
 using Vetrino.Core.Programs;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Localization;
@@ -25,6 +26,17 @@ internal static class SampleData
         "Successfully reset the Winsock Catalog.",
         "You must restart the computer in order to complete the reset.",
     ];
+
+    /// <summary>Profiles of a typical PC: the signed-in user, another user, an account that no longer exists and a service profile.</summary>
+    public static ProfileList Profiles() => new(
+    [
+        new UserProfile("S-1-5-21-1-2-3-1001", @"PC-ADA\Ada", @"C:\Users\Ada", 48_300_000_000, true, null, true, true, true),
+        new UserProfile("S-1-5-21-1-2-3-1002", @"PC-ADA\Marco", @"C:\Users\Marco", 9_700_000_000, false, new DateTime(2026, 11, 28, 18, 42, 0), false, false, true),
+        new UserProfile("S-1-5-21-1-2-3-1004", string.Empty, @"C:\Users\old.guest", 1_200_000_000, true, new DateTime(2025, 3, 9, 9, 5, 0), false, false, true),
+        new UserProfile("S-1-5-21-1-2-3-1005", @"PC-ADA\Temp", @"C:\Users\Temp", null, true, new DateTime(2026, 2, 1, 8, 0, 0), false, false, false),
+        new UserProfile("S-1-5-18", @"NT AUTHORITY\SYSTEM", @"C:\WINDOWS\system32\config\systemprofile", null, true, null, false, false, true),
+    ],
+    []);
 
     /// <summary>Installed programs of a typical PC: ordinary ones, a shared runtime, a protected program and one that cannot be removed.</summary>
     public static ProgramList Programs()
