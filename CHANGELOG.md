@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Overview: the Startup tile is replaced by two tiles, Network (IPv4 address of the adapter that reaches the network, with the adapter name and the gateway) and Restart (whether Windows is waiting for a restart). The detailed list gets a Network section (adapter, IPv4 address, gateway, DNS servers, MAC address, DHCP, link speed; no IPv6, no public address, read with .NET) and a "Restart pending" row in the Windows section, in the window and in the HTML report.
 - Cleanup page: after a cleanup the page shows a summary (space removed, skipped and failed changes, or what a simulation would do) with an "Open in Activity" button, instead of a list of every file; the activity log keeps the full list.
 - Caution is shown in orange instead of yellow, easier to tell from green. Programs mark each risk level with its own shape (dot, triangle, cross) as well as its colour.
 

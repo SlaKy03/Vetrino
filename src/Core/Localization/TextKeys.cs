@@ -442,6 +442,7 @@ public static partial class TextKeys
         EventsScanFailed,
         .. RepairKeys(),
         .. ActivityKeys(),
+        .. NetworkKeys(),
         .. StartupKeys(),
         .. LayoutKeys(),
         .. ProgramKeys(),

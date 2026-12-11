@@ -20,6 +20,11 @@ internal sealed class SampleSource : IOverviewSource
 
     public Func<ComputerInfo>? ComputerOverride { get; init; }
 
+    /// <summary>Left empty, a source that cannot read the network: the section and the tiles are then left out.</summary>
+    public NetworkInfo? Network { get; init; }
+
+    public bool? RestartPending { get; init; }
+
     public ComputerInfo ReadComputer() =>
         ComputerOverride?.Invoke() ?? new ComputerInfo(ComputerName, @"OFFICE\anna", true, "Dell Inc.", "Latitude 5540", "ABC123", "WORKGROUP");
 
@@ -47,6 +52,10 @@ internal sealed class SampleSource : IOverviewSource
         [new StartupItem("Teams", @"C:\Teams\Teams.exe --background", @"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run", StartupScope.User, true)];
 
     public IReadOnlyList<SecurityCheck> ReadSecurity() => Security;
+
+    public NetworkInfo? ReadNetwork() => Network;
+
+    public bool? ReadRestartPending() => RestartPending;
 }
 
 /// <summary>A source where chosen sections fail.</summary>

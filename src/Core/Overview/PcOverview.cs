@@ -10,6 +10,7 @@ public enum OverviewSection
     Disks,
     Startup,
     Security,
+    Network,
 }
 
 /// <summary>A section that could not be read, and why.</summary>
@@ -28,4 +29,6 @@ public sealed record PcOverview(
     DiskInfo? Disks,
     IReadOnlyList<StartupItem>? Startup,
     IReadOnlyList<SecurityCheck>? Security,
-    IReadOnlyList<SectionProblem> Problems);
+    IReadOnlyList<SectionProblem> Problems,
+    NetworkInfo? Network = null,
+    bool? RestartPending = null);

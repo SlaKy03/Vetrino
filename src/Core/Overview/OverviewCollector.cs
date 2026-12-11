@@ -15,7 +15,7 @@ public static class OverviewCollector
 
         var problems = new List<SectionProblem>();
 
-        T? Read<T>(OverviewSection section, Func<T> read)
+        T? Read<T>(OverviewSection section, Func<T?> read)
             where T : class
         {
             progress?.Report(section);
@@ -37,6 +37,18 @@ public static class OverviewCollector
         var disks = Read(OverviewSection.Disks, source.ReadDisks);
         var startup = Read(OverviewSection.Startup, source.ReadStartup);
         var security = Read(OverviewSection.Security, source.ReadSecurity);
+        var network = Read(OverviewSection.Network, source.ReadNetwork);
+
+        // The restart flag is one yes or no, so it is read by hand; when it cannot be read it is simply not shown.
+        bool? restartPending = null;
+        try
+        {
+            restartPending = source.ReadRestartPending();
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            restartPending = null;
+        }
 
         return new PcOverview(
             (time ?? TimeProvider.System).GetLocalNow(),
@@ -47,6 +59,8 @@ public static class OverviewCollector
             disks,
             startup,
             security,
-            problems);
+            problems,
+            network,
+            restartPending);
     }
 }

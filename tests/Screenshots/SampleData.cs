@@ -212,6 +212,14 @@ internal static class SampleData
             new StartupItem("Sample Updater", @"C:\Apps\Updater\updater.exe", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run", StartupScope.Machine, true),
         ];
 
+        public NetworkInfo? ReadNetwork() => new(
+        [
+            new NetworkAdapterInfo(
+                "Wi-Fi", "Intel(R) Wi-Fi 6E AX211", "3C-58-C2-1A-9B-07", ["192.168.1.24"], "192.168.1.1", ["192.168.1.1", "1.1.1.1"], true, 866_700_000),
+        ]);
+
+        public bool? ReadRestartPending() => true;
+
         public IReadOnlyList<SecurityCheck> ReadSecurity() =>
         [
             new SecurityCheck(SecurityCheckKind.Antivirus, SecurityStatus.Ok, "Windows Defender"),

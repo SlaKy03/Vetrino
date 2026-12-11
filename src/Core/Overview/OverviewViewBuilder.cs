@@ -27,7 +27,51 @@ public sealed class OverviewViewBuilder(CultureInfo? culture = null)
             Section(TextKeys.OverviewDisks, OverviewSection.Disks, overview, DiskRows(overview)),
             Section(TextKeys.OverviewStartup, OverviewSection.Startup, overview, StartupRows(overview)),
             Section(TextKeys.OverviewSecurity, OverviewSection.Security, overview, SecurityRows(overview)),
+            .. NetworkSection(overview),
         ];
+    }
+
+    // A source that cannot read the network leaves the section out; one that failed shows why.
+    private IEnumerable<ViewSection> NetworkSection(PcOverview overview)
+    {
+        if (overview.Network is not null || overview.Problems.Any(p => p.Section == OverviewSection.Network))
+        {
+            yield return Section(TextKeys.OverviewNetwork, OverviewSection.Network, overview, NetworkRows(overview));
+        }
+    }
+
+    private List<ViewRow>? NetworkRows(PcOverview overview)
+    {
+        if (overview.Network is not { } network)
+        {
+            return null;
+        }
+
+        if (network.Adapters.Count == 0)
+        {
+            return [new ViewRow(T(TextKeys.OverviewNetworkAdapter), T(TextKeys.OverviewNetworkNone))];
+        }
+
+        var rows = new List<ViewRow>();
+        foreach (var adapter in network.Adapters)
+        {
+            rows.Add(new ViewRow(T(TextKeys.OverviewNetworkAdapter), adapter.Name == adapter.Description ? adapter.Name : $"{adapter.Name} ({adapter.Description})"));
+            rows.Add(new ViewRow(T(TextKeys.OverviewIPv4), string.Join(", ", adapter.IPv4Addresses)));
+            AddIfPresent(rows, T(TextKeys.OverviewGateway), adapter.Gateway);
+            AddIfPresent(rows, T(TextKeys.OverviewDns), string.Join(", ", adapter.DnsServers));
+            AddIfPresent(rows, T(TextKeys.OverviewMac), adapter.MacAddress);
+            if (adapter.DhcpEnabled is { } dhcp)
+            {
+                rows.Add(new ViewRow(T(TextKeys.OverviewDhcp), YesNo(dhcp)));
+            }
+
+            if (adapter.SpeedBitsPerSecond is { } speed)
+            {
+                rows.Add(new ViewRow(T(TextKeys.OverviewSpeed), T(TextKeys.OverviewSpeedValue, (speed / 1_000_000).ToString("N0", _culture))));
+            }
+        }
+
+        return rows;
     }
 
     private string T(string key, params object?[] args) =>
@@ -96,6 +140,11 @@ public sealed class OverviewViewBuilder(CultureInfo? culture = null)
         if (uptime > TimeSpan.Zero)
         {
             rows.Add(new ViewRow(T(TextKeys.OverviewUptime), T(TextKeys.OverviewUptimeFormat, (int)uptime.TotalDays, uptime.Hours, uptime.Minutes)));
+        }
+
+        if (overview.RestartPending is { } restart)
+        {
+            rows.Add(new ViewRow(T(TextKeys.OverviewRestartPending), YesNo(restart), restart ? RowLevel.Warning : RowLevel.Normal));
         }
 
         return rows;
