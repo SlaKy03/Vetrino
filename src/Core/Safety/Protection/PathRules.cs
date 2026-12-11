@@ -50,6 +50,19 @@ public static class PathRules
         }
 
         full = TrimEnd(full);
+
+        // A drive made with "subst" is another name for a folder: S:\ may be C:\Windows. The folder's own name is used.
+        if (OperatingSystem.IsWindows())
+        {
+            if (FollowSubst(full, NativeMethods.QueryDosDevice) is not { } real)
+            {
+                reason = Text.Format(TextKeys.SafetyReasonInvalidPath, path);
+                return null;
+            }
+
+            full = real;
+        }
+
         if (Segments(full).Any(IsShortName))
         {
             full = TrimEnd(ExpandShortNames(full));
@@ -92,6 +105,35 @@ public static class PathRules
     /// <summary>Canonical form of a known folder, or null if it is empty or invalid.</summary>
     internal static string? TryCanonical(string? path) =>
         string.IsNullOrWhiteSpace(path) ? null : Normalize(path, out _);
+
+    /// <summary>
+    /// Replaces a drive letter made with <c>subst</c> by the folder it stands for, also when that folder is on another
+    /// such drive. <paramref name="queryDevice"/> answers what Windows has behind a drive name such as <c>S:</c>
+    /// (<c>\??\C:\Tools</c> for a subst drive, <c>\Device\HarddiskVolume3</c> for a real one). Returns null when the
+    /// drive stands for something that is not a local folder, such as a network share.
+    /// </summary>
+    internal static string? FollowSubst(string full, Func<string, string?> queryDevice)
+    {
+        const string Prefix = @"\??\";
+        for (var depth = 0; depth < 8; depth++)
+        {
+            if (!IsDriveQualified(full) || queryDevice(full[..2]) is not { } device || !device.StartsWith(Prefix, StringComparison.Ordinal))
+            {
+                return full;
+            }
+
+            var target = TrimEnd(device[Prefix.Length..]);
+            if (!IsDriveQualified(target + '\\'))
+            {
+                return null;
+            }
+
+            var rest = full.Length > 3 ? full[3..] : string.Empty;
+            full = rest.Length == 0 ? target : TrimEnd(target.TrimEnd('\\') + '\\' + rest);
+        }
+
+        return null;
+    }
 
     private static bool IsDriveQualified(string path) =>
         path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '\\' or '/';

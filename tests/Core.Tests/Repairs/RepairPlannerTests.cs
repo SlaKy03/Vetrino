@@ -2,6 +2,7 @@ using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Repairs.Services;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Tests.Safety;
 
 namespace Vetrino.Core.Tests.Repairs;
 
@@ -30,6 +31,57 @@ public sealed class RepairPlannerTests : IDisposable
             "dism.exe /Online /Cleanup-Image /ScanHealth",
             "dism.exe /Online /Cleanup-Image /RestoreHealth",
         ], Targets(RepairId.ComponentStore));
+    }
+
+    [Fact]
+    public void ComponentStore_StoppingDuringTheScanEndsItAndSkipsTheRepair()
+    {
+        using var stop = new CancellationTokenSource();
+        var executor = new FakeExecutor
+        {
+            Stopped = call =>
+            {
+                if (!call.Contains("ScanHealth", StringComparison.Ordinal))
+                {
+                    return null;
+                }
+
+                stop.Cancel();
+                return new CommandStoppedException(timedOut: false, "Scanning 40%");
+            },
+        };
+        using var fixture = new RepairFixture(executor: executor);
+
+        var report = fixture.Safety.CreateRunner(new FakePrompt(true)).Run(fixture.Planner.Plan(RepairId.ComponentStore, new RepairRun(Stop: stop.Token)), ExecutionMode.Apply);
+
+        Assert.Equal([ChangeOutcome.Applied, ChangeOutcome.Failed, ChangeOutcome.Blocked], report.Results.Select(r => r.Outcome));
+        Assert.Contains("Stopped on request", report.Results[1].Detail, StringComparison.Ordinal);
+        Assert.Contains("the repair was stopped", report.Results[2].Detail, StringComparison.Ordinal);
+        Assert.Equal(2, executor.Calls.Count);
+    }
+
+    [Fact]
+    public void ACommandThatRunsTooLongIsReportedWithItsLimit()
+    {
+        var executor = new FakeExecutor { Stopped = _ => new CommandStoppedException(timedOut: true, string.Empty) };
+        using var fixture = new RepairFixture(executor: executor);
+
+        var report = fixture.Run(RepairId.DnsCache, ExecutionMode.Apply);
+
+        var result = Assert.Single(report.Results);
+        Assert.Equal(ChangeOutcome.Failed, result.Outcome);
+        Assert.Contains("after 5 minutes", result.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void QuickToolsGetMinutes_ScansOfWindowsGetHours()
+    {
+        _fixture.Run(RepairId.Network, ExecutionMode.Apply);
+        _fixture.Run(RepairId.ComponentStore, ExecutionMode.Apply);
+
+        Assert.Equal(
+            [.. Enumerable.Repeat(CommandSpec.QuickLimit, 3), .. Enumerable.Repeat(CommandSpec.LongLimit, 3)],
+            _fixture.Executor.Limits);
     }
 
     [Fact]
@@ -119,9 +171,45 @@ public sealed class RepairPlannerTests : IDisposable
     }
 
     [Fact]
-    public void Network_ClearsDnsThenResetsWinsockAndIp()
+    public void Network_SavesTheSettingsThenClearsDnsThenResetsWinsockAndIp()
     {
-        Assert.Equal(["ipconfig.exe /flushdns", "netsh.exe winsock reset", "netsh.exe int ip reset"], Targets(RepairId.Network));
+        Assert.Equal(
+        [
+            "Network settings of 2 adapters, to a text file among the backups (set by hand on: Ethernet)",
+            "ipconfig.exe /flushdns",
+            "netsh.exe winsock reset",
+            "netsh.exe int ip reset",
+        ], Targets(RepairId.Network));
+    }
+
+    [Fact]
+    public void Network_TheCopyHoldsEveryAdapterAndSaysWhichOnesAreSetByHand()
+    {
+        var report = _fixture.Run(RepairId.Network, ExecutionMode.Apply);
+
+        var saved = report.Results[0];
+        Assert.Equal(ChangeKind.SaveNetworkSettings, saved.Kind);
+        Assert.Equal(ChangeOutcome.Applied, saved.Outcome);
+        var file = Assert.Single(Directory.GetFiles(_fixture.Safety.Backups.Directory, "*.txt", SearchOption.AllDirectories));
+        Assert.Contains(file, saved.Detail, StringComparison.Ordinal);
+        var text = File.ReadAllText(file);
+        Assert.Contains("Ethernet", text, StringComparison.Ordinal);
+        Assert.Contains("set by hand (static)", text, StringComparison.Ordinal);
+        Assert.Contains("192.168.1.50", text, StringComparison.Ordinal);
+        Assert.Contains("192.168.1.10, 1.1.1.1", text, StringComparison.Ordinal);
+        Assert.Contains("Wi-Fi", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Network_SettingsThatCannotBeReadAreNeverReset()
+    {
+        _fixture.NetworkSettings = null;
+
+        var report = _fixture.Run(RepairId.Network, ExecutionMode.Apply);
+
+        Assert.Equal(ChangeOutcome.Failed, report.Results[0].Outcome);
+        Assert.All(report.Results.Skip(1), r => Assert.NotEqual(ChangeOutcome.Applied, r.Outcome));
+        Assert.Empty(_fixture.Executor.Calls);
     }
 
     [Fact]
@@ -166,7 +254,7 @@ public sealed class RepairPlannerTests : IDisposable
         var report = _fixture.Run(RepairId.Network, ExecutionMode.Apply);
 
         Assert.Equal(["ipconfig.exe /flushdns", "netsh.exe winsock reset", "netsh.exe int ip reset"], _fixture.Executor.Calls);
-        Assert.Equal(3, report.Count(ChangeOutcome.Applied));
+        Assert.Equal(4, report.Count(ChangeOutcome.Applied));
         var logged = Vetrino.Core.Safety.Logging.JsonLinesActionLog.ReadFile(_fixture.Safety.Log.FileFor(DateTimeOffset.Now));
         Assert.Equal(3, logged.Count(e => e.Kind == ChangeKind.RunCommand && e.Outcome == ChangeOutcome.Applied));
     }

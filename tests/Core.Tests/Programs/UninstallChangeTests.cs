@@ -52,6 +52,16 @@ internal sealed class FakePrograms : IProgramSource, IUninstallerRunner
 
         return ExitCode;
     }
+
+    /// <summary>What the uninstaller was told to ask while it waits, after it ran.</summary>
+    public bool? GoneAfterRun { get; private set; }
+
+    public int Run(string programPath, string arguments, Func<bool> isGone)
+    {
+        var code = Run(programPath, arguments);
+        GoneAfterRun = isGone();
+        return code;
+    }
 }
 
 public sealed class UninstallChangeTests : IDisposable
@@ -270,5 +280,13 @@ public sealed class UninstallChangeTests : IDisposable
         Assert.Equal(ChangeKind.UninstallProgram, entry.Kind);
         Assert.Equal(ChangeOutcome.Applied, entry.Outcome);
         Assert.Equal(Text.Format(TextKeys.ProgramsPlanUninstall, "Tool"), entry.Action);
+    }
+
+    [Fact]
+    public void TheUninstallerIsToldWhenTheProgramIsGone()
+    {
+        Run(Tool());
+
+        Assert.True(_programs.GoneAfterRun);
     }
 }

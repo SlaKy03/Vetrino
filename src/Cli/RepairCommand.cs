@@ -51,9 +51,36 @@ internal static class RepairCommand
 
         WriteDescription(output, info);
 
-        var safety = services();
+        // Ctrl+C ends the tool that is running and lets the outcome reach the log, instead of leaving the tool alone.
+        using var stop = new CancellationTokenSource();
+        void OnBreak(object? sender, ConsoleCancelEventArgs e)
+        {
+            e.Cancel = true;
+            stop.Cancel();
+        }
+
+        Console.CancelKeyPress += OnBreak;
+        try
+        {
+            return Run(info, apply, input, output, services(), planner, stop.Token);
+        }
+        finally
+        {
+            Console.CancelKeyPress -= OnBreak;
+        }
+    }
+
+    private static int Run(
+        RepairInfo info,
+        bool apply,
+        TextReader input,
+        TextWriter output,
+        SafetyServices safety,
+        Func<SafetyServices, RepairPlanner> planner,
+        CancellationToken stop)
+    {
         var shownHeader = false;
-        var plan = planner(safety).Plan(info.Id, line =>
+        void Show(string line)
         {
             if (!shownHeader)
             {
@@ -62,7 +89,9 @@ internal static class RepairCommand
             }
 
             output.WriteLine("    " + line);
-        });
+        }
+
+        var plan = planner(safety).Plan(info.Id, new RepairRun(Show, stop));
 
         var report = safety.CreateRunner(new ConsolePrompt(input, output))
             .Run(plan, apply ? ExecutionMode.Apply : ExecutionMode.Simulate);

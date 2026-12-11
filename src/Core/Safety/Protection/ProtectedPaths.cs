@@ -89,6 +89,7 @@ public sealed class ProtectedPaths
 
         if (PathRules.TryCanonical(environment.WindowsDirectory) is { } windows)
         {
+            WindowsDirectory = windows;
             _trees.Add(windows);
             foreach (var name in WindowsExceptionNames)
             {
@@ -119,6 +120,9 @@ public sealed class ProtectedPaths
         // Deepest first, so the reason names the most precise folder (Documents rather than the profile).
         _trees.Sort((a, b) => b.Length.CompareTo(a.Length));
     }
+
+    /// <summary>The Windows folder, in its full form; null when it is not known.</summary>
+    internal string? WindowsDirectory { get; }
 
     /// <summary>Protection for the files and folders of the running system.</summary>
     public static ProtectedPaths ForSystem(string dataDirectory) =>

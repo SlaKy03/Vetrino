@@ -1,5 +1,7 @@
 using Vetrino.Core.Cleanup;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Overview;
+using Vetrino.Core.Overview.Windows;
 using Vetrino.Core.Repairs.Cbs;
 using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Repairs.RestorePoints;
@@ -8,6 +10,11 @@ using Vetrino.Core.Safety;
 using Vetrino.Core.Safety.Deletion;
 
 namespace Vetrino.Core.Repairs;
+
+/// <summary>How a running repair is followed from outside.</summary>
+/// <param name="OnOutput">Receives the output of the commands while they run.</param>
+/// <param name="Stop">When signalled, the command that is running is ended and the ones after it are not started.</param>
+public sealed record RepairRun(Action<string>? OnOutput = null, CancellationToken Stop = default);
 
 /// <summary>
 /// Builds the <see cref="ActionPlan"/> of each repair. A plan only lists changes: simulation,
@@ -30,6 +37,8 @@ public sealed class RepairPlanner
     private readonly IRestorePointService _restorePoints;
     private readonly ICbsLogReader _cbsLog;
     private readonly IServiceControl _services;
+    private readonly BackupStore? _backups;
+    private readonly Func<NetworkInfo?> _network;
 
     public RepairPlanner(
         RepairEnvironment environment,
@@ -38,7 +47,9 @@ public sealed class RepairPlanner
         TimeProvider? time = null,
         IRestorePointService? restorePoints = null,
         ICbsLogReader? cbsLog = null,
-        IServiceControl? services = null)
+        IServiceControl? services = null,
+        BackupStore? backups = null,
+        Func<NetworkInfo?>? network = null)
     {
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(executor);
@@ -51,6 +62,8 @@ public sealed class RepairPlanner
         _restorePoints = restorePoints ?? new UnavailableRestorePointService();
         _cbsLog = cbsLog ?? new FileCbsLogReader(Path.Combine(environment.WindowsDirectory, "Logs", "CBS", "CBS.log"));
         _services = services ?? new UnavailableServiceControl();
+        _backups = backups;
+        _network = network ?? (() => null);
     }
 
     /// <summary>A planner for the running system, deleting through the given safety services.</summary>
@@ -63,41 +76,65 @@ public sealed class RepairPlanner
         IServiceControl services = OperatingSystem.IsWindows()
             ? new WindowsServiceControl()
             : new UnavailableServiceControl();
-        return new RepairPlanner(RepairEnvironment.FromSystem(), new ProcessCommandExecutor(), safety.Deleter, restorePoints: restorePoints, services: services);
+        static NetworkInfo? Network() => OperatingSystem.IsWindows() ? NetworkReader.Read() : null;
+        return new RepairPlanner(
+            RepairEnvironment.FromSystem(),
+            new ProcessCommandExecutor(),
+            safety.Deleter,
+            restorePoints: restorePoints,
+            services: services,
+            backups: safety.Backups,
+            network: Network);
     }
 
     /// <summary>Plans a repair. <paramref name="onOutput"/> receives the output of its commands while they run.</summary>
-    public ActionPlan Plan(RepairId id, Action<string>? onOutput = null)
+    public ActionPlan Plan(RepairId id, Action<string>? onOutput = null) => Plan(id, new RepairRun(onOutput));
+
+    /// <summary>Plans a repair that can be followed and stopped while it runs.</summary>
+    public ActionPlan Plan(RepairId id, RepairRun run)
     {
+        ArgumentNullException.ThrowIfNull(run);
+        var (onOutput, stop) = run;
+
+        CommandChange Command(string program, string arguments, int[]? successCodes = null, TimeSpan? limit = null) =>
+            new(new CommandSpec(program, arguments, successCodes, limit), _environment, _executor, onOutput, stop);
+
         var title = RepairCatalog.Get(id).Title;
         return new ActionPlan(title, id switch
         {
             RepairId.RestorePoint => [new RestorePointChange(Text.Get(TextKeys.RepairRestorePointName), _restorePoints, _environment)],
-            RepairId.SystemFiles => [new SfcChange(Command("sfc.exe", "/scannow", onOutput), _cbsLog, _time)],
-            RepairId.ComponentStore => ComponentStore(onOutput),
+            RepairId.SystemFiles => [new SfcChange(Command("sfc.exe", "/scannow", limit: CommandSpec.LongLimit), _cbsLog, _time)],
+
+            // The documented order: a quick check, a full scan, then the repair itself.
+            // DISM ends with 3010 when the work is done but needs a restart.
+            RepairId.ComponentStore =>
+            [
+                Command("dism.exe", "/Online /Cleanup-Image /CheckHealth", DismCodes, CommandSpec.LongLimit),
+                Command("dism.exe", "/Online /Cleanup-Image /ScanHealth", DismCodes, CommandSpec.LongLimit),
+                Command("dism.exe", "/Online /Cleanup-Image /RestoreHealth", DismCodes, CommandSpec.LongLimit),
+            ],
             RepairId.WindowsUpdate => WindowsUpdate(),
-            RepairId.DnsCache => [Command("ipconfig.exe", "/flushdns", onOutput)],
-            RepairId.Network => Network(onOutput),
+            RepairId.DnsCache => [Command("ipconfig.exe", "/flushdns")],
+            RepairId.Network =>
+            [
+                // A copy of the settings comes first: the reset forgets addresses and DNS servers typed by hand.
+                .. SaveNetworkSettings(),
+                Command("ipconfig.exe", "/flushdns"),
+                Command("netsh.exe", "winsock reset"),
+                Command("netsh.exe", "int ip reset"),
+            ],
             RepairId.TempFiles => TempFiles(),
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
         })
         {
             // A folder is renamed only after its services stopped; the services are started again in any case.
-            StopsAtFirstFailure = id == RepairId.WindowsUpdate,
+            // The network is reset only once a copy of its settings is saved.
+            StopsAtFirstFailure = id is RepairId.WindowsUpdate or RepairId.Network,
         };
     }
 
-    private CommandChange Command(string program, string arguments, Action<string>? onOutput, int[]? successCodes = null) =>
-        new(new CommandSpec(program, arguments, successCodes), _environment, _executor, onOutput);
-
-    // The documented order: a quick check, a full scan, then the repair itself.
-    // DISM ends with 3010 when the work is done but needs a restart.
-    private List<IChange> ComponentStore(Action<string>? onOutput) =>
-    [
-        Command("dism.exe", "/Online /Cleanup-Image /CheckHealth", onOutput, DismCodes),
-        Command("dism.exe", "/Online /Cleanup-Image /ScanHealth", onOutput, DismCodes),
-        Command("dism.exe", "/Online /Cleanup-Image /RestoreHealth", onOutput, DismCodes),
-    ];
+    private IEnumerable<IChange> SaveNetworkSettings() =>
+        _backups is null ? [] : [new SaveNetworkSettingsChange(_network, _backups, _environment)];
 
     // Stop the services, rename their folders so Windows makes new ones, start the services again.
     private List<IChange> WindowsUpdate()
@@ -109,13 +146,6 @@ public sealed class RepairPlanner
         changes.AddRange(ServiceChange.StartDependents(UpdateServices, _services, _environment));
         return changes;
     }
-
-    private List<IChange> Network(Action<string>? onOutput) =>
-    [
-        Command("ipconfig.exe", "/flushdns", onOutput),
-        Command("netsh.exe", "winsock reset", onOutput),
-        Command("netsh.exe", "int ip reset", onOutput),
-    ];
 
     // Windows\Temp is only cleaned with administrator rights: without them every item would just fail.
     private List<IChange> TempFiles()

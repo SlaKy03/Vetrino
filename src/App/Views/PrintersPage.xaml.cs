@@ -110,7 +110,7 @@ public partial class PrintersPage : UserControl
         state.FontWeight = FontWeights.SemiBold;
         state.SetResourceReference(
             TextBlock.ForegroundProperty,
-            printer.State is PrinterState.Offline or PrinterState.NeedsAttention ? "WarningBrush" : "GoodBrush");
+            printer.State is PrinterState.Offline or PrinterState.NeedsAttention or PrinterState.NotResponding ? "WarningBrush" : "GoodBrush");
         text.Children.Add(state);
 
         foreach (var job in printer.Jobs.Take(JobsShown))

@@ -27,6 +27,9 @@ public static partial class TextKeys
     public const string RepairCommandFailed = "Repair.Command.Failed";
     public const string RepairCommandNoOutput = "Repair.Command.NoOutput";
     public const string RepairCommandNotStarted = "Repair.Command.NotStarted";
+    public const string RepairCommandStopped = "Repair.Command.Stopped";
+    public const string RepairCommandTimedOut = "Repair.Command.TimedOut";
+    public const string RepairReasonStopped = "Repair.Reason.Stopped";
     public const string RepairSystemFilesTitle = "Repair.SystemFiles.Title";
     public const string RepairSystemFilesText = "Repair.SystemFiles.Text";
     public const string RepairComponentStoreTitle = "Repair.ComponentStore.Title";
@@ -39,6 +42,11 @@ public static partial class TextKeys
     public const string RepairNetworkTitle = "Repair.Network.Title";
     public const string RepairNetworkText = "Repair.Network.Text";
     public const string RepairNetworkWarning = "Repair.Network.Warning";
+    public const string SafetyKindSaveNetworkSettings = "Safety.Kind.SaveNetworkSettings";
+    public const string RepairNetworkCopyTarget = "Repair.Network.CopyTarget";
+    public const string RepairNetworkCopyStatic = "Repair.Network.CopyStatic";
+    public const string RepairNetworkCopySaved = "Repair.Network.CopySaved";
+    public const string RepairNetworkCopyFailed = "Repair.Network.CopyFailed";
     public const string RepairTempTitle = "Repair.Temp.Title";
     public const string RepairTempText = "Repair.Temp.Text";
     public const string RepairRestartNeeded = "Repair.RestartNeeded";
@@ -65,6 +73,9 @@ public static partial class TextKeys
     public const string RepairsDone = "Repairs.Done";
     public const string RepairsSimulationDone = "Repairs.SimulationDone";
     public const string RepairsCancelled = "Repairs.Cancelled";
+    public const string RepairsStop = "Repairs.Stop";
+    public const string RepairsStopConfirm = "Repairs.StopConfirm";
+    public const string RepairsStopping = "Repairs.Stopping";
     public const string RepairsFailed = "Repairs.Failed";
     public const string ConfirmTitle = "Confirm.Title";
     public const string ConfirmQuestion = "Confirm.Question";
@@ -98,6 +109,9 @@ public static partial class TextKeys
         RepairCommandFailed,
         RepairCommandNoOutput,
         RepairCommandNotStarted,
+        RepairCommandStopped,
+        RepairCommandTimedOut,
+        RepairReasonStopped,
         RepairSystemFilesTitle,
         RepairSystemFilesText,
         RepairComponentStoreTitle,
@@ -110,6 +124,11 @@ public static partial class TextKeys
         RepairNetworkTitle,
         RepairNetworkText,
         RepairNetworkWarning,
+        SafetyKindSaveNetworkSettings,
+        RepairNetworkCopyTarget,
+        RepairNetworkCopyStatic,
+        RepairNetworkCopySaved,
+        RepairNetworkCopyFailed,
         RepairTempTitle,
         RepairTempText,
         RepairRestartNeeded,
@@ -136,6 +155,9 @@ public static partial class TextKeys
         RepairsDone,
         RepairsSimulationDone,
         RepairsCancelled,
+        RepairsStop,
+        RepairsStopConfirm,
+        RepairsStopping,
         RepairsFailed,
         ConfirmTitle,
         ConfirmQuestion,
