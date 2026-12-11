@@ -92,6 +92,8 @@ public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfil
             return new ProfileList(found, problems);
         }
 
+        options.Listed?.Invoke(new ProfileList([.. found], [.. problems]));
+
         // The folders are measured side by side: the sizes are what takes the time. A gentle read measures fewer at
         // once, each in the background mode of Windows (low processor and disk priority).
         var measured = new UserProfile[found.Count];
@@ -108,6 +110,7 @@ public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfil
             using var background = options.Gentle ? BackgroundMode.Enter() : null;
             var size = FolderSize.Measure(profile.Path, layout.SizeBudget, options.Cancellation);
             measured[i] = profile with { SizeBytes = size.Bytes, SizeComplete = size.Complete };
+            options.Measured?.Invoke(measured[i]);
         });
 
         return new ProfileList(measured, problems);

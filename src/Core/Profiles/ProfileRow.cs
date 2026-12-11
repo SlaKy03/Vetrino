@@ -15,21 +15,24 @@ public sealed record ProfileRow(
     DateTime LastUsedSort,
     string Status)
 {
-    /// <summary>The people's profiles, biggest first. Service profiles are not part of it.</summary>
-    public static IReadOnlyList<ProfileRow> Build(ProfileList list, CultureInfo? culture = null)
+    /// <summary>
+    /// The people's profiles, biggest first. Service profiles are not part of it. While <paramref name="measuring"/>,
+    /// a folder whose size is not known yet says so instead of staying blank.
+    /// </summary>
+    public static IReadOnlyList<ProfileRow> Build(ProfileList list, CultureInfo? culture = null, bool measuring = false)
     {
         culture ??= CultureInfo.CurrentCulture;
         return [.. list.Users
             .OrderByDescending(p => p.SizeBytes ?? 0)
             .ThenBy(p => p.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-            .Select(p => For(p, culture))];
+            .Select(p => For(p, culture, measuring))];
     }
 
-    public static ProfileRow For(UserProfile p, CultureInfo culture) => new(
+    public static ProfileRow For(UserProfile p, CultureInfo culture, bool measuring = false) => new(
         p,
         p.DisplayName,
         p.Path,
-        FormatSize(p, culture),
+        measuring && p.SizeBytes is null && p.FolderExists ? Text.Get(TextKeys.ProfilesSizeMeasuring) : FormatSize(p, culture),
         p.SizeBytes ?? 0,
         FormatLastUsed(p, culture),
         p.LastUse ?? DateTime.MinValue,

@@ -40,6 +40,15 @@ public sealed class ProfileRowTests
         Assert.Equal("1 MB", ProfileRow.For(Profile(size: 1_048_576), En).SizeText);
 
     [Fact]
+    public void Size_NotMeasuredYet_SaysSoWhileMeasuring()
+    {
+        Assert.Equal("Measuring…", ProfileRow.For(Profile(size: null), En, measuring: true).SizeText);
+        Assert.Equal("1 MB", ProfileRow.For(Profile(size: 1_048_576), En, measuring: true).SizeText);
+        Assert.Equal(string.Empty, ProfileRow.For(Profile(size: null, exists: false), En, measuring: true).SizeText);
+        Assert.Equal(string.Empty, ProfileRow.For(Profile(size: null), En).SizeText);
+    }
+
+    [Fact]
     public void Size_OfAnIncompleteReadIsMarkedAtLeast() =>
         Assert.Equal("at least 1 MB", ProfileRow.For(Profile(size: 1_048_576, complete: false), En).SizeText);
 
