@@ -1,6 +1,7 @@
 using System.Windows;
 using Vetrino.App.Accessibility;
 using Vetrino.App.Theming;
+using Vetrino.Core.Settings;
 
 namespace Vetrino.App;
 
@@ -14,6 +15,7 @@ public partial class App : Application
         // The palette is chosen before the first window is created.
         ThemeManager.Initialize();
         LiveRegions.Register();
+        Elevation.Current = LaunchOptions.Parse(e.Args);
         base.OnStartup(e);
     }
 }

@@ -19,6 +19,7 @@ public sealed class RepairProfileChangeTests : IDisposable
         _users = Path.Combine(_root, "Users");
         _folder = Path.Combine(_users, "ada");
         Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "NTUSER.DAT"), string.Empty);
         _backups = new BackupStore(Path.Combine(_root, "Backups"));
     }
 
@@ -71,9 +72,73 @@ public sealed class RepairProfileChangeTests : IDisposable
     [Fact]
     public void Check_BlocksWhenTheFolderIsGone()
     {
-        Directory.Delete(_folder);
+        Directory.Delete(_folder, recursive: true);
 
         Assert.Equal(ChangeOutcome.Blocked, Change(Source(), TypicalKeys()).Check().SkipOutcome);
+    }
+
+    [Fact]
+    public void Check_BlocksWhenTheFolderHasNoSettingsFile()
+    {
+        File.Delete(Path.Combine(_folder, "NTUSER.DAT"));
+
+        Assert.Equal(ChangeOutcome.Blocked, Change(Source(), TypicalKeys()).Check().SkipOutcome);
+    }
+
+    [Fact]
+    public void Check_BlocksWhenTheAccountHasAnotherWorkingProfile()
+    {
+        // An old .bak entry next to the profile the user works in today.
+        var today = Path.Combine(_users, "ada.CONTOSO");
+        Directory.CreateDirectory(today);
+        var keys = new FakeProfileKeys().Add(Sid + ".bak", _folder, state: 0).Add(Sid, today, state: 0);
+
+        var check = Change(Source(), keys).Check();
+
+        Assert.Equal(ChangeOutcome.Blocked, check.SkipOutcome);
+        Assert.Contains(today, check.Reason, StringComparison.Ordinal);
+        Assert.Empty(keys.Calls);
+    }
+
+    [Theory]
+    [InlineData("TEMP")]
+    [InlineData("temp.CONTOSO")]
+    [InlineData("TEMP.CONTOSO.000")]
+    public void Check_AcceptsATemporaryFolderThatIsStillThere(string name)
+    {
+        var temporary = Path.Combine(_users, name);
+        Directory.CreateDirectory(temporary);
+        var keys = new FakeProfileKeys().Add(Sid + ".bak", _folder, state: 0).Add(Sid, temporary, state: 0);
+
+        Assert.True(Change(Source(), keys).Check().IsReady);
+    }
+
+    [Fact]
+    public void Check_DoesNotTakeAFolderThatOnlyStartsWithTempForATemporaryOne()
+    {
+        var today = Path.Combine(_users, "Templeton");
+        Directory.CreateDirectory(today);
+        var keys = new FakeProfileKeys().Add(Sid + ".bak", _folder, state: 0).Add(Sid, today, state: 0);
+
+        Assert.Equal(ChangeOutcome.Blocked, Change(Source(), keys).Check().SkipOutcome);
+    }
+
+    [Fact]
+    public void Check_BlocksATemporaryLookingFolderOutsideTheProfilesFolder()
+    {
+        var elsewhere = Path.Combine(_root, "Elsewhere", "TEMP");
+        Directory.CreateDirectory(elsewhere);
+        var keys = new FakeProfileKeys().Add(Sid + ".bak", _folder, state: 0).Add(Sid, elsewhere, state: 0);
+
+        Assert.Equal(ChangeOutcome.Blocked, Change(Source(), keys).Check().SkipOutcome);
+    }
+
+    [Fact]
+    public void Check_AcceptsACurrentEntryThatPointsToTheSameFolder()
+    {
+        var keys = new FakeProfileKeys().Add(Sid + ".bak", _folder, state: 0).Add(Sid, _folder, state: 0);
+
+        Assert.True(Change(Source(), keys).Check().IsReady);
     }
 
     [Fact]
