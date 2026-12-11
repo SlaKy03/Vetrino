@@ -31,8 +31,45 @@ public sealed record AdviceItem(AdviceStep Step, RepairId? Repair);
 /// </summary>
 public static class EventAdvice
 {
+    /// <summary>
+    /// The order of the steps when the steps of several problems are put in one list. The reasons:
+    /// first protect what exists (backup, restore point); then rule out the hardware, because a failing drive
+    /// or bad memory makes every later repair unreliable; then the quick fixes aimed at one service, program or
+    /// driver; then the Windows repairs (DISM before SFC, which takes its good copies from the component store);
+    /// and the Windows updates last, because installing them needs a healthy component store.
+    /// </summary>
+    public static IReadOnlyList<AdviceStep> Sequence { get; } =
+    [
+        AdviceStep.Backup,
+        AdviceStep.RestorePoint,
+        AdviceStep.PowerAndHeat,
+        AdviceStep.RemoveNewHardware,
+        AdviceStep.DiskCheck,
+        AdviceStep.MemoryTest,
+        AdviceStep.RestartService,
+        AdviceStep.ReinstallApp,
+        AdviceStep.GraphicsDriver,
+        AdviceStep.Drivers,
+        AdviceStep.ComponentStore,
+        AdviceStep.SystemFiles,
+        AdviceStep.ResetWindowsUpdate,
+        AdviceStep.WindowsUpdates,
+    ];
+
     public static IReadOnlyList<AdviceItem> For(EventTopic topic, StopCause cause = StopCause.Unknown) =>
         Steps(topic, cause).Select(Item).ToList();
+
+    /// <summary>
+    /// The steps for several problems at once: every step that any of them needs, once, in the order of
+    /// <see cref="Sequence"/>. A problem that needs no step (a crash started by hand) adds nothing.
+    /// </summary>
+    public static IReadOnlyList<AdviceItem> Combine(IEnumerable<(EventTopic Topic, StopCause Cause)> problems)
+    {
+        ArgumentNullException.ThrowIfNull(problems);
+
+        var needed = problems.SelectMany(p => Steps(p.Topic, p.Cause)).ToHashSet();
+        return Sequence.Where(needed.Contains).Select(Item).ToList();
+    }
 
     public static RepairId? RepairOf(AdviceStep step) => step switch
     {

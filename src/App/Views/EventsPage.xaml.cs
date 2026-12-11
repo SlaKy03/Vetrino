@@ -19,6 +19,8 @@ public partial class EventsPage : UserControl
     private Border? _detailCard;
     private ContentControl? _listHost;
     private EventFilterChoice? _filter;
+    private DataGrid? _table;
+    private IReadOnlyList<EventTableRow> _rows = [];
 
     public EventsPage()
     {
@@ -209,6 +211,8 @@ public partial class EventsPage : UserControl
         }
 
         var table = Table(rows);
+        _table = table;
+        _rows = rows;
         _detailCard = new Border { Style = (Style)Application.Current.FindResource("Card"), Padding = new Thickness(18, 14, 18, 14) };
         AutomationProperties.SetLiveSetting(_detailCard, AutomationLiveSetting.Polite);
 
@@ -236,9 +240,18 @@ public partial class EventsPage : UserControl
         Arrange();
         _listHost.Content = layout;
 
-        // Start with the first line selected, so the card is never empty.
-        table.SelectedIndex = 0;
-        ShowAdvice(rows[0]);
+        // Start with no line selected: the card shows the steps for every problem, so nothing has to be picked first.
+        table.SelectedIndex = -1;
+        ShowAdvice(null);
+    }
+
+    /// <summary>Selects a line of the table, as a click would; -1 clears the selection and brings back the summary. Used by the screenshots.</summary>
+    internal void SelectLine(int index)
+    {
+        if (_table is not null)
+        {
+            _table.SelectedIndex = index;
+        }
     }
 
     private DataGrid Table(List<EventTableRow> rows)
@@ -288,7 +301,8 @@ public partial class EventsPage : UserControl
 
     /// <summary>
     /// The card for the selected line: what the problem is, how often it happened, what it means and what to do.
-    /// Steps that Vetrino can run have a tick box; the button runs the ticked ones, in the order of the list.
+    /// Without a selected line it shows the steps for every problem in the table, without repeats. Steps that Vetrino
+    /// can run have a tick box; the button runs the ticked ones, in the order of the list.
     /// </summary>
     internal void ShowAdvice(EventTableRow? row)
     {
@@ -297,38 +311,60 @@ public partial class EventsPage : UserControl
             return;
         }
 
-        _detailCard.Visibility = row is null ? Visibility.Collapsed : Visibility.Visible;
+        var builder = new EventsTableBuilder();
         if (row is null)
         {
-            _detailCard.Child = null;
+            var all = builder.AllAdvice(_rows);
+            ShowCard(
+                Text.Get(TextKeys.EventsAllTitle),
+                builder.AllSeen(_rows),
+                Text.Get(all.Count > 0 ? TextKeys.EventsAllIntro : TextKeys.EventsAllNoSteps),
+                all,
+                builder.AllCopyText(_rows),
+                showBack: false);
             return;
         }
 
-        var builder = new EventsTableBuilder();
+        ShowCard(
+            $"{row.Kind}: {row.Name}",
+            builder.Seen(row),
+            row.Explanation,
+            builder.Advice(row),
+            builder.CopyText(row),
+            showBack: true);
+    }
+
+    private void ShowCard(string cardTitle, string seen, string? explanation, IReadOnlyList<AdviceLine> lines, string copyText, bool showBack)
+    {
+        if (_detailCard is null)
+        {
+            return;
+        }
+
+        _detailCard.Visibility = Visibility.Visible;
         var inner = new StackPanel();
         var title = new TextBlock
         {
-            Text = $"{row.Kind}: {row.Name}",
+            Text = cardTitle,
             TextWrapping = TextWrapping.Wrap,
             Style = (Style)Application.Current.FindResource("CardTitle"),
         };
         inner.Children.Add(title);
         inner.Children.Add(new TextBlock
         {
-            Text = builder.Seen(row),
+            Text = seen,
             TextWrapping = TextWrapping.Wrap,
             Style = (Style)Application.Current.FindResource("MutedText"),
             Margin = new Thickness(0, 2, 0, 8),
         });
 
-        if (!string.IsNullOrWhiteSpace(row.Explanation))
+        if (!string.IsNullOrWhiteSpace(explanation))
         {
-            var explanation = new TextBlock { Text = row.Explanation, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
-            explanation.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            inner.Children.Add(explanation);
+            var explanationText = new TextBlock { Text = explanation, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
+            explanationText.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            inner.Children.Add(explanationText);
         }
 
-        var lines = builder.Advice(row);
         var ticks = new List<(CheckBox Box, Vetrino.Core.Repairs.RepairId Repair)>();
         if (lines.Count > 0)
         {
@@ -416,7 +452,7 @@ public partial class EventsPage : UserControl
         {
             try
             {
-                Clipboard.SetText(builder.CopyText(row));
+                Clipboard.SetText(copyText);
                 copied.Text = Text.Get(TextKeys.AdviceCopied);
             }
             catch (System.Runtime.InteropServices.COMException ex)
@@ -426,6 +462,26 @@ public partial class EventsPage : UserControl
             }
         };
         buttons.Children.Add(copy);
+        if (showBack)
+        {
+            // Back to the steps for every problem: the selection is cleared and the card redraws itself.
+            var back = new Button
+            {
+                Content = Text.Get(TextKeys.EventsAllBack),
+                Style = (Style)Application.Current.FindResource("SecondaryButton"),
+                Margin = new Thickness(8, 0, 0, 0),
+            };
+            back.Click += (_, _) =>
+            {
+                if (_table is not null)
+                {
+                    _table.SelectedIndex = -1;
+                    _table.Focus();
+                }
+            };
+            buttons.Children.Add(back);
+        }
+
         buttons.Children.Add(copied);
         inner.Children.Add(buttons);
 

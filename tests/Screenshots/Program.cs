@@ -67,9 +67,13 @@ internal static class Program
             window.EventsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"events-{themeName}.png"));
 
-            // On a normal window the card is under the table.
+            // On a normal window the card is under the table: first the summary of every line, then the card of one line.
             window.EventsView.Result.ResultsState.ScrollToEnd();
             Save(window, Path.Combine(outputFolder, $"events-card-{themeName}.png"));
+
+            window.EventsView.SelectLine(0);
+            Save(window, Path.Combine(outputFolder, $"events-line-{themeName}.png"));
+            window.EventsView.SelectLine(-1);
             window.EventsView.Result.ResultsState.ScrollToHome();
 
             window.RepairsNav.IsChecked = true;

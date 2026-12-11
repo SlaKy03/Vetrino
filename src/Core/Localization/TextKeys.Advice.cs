@@ -35,6 +35,11 @@ public static partial class TextKeys
     public const string AdviceResetWindowsUpdate = "Events.Advice.ResetWindowsUpdate";
     public const string AdviceRestartService = "Events.Advice.RestartService";
     public const string AdviceReinstallApp = "Events.Advice.ReinstallApp";
+    public const string EventsAllTitle = "Events.All.Title";
+    public const string EventsAllSeen = "Events.All.Seen";
+    public const string EventsAllIntro = "Events.All.Intro";
+    public const string EventsAllNoSteps = "Events.All.NoSteps";
+    public const string EventsAllBack = "Events.All.Back";
 
     private static string[] AdviceKeys() =>
     [
@@ -71,5 +76,10 @@ public static partial class TextKeys
         AdviceResetWindowsUpdate,
         AdviceRestartService,
         AdviceReinstallApp,
+        EventsAllTitle,
+        EventsAllSeen,
+        EventsAllIntro,
+        EventsAllNoSteps,
+        EventsAllBack,
     ];
 }
