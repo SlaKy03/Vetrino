@@ -221,7 +221,7 @@ public partial class ProfilesPage : UserControl
     private List<UserProfile> SelectedProfiles() =>
         _grid is null
             ? []
-            : [.. _grid.SelectedItems.OfType<ProfileRow>().Select(r => r.Profile).Where(p => !p.IsCurrent && !p.IsSignedIn && !p.IsLeftover)];
+            : [.. _grid.SelectedItems.OfType<ProfileRow>().Select(r => r.Profile).Where(p => !p.IsCurrent && !p.IsSignedIn && !p.IsLeftover && !p.IsBuiltIn)];
 
     private void UpdateSelection()
     {

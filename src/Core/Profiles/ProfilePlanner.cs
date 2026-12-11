@@ -49,7 +49,7 @@ public sealed class ProfilePlanner
 
     /// <summary>
     /// The profiles nobody has signed in to for <paramref name="days"/> days: the ones to offer for deletion.
-    /// Profiles of Windows, temporary entries, the current user, signed-in users and profiles with no known last
+    /// Profiles of Windows, built-in accounts, temporary entries, the current user, signed-in users and profiles with no known last
     /// use are never offered: not knowing when it was used is not a reason to delete it.
     /// </summary>
     public IReadOnlyList<UserProfile> FindUnused(ProfileList list, int days)
@@ -58,6 +58,6 @@ public sealed class ProfilePlanner
 
         var limit = _time.GetLocalNow().DateTime.AddDays(-Math.Max(days, 1));
         return [.. list.Users.Where(p =>
-            !p.IsLeftover && !p.IsCurrent && !p.IsSignedIn && p.LastUse is { } last && last < limit)];
+            !p.IsLeftover && !p.IsBuiltIn && !p.IsCurrent && !p.IsSignedIn && p.LastUse is { } last && last < limit)];
     }
 }

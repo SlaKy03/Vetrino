@@ -8,7 +8,7 @@ namespace Vetrino.Core.Profiles;
 /// Deletes one user profile through Windows, so the folder and the registry entries go together. There is no
 /// backup: a profile can be tens of gigabytes, and the confirmation says so. Before and again right before the
 /// deletion the profile is read afresh, and it is refused when it belongs to the user running Vetrino, when the
-/// user is signed in, when it is a profile of Windows itself or a leftover entry of a temporary profile, or when
+/// user is signed in, when it is a profile of Windows itself, a built-in account (Administrator, Guest, DefaultUser...) or a leftover entry of a temporary profile, or when
 /// its folder is not directly inside the profiles folder. After the deletion Windows is asked again, to be sure.
 /// </summary>
 public sealed class DeleteProfileChange : IChange
@@ -48,6 +48,11 @@ public sealed class DeleteProfileChange : IChange
             return ChangeCheck.Blocked(Text.Get(TextKeys.ProfilesReasonTemporary));
         }
 
+        if (ProfileRules.IsBuiltIn(_profile.Sid, _profile.Account, _profile.Path))
+        {
+            return ChangeCheck.Blocked(Text.Get(TextKeys.ProfilesReasonBuiltIn));
+        }
+
         if (!_environment.IsAdministrator)
         {
             return ChangeCheck.Blocked(Text.Get(TextKeys.SafetyReasonNeedsAdmin));
@@ -67,6 +72,12 @@ public sealed class DeleteProfileChange : IChange
         if (current.IsSignedIn)
         {
             return ChangeCheck.Blocked(Text.Get(TextKeys.ProfilesReasonSignedIn));
+        }
+
+        // What Windows lists now decides, not the copy the caller holds.
+        if (current.IsBuiltIn)
+        {
+            return ChangeCheck.Blocked(Text.Get(TextKeys.ProfilesReasonBuiltIn));
         }
 
         return CheckFolder(current.Path);

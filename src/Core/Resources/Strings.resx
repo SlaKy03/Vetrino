@@ -2265,4 +2265,7 @@ Commands:
   <data name="Cli.Profiles.UnknownId" xml:space="preserve">
     <value>No profile with the id {0}. Run "profiles" to see the ids.</value>
   </data>
+  <data name="Profiles.Reason.BuiltIn" xml:space="preserve">
+    <value>This is an account Windows creates itself (Administrator, Guest, DefaultUser...). It is never deleted.</value>
+  </data>
 </root>

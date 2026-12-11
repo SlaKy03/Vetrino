@@ -51,6 +51,29 @@ public sealed class DeleteProfileChangeTests
         Assert.Equal(ChangeOutcome.Blocked, Check(new FakeProfiles().Add(profile), profile).SkipOutcome);
     }
 
+    [Theory]
+    [InlineData("S-1-5-21-1-2-3-500", @"PC\Administrator", @"C:\Users\Administrator")]
+    [InlineData("S-1-5-21-1-2-3-500", @"PC\renamed", @"C:\Users\renamed")]
+    [InlineData("S-1-5-21-1-2-3-501", @"PC\Guest", @"C:\Users\Guest")]
+    [InlineData("S-1-5-21-1-2-3-503", @"PC\DefaultAccount", @"C:\Users\DefaultAccount")]
+    [InlineData("S-1-5-21-1-2-3-1009", @"PC\defaultuser0", @"C:\Users\defaultuser0")]
+    [InlineData("S-1-5-21-1-2-3-1010", "", @"C:\Users\DefaultUser")]
+    [InlineData("S-1-5-21-1-2-3-1011", @"DOM\ADMINISTRATOR", @"C:\Users\other")]
+    public void Check_BlocksBuiltInAccounts(string sid, string account, string path)
+    {
+        var profile = FakeProfiles.Profile(sid: sid, account: account, path: path);
+
+        Assert.Equal(ChangeOutcome.Blocked, Check(new FakeProfiles().Add(profile), profile).SkipOutcome);
+    }
+
+    [Fact]
+    public void Check_AllowsAnOrdinaryUserWhoseNameOnlyContainsAdministrator()
+    {
+        var profile = FakeProfiles.Profile(sid: "S-1-5-21-1-2-3-1012", account: @"DOM\administrator.old", path: @"C:\Users\administrator.old");
+
+        Assert.True(Check(new FakeProfiles().Add(profile), profile).IsReady);
+    }
+
     [Fact]
     public void Check_BlocksTheCurrentUser()
     {
@@ -160,6 +183,8 @@ public sealed class DeleteProfileChangeTests
             FakeProfiles.Profile("S-1-5-21-1-2-3-4", account: @"DOM\me", path: @"C:\Users\me", lastUse: old, current: true),
             FakeProfiles.Profile("S-1-5-21-1-2-3-5", account: @"DOM\on", path: @"C:\Users\on", lastUse: old, signedIn: true),
             FakeProfiles.Profile("S-1-5-21-1-2-3-6.bak", account: @"DOM\bak", path: @"C:\Users\bak", lastUse: old),
+            FakeProfiles.Profile("S-1-5-21-1-2-3-500", account: @"DOM\Administrator", path: @"C:\Users\Administrator", lastUse: old),
+            FakeProfiles.Profile("S-1-5-21-1-2-3-7", account: "", path: @"C:\Users\defaultuser0", lastUse: old),
             FakeProfiles.Profile("S-1-5-18", account: "SYSTEM", path: @"C:\Windows\system32\config\systemprofile", lastUse: old),
         ],
         []);

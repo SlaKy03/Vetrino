@@ -6,6 +6,7 @@ public static partial class TextKeys
     public const string ProfilesPlanTitle = "Profiles.Plan.Title";
     public const string ProfilesReasonCurrent = "Profiles.Reason.Current";
     public const string ProfilesReasonSignedIn = "Profiles.Reason.SignedIn";
+    public const string ProfilesReasonBuiltIn = "Profiles.Reason.BuiltIn";
     public const string ProfilesReasonService = "Profiles.Reason.Service";
     public const string ProfilesReasonTemporary = "Profiles.Reason.Temporary";
     public const string ProfilesReasonOutside = "Profiles.Reason.Outside";
@@ -32,6 +33,7 @@ public static partial class TextKeys
         ProfilesPlanTitle,
         ProfilesReasonCurrent,
         ProfilesReasonSignedIn,
+        ProfilesReasonBuiltIn,
         ProfilesReasonService,
         ProfilesReasonTemporary,
         ProfilesReasonOutside,
