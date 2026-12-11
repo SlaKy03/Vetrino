@@ -452,6 +452,7 @@ public static partial class TextKeys
         .. PrinterKeys(),
         .. ProfileKeys(),
         .. ProfileDeleteKeys(),
+        .. ProfileRepairKeys(),
         .. UpdateKeys(),
     ];
 }

@@ -57,6 +57,17 @@
             <TextBlock x:Name="SelectUnusedText" />
           </StackPanel>
         </Button>
+        <Button x:Name="RepairButton"
+                Style="{StaticResource SecondaryButton}"
+                Margin="0,0,16,6"
+                IsEnabled="False"
+                ToolTip="{loc:Text Profiles.Repair.Hint}"
+                Click="OnRepairClick">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE90F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,1,8,0" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text Profiles.Repair.Selected}" />
+          </StackPanel>
+        </Button>
         <Button x:Name="DeleteButton"
                 Style="{StaticResource SecondaryButton}"
                 Margin="0,0,16,6"

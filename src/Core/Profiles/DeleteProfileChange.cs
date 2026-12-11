@@ -83,11 +83,13 @@ public sealed class DeleteProfileChange : IChange
         return CheckFolder(current.Path);
     }
 
+    private ChangeCheck CheckFolder(string path) => CheckFolder(path, _source.ProfilesDirectory);
+
     // The folder must be a direct child of the profiles folder: never the profiles folder itself, a drive, or a
     // path somewhere else that a damaged registry entry points to.
-    private ChangeCheck CheckFolder(string path)
+    internal static ChangeCheck CheckFolder(string path, string? profilesDirectory)
     {
-        if (_source.ProfilesDirectory is not { Length: > 0 } root)
+        if (profilesDirectory is not { Length: > 0 } root)
         {
             return ChangeCheck.Blocked(Text.Get(TextKeys.ProfilesReasonNoRoot));
         }

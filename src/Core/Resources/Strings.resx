@@ -47,11 +47,13 @@ Commands:
              program's own uninstaller (msiexec for MSI packages) and checks
              that the program is gone. Without --apply it only shows what would
              run. Programs for every user need a console run as administrator.
-  profiles [delete &lt;id&gt;... [--apply]]
+  profiles [delete|repair &lt;id&gt;... [--apply]]
              Windows user profiles with the size of each folder, last use and an
              id. delete removes profiles through Windows (folder and registry
-             entries together, no backup). Without --apply it only shows what
-             would be deleted. Needs a console run as administrator.
+             entries together, no backup). repair restores a profile that Windows
+             replaced with a temporary one (the id ends in .bak); the old entries
+             are saved first. Without --apply it only shows what would change.
+             Needs a console run as administrator.
   startup [disable|enable &lt;id&gt;... [--apply]]
              Programs that start with Windows and scheduled tasks that are not
              part of Windows. disable turns items off and enable turns them back
@@ -2417,13 +2419,43 @@ Commands:
     <value>The profiles could not be deleted: {0}</value>
   </data>
   <data name="Cli.Profiles.MissingId" xml:space="preserve">
-    <value>Say which profile to delete, by the id shown in the list.</value>
+    <value>Say which profile, by the id shown in the list.</value>
   </data>
   <data name="Cli.Profiles.UnknownId" xml:space="preserve">
     <value>No profile with the id {0}. Run "profiles" to see the ids.</value>
   </data>
   <data name="Profiles.Reason.BuiltIn" xml:space="preserve">
     <value>This is an account Windows creates itself (Administrator, Guest, DefaultUser...). It is never deleted.</value>
+  </data>
+  <data name="Safety.Kind.RepairProfile" xml:space="preserve">
+    <value>Repair user profile</value>
+  </data>
+  <data name="Profiles.Repair.PlanTitle" xml:space="preserve">
+    <value>Repair user profiles</value>
+  </data>
+  <data name="Profiles.Reason.NotLeftover" xml:space="preserve">
+    <value>Only the entry that ends in .bak, left when Windows replaced the profile with a temporary one, can be repaired.</value>
+  </data>
+  <data name="Profiles.Reason.NoFolder" xml:space="preserve">
+    <value>The folder of this profile is gone, so there is nothing to restore.</value>
+  </data>
+  <data name="Profiles.Repair.Detail" xml:space="preserve">
+    <value>The profile has its entry back. The old entries were saved in {0}</value>
+  </data>
+  <data name="Profiles.Repair.NotKept" xml:space="preserve">
+    <value>Windows does not show the profile as repaired. The old entries were saved in {0}</value>
+  </data>
+  <data name="Profiles.Repair.Selected" xml:space="preserve">
+    <value>Repair selected</value>
+  </data>
+  <data name="Profiles.Repair.Hint" xml:space="preserve">
+    <value>For a user who gets a temporary profile at sign-in: select the line marked as a temporary profile left by Windows. Sign the user out first. The profile folder is not touched.</value>
+  </data>
+  <data name="Profiles.Repair.Done" xml:space="preserve">
+    <value>Profiles: {0} repaired, {1} skipped, {2} failed.</value>
+  </data>
+  <data name="Cli.Profiles.RepairHint" xml:space="preserve">
+    <value>To repair a profile that Windows replaced with a temporary one, use: profiles repair &lt;id&gt; (the id ends in .bak).</value>
   </data>
   <data name="Dashboard.Battery" xml:space="preserve">
     <value>Battery health</value>

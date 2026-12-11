@@ -78,9 +78,13 @@ public partial class ProfilesPage : UserControl
         }
     }
 
-    private async void OnDeleteClick(object sender, RoutedEventArgs e)
+    private async void OnDeleteClick(object sender, RoutedEventArgs e) => await RunAsync(repair: false);
+
+    private async void OnRepairClick(object sender, RoutedEventArgs e) => await RunAsync(repair: true);
+
+    private async Task RunAsync(bool repair)
     {
-        var chosen = SelectedProfiles();
+        var chosen = repair ? SelectedLeftovers() : SelectedProfiles();
         if (_busy || chosen.Count == 0)
         {
             return;
@@ -96,7 +100,7 @@ public partial class ProfilesPage : UserControl
         var mode = _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply;
         using var running = RunningChange.Begin();
         SetBusy(true);
-        StatusText.Text = Text.Format(mode == ExecutionMode.Simulate ? TextKeys.RepairsSimulating : TextKeys.RepairsRunning, Text.Get(TextKeys.ProfilesPlanTitle));
+        StatusText.Text = Text.Format(mode == ExecutionMode.Simulate ? TextKeys.RepairsSimulating : TextKeys.RepairsRunning, Text.Get(repair ? TextKeys.ProfilesRepairPlanTitle : TextKeys.ProfilesPlanTitle));
 
         try
         {
@@ -105,7 +109,8 @@ public partial class ProfilesPage : UserControl
             {
                 var safety = SafetyServices.CreateDefault();
                 var planner = ProfilePlanner.CreateDefault();
-                var run = safety.CreateRunner(new WindowConfirmationPrompt(owner)).Run(planner.PlanDelete(chosen), mode);
+                var plan = repair ? planner.PlanRepair(chosen, safety.Backups) : planner.PlanDelete(chosen);
+                var run = safety.CreateRunner(new WindowConfirmationPrompt(owner)).Run(plan, mode);
                 return (run, planner.Read());
             });
 
@@ -115,7 +120,7 @@ public partial class ProfilesPage : UserControl
             }
 
             ShowList(list);
-            StatusText.Text = Summary(report);
+            StatusText.Text = Summary(report, repair);
         }
         catch (Exception ex)
         {
@@ -127,11 +132,11 @@ public partial class ProfilesPage : UserControl
         }
     }
 
-    private static string Summary(RunReport report) =>
+    private static string Summary(RunReport report, bool repair) =>
         report.WasCancelled ? Text.Get(TextKeys.ProfilesDeleteCancelled)
         : report.Mode == ExecutionMode.Simulate ? Text.Get(TextKeys.ProfilesDeleteSimulated)
         : Text.Format(
-            TextKeys.ProfilesDeleteDone,
+            repair ? TextKeys.ProfilesRepairDone : TextKeys.ProfilesDeleteDone,
             report.Count(ChangeOutcome.Applied),
             report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound),
             report.Count(ChangeOutcome.Failed));
@@ -223,13 +228,19 @@ public partial class ProfilesPage : UserControl
             ? []
             : [.. _grid.SelectedItems.OfType<ProfileRow>().Select(r => r.Profile).Where(p => !p.IsCurrent && !p.IsSignedIn && !p.IsLeftover && !p.IsBuiltIn)];
 
+    // The leftover entries Windows made when it replaced a profile with a temporary one: these can be repaired.
+    private List<UserProfile> SelectedLeftovers() =>
+        _grid is null ? [] : [.. _grid.SelectedItems.OfType<ProfileRow>().Select(r => r.Profile).Where(p => p.IsLeftover)];
+
     private void UpdateSelection()
     {
         var chosen = SelectedProfiles();
         DeleteButton.IsEnabled = !_busy && chosen.Count > 0;
+        RepairButton.IsEnabled = !_busy && SelectedLeftovers().Count > 0;
         SelectUnusedButton.IsEnabled = !_busy && _grid is not null;
         SelectionText.Text = !_loaded || _grid is null ? string.Empty
-            : chosen.Count == 0 ? Text.Get(TextKeys.ProfilesSelectOne)
+            : chosen.Count == 0 && SelectedLeftovers().Count == 0 ? Text.Get(TextKeys.ProfilesSelectOne)
+            : chosen.Count == 0 ? string.Empty
             : Text.Format(TextKeys.ProfilesSelectedCount, chosen.Count, ByteSize.Format(chosen.Sum(p => p.SizeBytes ?? 0)));
         ToolTipService.SetToolTip(DeleteButton, chosen.Count > 0 ? Text.Get(TextKeys.ProfilesDeleteWarning) : null);
     }

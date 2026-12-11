@@ -37,6 +37,9 @@ public enum ChangeKind
     /// <summary>Deletes a user profile through Windows: its folder and its registry entries, with no backup.</summary>
     DeleteProfile,
 
+    /// <summary>Puts a profile back that Windows replaced with a temporary one: the registry entries are saved first.</summary>
+    RepairProfile,
+
     /// <summary>Removes the documents waiting in the queue of one printer, through the print spooler.</summary>
     PurgePrintQueue,
 }
