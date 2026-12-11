@@ -141,7 +141,8 @@ public sealed class RepairProfileChangeTests : IDisposable
     [Fact]
     public void Apply_FailsWhenTheStateIsNotKept()
     {
-        var keys = TypicalKeys();
+        // The entry Windows left has a State that is not 0, and the reset does not stick.
+        var keys = new FakeProfileKeys().Add(Sid + ".bak", _folder, state: 0x104);
         keys.IgnoreReset = true;
 
         Assert.Throws<InvalidOperationException>(() => Change(Source(), keys).Apply());
