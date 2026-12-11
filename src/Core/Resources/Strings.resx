@@ -706,6 +706,12 @@ Commands:
   <data name="Report.Status.Warning" xml:space="preserve">
     <value>Needs attention</value>
   </data>
+  <data name="Printers.State.NotResponding" xml:space="preserve">
+    <value>Not responding</value>
+  </data>
+  <data name="Printers.Reason.NotResponding" xml:space="preserve">
+    <value>The printer did not answer in time, so its queue could not be read. Check that its print server is on, then read the printers again.</value>
+  </data>
   <data name="Theme.Label" xml:space="preserve">
     <value>Theme</value>
   </data>

@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restarting the print spooler, the Windows Update reset and the cleanup of update downloads start again the services that depend on the ones they stop. Windows stops those together with the service, and starting the service alone left them off until the next restart of the PC (a print accounting service that depends on the spooler, for example). Only the ones that were running are started.
 - A plan that stops services starts them again even when the run is cut short because the activity log cannot be written (a full disk). Before, the Windows Update services or the print spooler could be left stopped.
 - Windows Update reset: when a service cannot be stopped, the folders are not renamed and the other services are not stopped; the services are still started again.
+- Printers: the page no longer hangs when a shared printer's print server is down. The list is read from the PC's own printer list first, then each printer is asked on its own with a limit of 5 seconds; a printer that does not answer stays in the list as "Not responding", and its queue is not cleared blindly. A list that changes while it is read (a document arrives) is read again instead of being reported as unreadable.
 
 ## [0.2.0] - 2026-12-11
 

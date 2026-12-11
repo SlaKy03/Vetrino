@@ -52,6 +52,12 @@ public sealed class PurgeQueueChange : IIrreversibleChange
             return ChangeCheck.NotFound(Text.Format(TextKeys.PrintersNotFound, Target));
         }
 
+        // Its queue could not be read, so whether documents wait in it is not known: nothing is cleared blindly.
+        if (printer.State == PrinterState.NotResponding)
+        {
+            return ChangeCheck.Blocked(Text.Get(TextKeys.PrintersReasonNotResponding));
+        }
+
         return printer.Jobs.Count == 0
             ? ChangeCheck.NotFound(Text.Get(TextKeys.PrintersQueueEmpty))
             : ChangeCheck.Ready;

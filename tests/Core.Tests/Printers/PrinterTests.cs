@@ -250,4 +250,23 @@ public sealed class PrinterTests : IDisposable
         Assert.NotNull(printers);
         Assert.All(printers, p => Assert.False(string.IsNullOrWhiteSpace(p.Name)));
     }
+
+    [Fact]
+    public void ClearQueues_APrinterThatDidNotAnswerIsNotClearedBlindly()
+    {
+        _printing.Printers = [new("Branch office", string.Empty, string.Empty, false, PrinterState.NotResponding, [])];
+
+        var report = Run(Planner().ClearQueues(["Branch office"]), ExecutionMode.Apply);
+
+        var result = Assert.Single(report.Results);
+        Assert.Equal(ChangeOutcome.Blocked, result.Outcome);
+        Assert.Contains("did not answer in time", result.Detail, StringComparison.Ordinal);
+        Assert.Empty(_printing.Purged);
+    }
+
+    [Fact]
+    public void State_NotRespondingHasItsOwnWords()
+    {
+        Assert.Equal("Not responding", PrinterText.State(PrinterState.NotResponding));
+    }
 }

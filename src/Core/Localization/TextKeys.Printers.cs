@@ -24,6 +24,7 @@ public static partial class TextKeys
     public const string PrintersStatePaused = "Printers.State.Paused";
     public const string PrintersStateOffline = "Printers.State.Offline";
     public const string PrintersStateAttention = "Printers.State.Attention";
+    public const string PrintersStateNotResponding = "Printers.State.NotResponding";
     public const string PrintersSpoolerTitle = "Printers.Spooler.Title";
     public const string PrintersSpoolerText = "Printers.Spooler.Text";
     public const string PrintersSpoolerRunning = "Printers.Spooler.Running";
@@ -46,6 +47,7 @@ public static partial class TextKeys
     public const string PrintersFailed = "Printers.Failed";
     public const string PrintersNotFound = "Printers.NotFound";
     public const string PrintersQueueEmpty = "Printers.QueueEmpty";
+    public const string PrintersReasonNotResponding = "Printers.Reason.NotResponding";
     public const string PrintersPurgeRefused = "Printers.PurgeRefused";
     public const string PrintersDetailPurged = "Printers.Detail.Purged";
     public const string PrintersNothingToClear = "Printers.NothingToClear";
@@ -78,6 +80,7 @@ public static partial class TextKeys
         PrintersStatePaused,
         PrintersStateOffline,
         PrintersStateAttention,
+        PrintersStateNotResponding,
         PrintersSpoolerTitle,
         PrintersSpoolerText,
         PrintersSpoolerRunning,
@@ -100,6 +103,7 @@ public static partial class TextKeys
         PrintersFailed,
         PrintersNotFound,
         PrintersQueueEmpty,
+        PrintersReasonNotResponding,
         PrintersPurgeRefused,
         PrintersDetailPurged,
         PrintersNothingToClear,
