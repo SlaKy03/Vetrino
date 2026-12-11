@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -63,6 +64,18 @@ internal static class Program
 
             window.OverviewNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"overview-{themeName}.png"));
+
+            // The Network card, with the virtual adapters folded and then opened.
+            var folded = ScrollToNetwork(window);
+            Save(window, Path.Combine(outputFolder, $"overview-network-{themeName}.png"));
+            if (folded is not null)
+            {
+                folded.IsExpanded = true;
+                Save(window, Path.Combine(outputFolder, $"overview-network-virtual-{themeName}.png"));
+                folded.IsExpanded = false;
+            }
+
+            window.OverviewView.Result.ResultsState.ScrollToHome();
 
             window.EventsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"events-{themeName}.png"));
@@ -135,6 +148,36 @@ internal static class Program
 
         window.OverviewView.ShowOverview(SampleData.Overview());
         window.OverviewView.SaveButton.IsEnabled = true;
+    }
+
+    // Scrolls the overview so the Network card is at the top; returns its folded group of virtual adapters.
+    private static Expander? ScrollToNetwork(MainWindow window)
+    {
+        var scroll = window.OverviewView.Result.ResultsState;
+        window.UpdateLayout();
+
+        var cardTitle = Application.Current.FindResource("CardTitle");
+        var title = Descendants(window.OverviewView)
+            .OfType<TextBlock>()
+            .First(t => ReferenceEquals(t.Style, cardTitle) && t.Text == Text.Get(TextKeys.OverviewNetwork));
+        var top = title.TransformToAncestor((Visual)scroll.Content).Transform(new Point(0, 0)).Y;
+        scroll.ScrollToVerticalOffset(Math.Max(0, top - 40));
+        window.UpdateLayout();
+
+        return (title.Parent as Panel)?.Children.OfType<Expander>().FirstOrDefault();
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            yield return child;
+            foreach (var inner in Descendants(child))
+            {
+                yield return inner;
+            }
+        }
     }
 
     private static void FillEvents(MainWindow window)
