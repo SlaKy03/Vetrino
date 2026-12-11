@@ -20,9 +20,10 @@ public sealed class WindowsPrintSystem : IPrintSystem
 
     private static readonly int P = IntPtr.Size;
 
-    // PRINTER_INFO_2: 13 pointers, then 8 DWORDs (Attributes, Priority, DefaultPriority, StartTime, UntilTime, Status, cJobs, AveragePPM).
-    private static int PrinterInfoSize => 13 * P + 32;
+    // PRINTER_INFO_4: printer name, server name, Attributes; padded to the pointer size.
+    private static int NameInfoSize => (2 * P + 4 + P - 1) / P * P;
 
+    // PRINTER_INFO_2: 13 pointers, then 8 DWORDs (Attributes, Priority, DefaultPriority, StartTime, UntilTime, Status, cJobs, AveragePPM).
     private static int PrinterStatusOffset => 13 * P + 20;
 
     private static int PrinterJobCountOffset => 13 * P + 24;
@@ -33,48 +34,104 @@ public sealed class WindowsPrintSystem : IPrintSystem
 
     private static int JobTotalPagesOffset => 7 * P + 12;
 
+    /// <summary>How long one printer may take to answer; a print server that is down can keep Windows waiting for minutes.</summary>
+    internal static readonly TimeSpan PrinterLimit = TimeSpan.FromSeconds(5);
+
     public IReadOnlyList<PrinterInfo>? ListPrinters()
     {
-        var buffer = Enumerate(
+        // Level 4 is answered from the PC's own list: unlike level 2 it never asks a print server.
+        var buffer = SpoolerBuffer.Read(
             (IntPtr memory, uint size, out uint needed, out uint returned) =>
-                EnumPrintersW(EnumLocal | EnumConnections, null, 2, memory, size, out needed, out returned),
+                EnumPrintersW(EnumLocal | EnumConnections, null, 4, memory, size, out needed, out returned),
             out var count);
         if (buffer == IntPtr.Zero)
         {
             return count == 0 ? [] : null;
         }
 
+        var names = new List<string>(count);
         try
         {
-            var defaultName = DefaultPrinterName();
-            var printers = new List<PrinterInfo>(count);
             for (var i = 0; i < count; i++)
             {
-                var record = buffer + (i * PrinterInfoSize);
-                var name = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, P)) ?? string.Empty;
-                var port = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, 3 * P)) ?? string.Empty;
-                var driver = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, 4 * P)) ?? string.Empty;
-                var status = unchecked((uint)Marshal.ReadInt32(record, PrinterStatusOffset));
-                var jobCount = Marshal.ReadInt32(record, PrinterJobCountOffset);
-                if (name.Length == 0)
+                var name = Marshal.PtrToStringUni(Marshal.ReadIntPtr(buffer + (i * NameInfoSize), 0)) ?? string.Empty;
+                if (name.Length > 0)
                 {
-                    continue;
+                    names.Add(name);
                 }
-
-                printers.Add(new PrinterInfo(
-                    name,
-                    driver,
-                    port,
-                    string.Equals(name, defaultName, StringComparison.OrdinalIgnoreCase),
-                    PrinterStates.FromFlags(status),
-                    jobCount > 0 ? ReadJobs(name) : []));
             }
-
-            return [.. printers.OrderByDescending(p => p.IsDefault).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
         }
         finally
         {
             Marshal.FreeHGlobal(buffer);
+        }
+
+        var defaultName = DefaultPrinterName();
+
+        // Each printer is read on its own, all at once, so one server that does not answer delays nobody else.
+        var reads = names.Select(name => Task.Run(() => ReadPrinter(name, defaultName))).ToArray();
+        var printers = new List<PrinterInfo>(names.Count);
+        for (var i = 0; i < names.Count; i++)
+        {
+            var read = reads[i];
+            var printer = read.Wait(PrinterLimit) ? read.Result : null;
+            printers.Add(printer ?? NotAnswering(names[i], defaultName));
+        }
+
+        return [.. printers.OrderByDescending(p => p.IsDefault).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
+    }
+
+    // The printer stays in the list, so it can still be recognized, with what is known without asking it.
+    private static PrinterInfo NotAnswering(string name, string? defaultName) =>
+        new(name, string.Empty, string.Empty, IsDefault(name, defaultName), PrinterState.NotResponding, []);
+
+    private static bool IsDefault(string name, string? defaultName) =>
+        string.Equals(name, defaultName, StringComparison.OrdinalIgnoreCase);
+
+    // Null when the printer cannot be opened or read: it is shown as not answering.
+    private static PrinterInfo? ReadPrinter(string name, string? defaultName)
+    {
+        if (!OpenPrinterW(name, out var handle, IntPtr.Zero))
+        {
+            return null;
+        }
+
+        try
+        {
+            var record = SpoolerBuffer.Read(
+                (IntPtr memory, uint size, out uint needed, out uint returned) =>
+                {
+                    returned = 1;
+                    return GetPrinterW(handle, 2, memory, size, out needed);
+                },
+                out var count);
+            if (record == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            try
+            {
+                var port = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, 3 * P)) ?? string.Empty;
+                var driver = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, 4 * P)) ?? string.Empty;
+                var status = unchecked((uint)Marshal.ReadInt32(record, PrinterStatusOffset));
+                var jobCount = Marshal.ReadInt32(record, PrinterJobCountOffset);
+                return new PrinterInfo(
+                    name,
+                    driver,
+                    port,
+                    IsDefault(name, defaultName),
+                    PrinterStates.FromFlags(status),
+                    jobCount > 0 ? ReadJobs(handle) : []);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(record);
+            }
+        }
+        finally
+        {
+            ClosePrinter(handle);
         }
     }
 
@@ -114,77 +171,36 @@ public sealed class WindowsPrintSystem : IPrintSystem
         }
     }
 
-    private static List<PrintJobInfo> ReadJobs(string printerName)
+    private static List<PrintJobInfo> ReadJobs(IntPtr handle)
     {
         var jobs = new List<PrintJobInfo>();
-        if (!OpenPrinterW(printerName, out var handle, IntPtr.Zero))
+        var buffer = SpoolerBuffer.Read(
+            (IntPtr memory, uint size, out uint needed, out uint returned) =>
+                EnumJobsW(handle, 0, uint.MaxValue, 1, memory, size, out needed, out returned),
+            out var count);
+        if (buffer == IntPtr.Zero)
         {
             return jobs;
         }
 
         try
         {
-            var buffer = Enumerate(
-                (IntPtr memory, uint size, out uint needed, out uint returned) =>
-                    EnumJobsW(handle, 0, uint.MaxValue, 1, memory, size, out needed, out returned),
-                out var count);
-            if (buffer == IntPtr.Zero)
+            for (var i = 0; i < count; i++)
             {
-                return jobs;
-            }
-
-            try
-            {
-                for (var i = 0; i < count; i++)
-                {
-                    var record = buffer + (i * JobInfoSize);
-                    var id = Marshal.ReadInt32(record, 0);
-                    var user = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, P + (2 * P))) ?? string.Empty;
-                    var document = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, P + (3 * P))) ?? string.Empty;
-                    var pages = Marshal.ReadInt32(record, JobTotalPagesOffset);
-                    jobs.Add(new PrintJobInfo(id, document, user, pages));
-                }
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(buffer);
+                var record = buffer + (i * JobInfoSize);
+                var id = Marshal.ReadInt32(record, 0);
+                var user = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, P + (2 * P))) ?? string.Empty;
+                var document = Marshal.PtrToStringUni(Marshal.ReadIntPtr(record, P + (3 * P))) ?? string.Empty;
+                var pages = Marshal.ReadInt32(record, JobTotalPagesOffset);
+                jobs.Add(new PrintJobInfo(id, document, user, pages));
             }
         }
         finally
         {
-            ClosePrinter(handle);
+            Marshal.FreeHGlobal(buffer);
         }
 
         return jobs;
-    }
-
-    private delegate bool EnumCall(IntPtr memory, uint size, out uint needed, out uint returned);
-
-    // The usual two calls: the first says how much room the answer needs, the second fills it.
-    // Returns zero (and a count of zero) when there is nothing, and zero with a count of -1 when Windows cannot answer.
-    private static IntPtr Enumerate(EnumCall call, out int count)
-    {
-        count = -1;
-        if (call(IntPtr.Zero, 0, out var needed, out var returned))
-        {
-            count = 0;
-            return IntPtr.Zero;
-        }
-
-        if (Marshal.GetLastWin32Error() != ErrorInsufficientBuffer || needed == 0)
-        {
-            return IntPtr.Zero;
-        }
-
-        var memory = Marshal.AllocHGlobal((int)needed);
-        if (!call(memory, needed, out _, out returned))
-        {
-            Marshal.FreeHGlobal(memory);
-            return IntPtr.Zero;
-        }
-
-        count = (int)returned;
-        return memory;
     }
 
     private static string? DefaultPrinterName()
@@ -202,6 +218,9 @@ public sealed class WindowsPrintSystem : IPrintSystem
 
     [DllImport("winspool.drv", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
     private static extern bool EnumPrintersW(uint flags, string? name, uint level, IntPtr printerEnum, uint size, out uint needed, out uint returned);
+
+    [DllImport("winspool.drv", ExactSpelling = true, SetLastError = true)]
+    private static extern bool GetPrinterW(IntPtr printer, uint level, IntPtr info, uint size, out uint needed);
 
     [DllImport("winspool.drv", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
     private static extern bool EnumJobsW(IntPtr printer, uint firstJob, uint jobCount, uint level, IntPtr jobs, uint size, out uint needed, out uint returned);
