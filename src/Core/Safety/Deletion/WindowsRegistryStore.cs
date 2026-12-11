@@ -41,13 +41,17 @@ public sealed class WindowsRegistryStore : IRegistryStore
         }
 
         using var process = Process.Start(start) ?? throw new InvalidOperationException("reg.exe did not start.");
+        // Both outputs are read in the background: a synchronous read would wait for the end of the program and the
+        // limit below would never be reached.
         var errorTask = process.StandardError.ReadToEndAsync();
-        _ = process.StandardOutput.ReadToEnd();
+        var outputTask = process.StandardOutput.ReadToEndAsync();
         if (!process.WaitForExit(ExportTimeout))
         {
-            process.Kill();
+            process.Kill(entireProcessTree: true);
             throw new TimeoutException($"reg.exe export of {key} did not finish.");
         }
+
+        _ = outputTask.GetAwaiter().GetResult();
 
         var error = errorTask.GetAwaiter().GetResult().Trim();
         if (process.ExitCode != 0 || !File.Exists(regFile) || new FileInfo(regFile).Length == 0)

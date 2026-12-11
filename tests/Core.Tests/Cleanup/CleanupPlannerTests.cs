@@ -256,6 +256,18 @@ public sealed class CleanupPlannerTests : IDisposable
     }
 
     [Fact]
+    public void DeleteCacheItem_AFolderWithTheCacheNameOutsideWindows_IsNotTheCache()
+    {
+        var lookalike = _temp.Combine("UserTemp", "SoftwareDistribution", "Download");
+        var file = _temp.CreateFile(@"UserTemp\SoftwareDistribution\Download\keep.cab");
+
+        var check = _safety.Deleter.DeleteCacheItem(file, lookalike).Check();
+
+        Assert.Equal(ChangeOutcome.Blocked, check.SkipOutcome);
+        Assert.True(File.Exists(file));
+    }
+
+    [Fact]
     public void Plan_FollowsTheCatalogOrder()
     {
         OldFile(@"UserTemp\old.tmp");
