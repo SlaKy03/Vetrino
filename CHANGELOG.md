@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A plan that stops services starts them again even when the run is cut short because the activity log cannot be written (a full disk). Before, the Windows Update services or the print spooler could be left stopped.
 - Windows Update reset: when a service cannot be stopped, the folders are not renamed and the other services are not stopped; the services are still started again.
 - Repairs: a repair that runs a Windows tool can now be stopped. While System File Checker, DISM or a network command runs, a "Stop" button sits next to its output; after a confirmation the tool is ended together with what it started, the steps after it are not started, and the result and the log say so. A tool that never ends is ended on its own: after 5 minutes for the quick ones (`ipconfig`, `netsh`), after 4 hours for System File Checker and DISM. In the console, Ctrl+C does the same instead of leaving the tool running alone, and a tool still running when Windows shuts down is ended with Vetrino.
+- Deletion: Vetrino started from the root of a drive (a USB stick, `C:\`) no longer treats the whole drive as its own folder, which made it refuse every deletion there; only its own file is protected.
+- Deletion also protects the shared .NET runtime, `Common Files\microsoft shared` and `Common Files\System`, the installer cache in `ProgramData\Package Cache`, and the folders of a Windows upgrade (`$Windows.~BT`, `$Windows.~WS`, `Windows.old`).
+- Printers: clearing the queue of a printer shared by a print server (`\\server\printer`) now warns, before the confirmation, that the documents of the other users waiting in that queue are removed too.
 
 ## [0.2.0] - 2026-12-11
 
