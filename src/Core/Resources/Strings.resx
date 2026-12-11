@@ -1576,6 +1576,14 @@ Vetrino stays open. If a change was running, check its outcome on the Activity p
   <data name="Status.Ready" xml:space="preserve">
     <value>Ready</value>
   </data>
+  <data name="Status.OtherUser" xml:space="preserve">
+    <value>Running as {0}, signed in: {1}</value>
+    <comment>{0} = account Vetrino runs as, {1} = account signed in to Windows</comment>
+  </data>
+  <data name="Status.OtherUserTip" xml:space="preserve">
+    <value>Vetrino runs as {0}, not as {1} who is signed in. The Temp folder, the startup items for one user, the programs for one user, the Recycle Bin and Vetrino's activity log and backups are those of {0}. The parts for every user of the PC are not affected.</value>
+    <comment>{0} = account Vetrino runs as, {1} = account signed in to Windows</comment>
+  </data>
   <data name="Status.Simulating" xml:space="preserve">
     <value>Simulation is on: nothing will be changed</value>
   </data>

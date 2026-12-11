@@ -255,6 +255,14 @@
   <!-- Status bar -->
   <Border Grid.Row="2" Background="{DynamicResource SidebarBrush}" Padding="16,4">
     <DockPanel>
+      <!-- Only when Vetrino runs as another account than the one signed in (an administrator typed in at the prompt) -->
+      <TextBlock x:Name="OtherUserText"
+                 DockPanel.Dock="Right"
+                 FontSize="12"
+                 VerticalAlignment="Center"
+                 Margin="16,0,0,0"
+                 Foreground="{DynamicResource WarningBrush}"
+                 Visibility="Collapsed" />
       <TextBlock x:Name="StatusBarText"
                  Text="{loc:Text Status.Ready}"
                  FontSize="12"

@@ -148,6 +148,11 @@ internal static class Program
             window.SimulationSwitch.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"title-bar-simulation-{themeName}.png"));
             window.SimulationSwitch.IsChecked = false;
+
+            // The status bar when an administrator account runs Vetrino for the person signed in.
+            window.ShowOtherUser(new Vetrino.Core.Settings.SessionUsers(@"CONTOSO\helpdesk-admin", @"CONTOSO\anna"));
+            Save(window, Path.Combine(outputFolder, $"status-other-user-{themeName}.png"));
+            window.ShowOtherUser(new Vetrino.Core.Settings.SessionUsers("anna", "anna"));
         }
 
         IconSheet.Save(Path.Combine(outputFolder, "icon-sheet.png"));

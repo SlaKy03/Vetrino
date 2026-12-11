@@ -57,6 +57,8 @@ public static partial class TextKeys
     public const string WindowVersion = "Window.Version";
     public const string WindowPreRelease = "Window.PreRelease";
     public const string StatusReady = "Status.Ready";
+    public const string StatusOtherUser = "Status.OtherUser";
+    public const string StatusOtherUserTip = "Status.OtherUserTip";
     public const string StatusSimulating = "Status.Simulating";
 
     private static string[] LayoutKeys() =>
@@ -86,6 +88,8 @@ public static partial class TextKeys
         WindowVersion,
         WindowPreRelease,
         StatusReady,
+        StatusOtherUser,
+        StatusOtherUserTip,
         StatusSimulating,
         DashboardComputer,
         DashboardWindows,

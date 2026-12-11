@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Vetrino.App.Theming;
@@ -35,6 +36,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         Title = Text.Format(TextKeys.MainWindowTitle, AppInfo.Version);
         ShowVersion();
+        ShowOtherUser(SessionUsers.FromSystem());
         OverviewView.Attach(_session);
         OverviewView.QuickActionRequested += OnQuickActionRequested;
         EventsView.Attach(_session);
@@ -60,6 +62,22 @@ public partial class MainWindow : Window
     }
 
     private bool _launchApplied;
+
+    // Said once in the status bar, with the details in the tooltip: per-user parts are those of the account Vetrino runs as.
+    internal void ShowOtherUser(SessionUsers users)
+    {
+        if (!users.IsOtherUser)
+        {
+            OtherUserText.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        OtherUserText.Text = Text.Format(TextKeys.StatusOtherUser, users.ProcessUser, users.SessionUser!);
+        var tip = Text.Format(TextKeys.StatusOtherUserTip, users.ProcessUser, users.SessionUser!);
+        OtherUserText.ToolTip = tip;
+        AutomationProperties.SetHelpText(OtherUserText, tip);
+        OtherUserText.Visibility = Visibility.Visible;
+    }
 
     // After "Restart as administrator" the new window opens as the old one was: same switch, same page.
     private void ApplyLaunchOptions(LaunchOptions options)
