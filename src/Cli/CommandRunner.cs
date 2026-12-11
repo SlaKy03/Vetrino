@@ -8,6 +8,7 @@ using Vetrino.Core.Programs;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
 using Vetrino.Core.Startup;
+using Vetrino.Core.Updates;
 
 namespace Vetrino.Cli;
 
@@ -34,6 +35,7 @@ internal static class CommandRunner
         Func<StartupPlanner>? startupPlanner = null,
         Func<ProgramPlanner>? programPlanner = null,
         Func<SafetyServices, CleanupPlanner>? cleanupPlanner = null,
+        Func<IUpdateSource>? updateSource = null,
         Func<ProfileReader>? profileReader = null)
     {
         var command = args.Count == 0 ? "help" : args[0].ToLowerInvariant();
@@ -108,6 +110,9 @@ internal static class CommandRunner
 
             case "events":
                 return EventsCommand.Run([.. args.Skip(1)], output, error, eventSource ?? (() => EventSources.CreateDefault()));
+
+            case "updates":
+                return UpdatesCommand.Run([.. args.Skip(1)], output, error, updateSource ?? (() => UpdateSources.CreateDefault()));
 
             default:
                 error.WriteLine(Text.Format(TextKeys.CliUnknownCommand, args[0]));

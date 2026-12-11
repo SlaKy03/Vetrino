@@ -72,6 +72,21 @@ internal static class SampleData
     ],
     []);
 
+    /// <summary>Windows Update as a typical PC shows it: two updates waiting, one failed install with a known code.</summary>
+    public static Vetrino.Core.Updates.UpdateSnapshot Updates() => new(
+    [
+        new("2026-11 Cumulative Update for Windows 11 Version 24H2 for x64-based Systems (KB5099001)", ["5099001"], 640L * 1024 * 1024, "Security Updates", false, true),
+        new("Contoso Audio - Sound, media and game controllers driver update", [], 12L * 1024 * 1024, "Drivers", true, false),
+    ],
+    null,
+    [
+        new(new DateTimeOffset(2026, 12, 3, 9, 15, 0, TimeSpan.Zero), "2026-11 Cumulative Update for Windows 11 Version 24H2 (KB5099001)", Vetrino.Core.Updates.UpdateOperation.Install, Vetrino.Core.Updates.UpdateResult.Failed, unchecked((int)0x80070422)),
+        new(new DateTimeOffset(2026, 11, 12, 18, 40, 0, TimeSpan.Zero), "2026-10 Cumulative Update for Windows 11 Version 24H2 (KB5098000)", Vetrino.Core.Updates.UpdateOperation.Install, Vetrino.Core.Updates.UpdateResult.Succeeded, 0),
+        new(new DateTimeOffset(2026, 10, 14, 7, 5, 0, TimeSpan.Zero), "Windows Malicious Software Removal Tool x64 (KB890830)", Vetrino.Core.Updates.UpdateOperation.Install, Vetrino.Core.Updates.UpdateResult.Succeeded, 0),
+    ],
+    null,
+    false);
+
     /// <summary>A finished network reset and a simulated cleanup, as the repairs page would show them.</summary>
     public static IReadOnlyList<RunReport> Repairs() =>
     [

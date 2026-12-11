@@ -165,7 +165,7 @@ public partial class MainWindow : Window
         StatusBarText.Text = Text.Get(_session.Simulation ? TextKeys.StatusSimulating : TextKeys.StatusReady);
     }
 
-    // Ctrl+1..7 open the pages in menu order, F5 reads the open page again.
+    // Ctrl+1..7 open the pages in menu order, Ctrl+8 Windows Update, F5 reads the open page again.
     private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         var ctrl = Keyboard.Modifiers == ModifierKeys.Control;
@@ -181,6 +181,7 @@ public partial class MainWindow : Window
                 Key.D5 => StartupNav,
                 Key.D6 => ProgramsNav,
                 Key.D7 => ActivityNav,
+                Key.D8 => UpdatesNav,
                 _ => null,
             };
         }
@@ -202,6 +203,7 @@ public partial class MainWindow : Window
             else if (ProgramsNav.IsChecked == true) { await ProgramsView.ReadAsync(); }
             else if (ProfilesNav.IsChecked == true) { await ProfilesView.ReadAsync(); }
             else if (ActivityNav.IsChecked == true) { await ActivityView.RefreshAsync(); }
+            else if (UpdatesNav.IsChecked == true) { await UpdatesView.CheckAsync(); }
         }
     }
 
@@ -254,7 +256,7 @@ public partial class MainWindow : Window
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
         // Checked also fires while the window is being built, before every page exists.
-        if (OverviewView is null || EventsView is null || RepairsView is null || CleanupView is null || StartupView is null || ProgramsView is null || ProfilesView is null || ActivityView is null)
+        if (OverviewView is null || EventsView is null || RepairsView is null || CleanupView is null || StartupView is null || ProgramsView is null || ProfilesView is null || UpdatesView is null || ActivityView is null)
         {
             return;
         }
@@ -267,5 +269,6 @@ public partial class MainWindow : Window
         ProgramsView.Visibility = ProgramsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ProfilesView.Visibility = ProfilesNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ActivityView.Visibility = ActivityNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        UpdatesView.Visibility = UpdatesNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 }

@@ -54,6 +54,7 @@ internal static class Program
         window.ProgramsView.ShowList(SampleData.Programs());
         window.ProfilesView.ShowList(SampleData.Profiles());
         FillActivity(window);
+        window.UpdatesView.ShowSnapshot(SampleData.Updates());
 
         foreach (var (theme, themeName) in new[] { (ThemeChoice.Light, "light"), (ThemeChoice.Dark, "dark") })
         {
@@ -89,6 +90,9 @@ internal static class Program
 
             window.ProfilesNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"profiles-{themeName}.png"));
+
+            window.UpdatesNav.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"updates-{themeName}.png"));
 
             window.ActivityNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"activity-{themeName}.png"));

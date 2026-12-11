@@ -151,6 +151,17 @@ the removal is done by the program's own uninstaller, as "Installed apps" does.
 Known limits: when the uninstaller is started elevated by Windows itself and Vetrino is not, the job
 cannot follow it, so only the first process is waited for.
 
+### Windows Update
+
+A read-only page (`src/Core/Updates`, `updates` command). `WindowsUpdateSource` talks to the Windows Update Agent
+(`Microsoft.Update.Session`, the interface Microsoft documents for this) through the same late-bound COM helper as the
+Task Scheduler code, and uses only read members: search for updates that are not installed and not hidden, query the
+history, ask whether a restart is pending. Nothing is downloaded, installed, hidden or changed, and no other program is
+started, so it needs no simulation, confirmation or log. `UpdateCollector` reads each part on its own, so a search that
+fails (no network, a blocked service) still shows the history. `UpdateErrors` explains only the error codes that
+Microsoft documents (Windows Update error codes reference); an unknown code is shown as it is. Installing or hiding
+updates is not offered: it would need the safety layer and is left for a later, separate decision.
+
 ## What Vetrino must never do
 
 - Change the system without explicit confirmation and without first showing the

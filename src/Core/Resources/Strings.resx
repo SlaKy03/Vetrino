@@ -63,6 +63,10 @@ Commands:
              Read the Windows event logs and explain blue screens, unexpected
              shutdowns, disk, driver and hardware errors. Default: last 30 days.
              Read-only: nothing is changed.
+  updates [--history &lt;n&gt;]
+             Show the updates Windows Update has found and its recent history,
+             with the meaning of known error codes. Read-only: nothing is
+             downloaded or installed.
   version    Show the version
   help       Show this help</value>
   </data>
@@ -2017,5 +2021,175 @@ Commands:
   </data>
   <data name="Cli.Profiles.Header" xml:space="preserve">
     <value>User profiles</value>
+  <data name="Nav.Updates" xml:space="preserve">
+    <value>Windows Update</value>
+  </data>
+  <data name="Updates.Title" xml:space="preserve">
+    <value>Windows Update</value>
+  </data>
+  <data name="Updates.Intro" xml:space="preserve">
+    <value>See which updates are waiting and what Windows Update did before. Vetrino only reads this from Windows: it does not download, install or hide anything.</value>
+  </data>
+  <data name="Updates.Check" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Updates.OpenSettings" xml:space="preserve">
+    <value>Open Windows Update</value>
+  </data>
+  <data name="Updates.Empty" xml:space="preserve">
+    <value>Press "Check for updates" to ask Windows Update what is waiting and to read its history.</value>
+  </data>
+  <data name="Updates.Loading" xml:space="preserve">
+    <value>Asking Windows Update. This can take a minute...</value>
+  </data>
+  <data name="Updates.Failed" xml:space="preserve">
+    <value>Could not read Windows Update: {0}</value>
+  </data>
+  <data name="Updates.Done" xml:space="preserve">
+    <value>Done: {0} waiting, {1} entries in the history.</value>
+  </data>
+  <data name="Updates.OpenFailed" xml:space="preserve">
+    <value>Could not open Windows Update: {0}</value>
+  </data>
+  <data name="Updates.Section.Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="Updates.Section.Pending" xml:space="preserve">
+    <value>Waiting to install</value>
+  </data>
+  <data name="Updates.Section.History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Updates.RestartPending" xml:space="preserve">
+    <value>Restart pending</value>
+  </data>
+  <data name="Updates.YesRestart" xml:space="preserve">
+    <value>Yes, restart to finish an update</value>
+  </data>
+  <data name="Updates.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Updates.Waiting" xml:space="preserve">
+    <value>Updates waiting</value>
+  </data>
+  <data name="Updates.NotChecked" xml:space="preserve">
+    <value>Could not be checked</value>
+  </data>
+  <data name="Updates.LastInstalled" xml:space="preserve">
+    <value>Last successful install</value>
+  </data>
+  <data name="Updates.NothingInstalled" xml:space="preserve">
+    <value>Nothing in the history shown</value>
+  </data>
+  <data name="Updates.Failures" xml:space="preserve">
+    <value>Failed in the history shown</value>
+  </data>
+  <data name="Updates.FailureHint" xml:space="preserve">
+    <value>If updates keep failing, resetting the Windows Update components on the Repairs page is the usual next step.</value>
+  </data>
+  <data name="Updates.NoPending" xml:space="preserve">
+    <value>No updates are waiting.</value>
+  </data>
+  <data name="Updates.NoHistory" xml:space="preserve">
+    <value>Windows Update has no history on this PC.</value>
+  </data>
+  <data name="Updates.NoTitle" xml:space="preserve">
+    <value>(no title)</value>
+  </data>
+  <data name="Updates.Part.Driver" xml:space="preserve">
+    <value>driver</value>
+  </data>
+  <data name="Updates.Part.Restart" xml:space="preserve">
+    <value>restart may be needed</value>
+  </data>
+  <data name="Updates.Op.Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Updates.Op.Uninstall" xml:space="preserve">
+    <value>Removal</value>
+  </data>
+  <data name="Updates.Result.NotStarted" xml:space="preserve">
+    <value>not started</value>
+  </data>
+  <data name="Updates.Result.InProgress" xml:space="preserve">
+    <value>in progress</value>
+  </data>
+  <data name="Updates.Result.Succeeded" xml:space="preserve">
+    <value>succeeded</value>
+  </data>
+  <data name="Updates.Result.WithErrors" xml:space="preserve">
+    <value>finished with errors</value>
+  </data>
+  <data name="Updates.Result.Failed" xml:space="preserve">
+    <value>failed</value>
+  </data>
+  <data name="Updates.Result.Canceled" xml:space="preserve">
+    <value>canceled</value>
+  </data>
+  <data name="Updates.SearchFailed" xml:space="preserve">
+    <value>Could not search for updates: {0}</value>
+  </data>
+  <data name="Updates.HistoryFailed" xml:space="preserve">
+    <value>Could not read the history: {0}</value>
+  </data>
+  <data name="Cli.Updates.InvalidCount" xml:space="preserve">
+    <value>The history count must be a whole number between 1 and 200.</value>
+  </data>
+  <data name="Cli.Updates.Checking" xml:space="preserve">
+    <value>Asking Windows Update. This can take a minute...</value>
+  </data>
+  <data name="Updates.Code.80070020" xml:space="preserve">
+    <value>A file was in use, often because antivirus or backup software was scanning it.</value>
+  </data>
+  <data name="Updates.Code.80070422" xml:space="preserve">
+    <value>The Windows Update service is stopped or disabled.</value>
+  </data>
+  <data name="Updates.Code.80240009" xml:space="preserve">
+    <value>Another update operation was already running.</value>
+  </data>
+  <data name="Updates.Code.80240016" xml:space="preserve">
+    <value>Another installation was running or a restart was waiting to finish an earlier one.</value>
+  </data>
+  <data name="Updates.Code.8024001F" xml:space="preserve">
+    <value>The network connection was not available.</value>
+  </data>
+  <data name="Updates.Code.80240021" xml:space="preserve">
+    <value>The operation took too long and timed out.</value>
+  </data>
+  <data name="Updates.Code.80240022" xml:space="preserve">
+    <value>The operation failed for every update.</value>
+  </data>
+  <data name="Updates.Code.80240025" xml:space="preserve">
+    <value>Group Policy blocks access to Windows Update on this PC.</value>
+  </data>
+  <data name="Updates.Code.8024002F" xml:space="preserve">
+    <value>A policy that turns off Windows Update access is set.</value>
+  </data>
+  <data name="Updates.Code.80240034" xml:space="preserve">
+    <value>The update could not be downloaded.</value>
+  </data>
+  <data name="Updates.Code.8024200B" xml:space="preserve">
+    <value>The installer failed to install one or more updates.</value>
+  </data>
+  <data name="Updates.Code.80242014" xml:space="preserve">
+    <value>The step after the restart is still in progress.</value>
+  </data>
+  <data name="Updates.Code.80242017" xml:space="preserve">
+    <value>The servicing stack must be updated before this update can be installed.</value>
+  </data>
+  <data name="Updates.Code.8024402C" xml:space="preserve">
+    <value>The name of the proxy or update server could not be resolved.</value>
+  </data>
+  <data name="Updates.Code.80244022" xml:space="preserve">
+    <value>The update server is temporarily overloaded (HTTP 503).</value>
+  </data>
+  <data name="Updates.Code.80246002" xml:space="preserve">
+    <value>The downloaded file did not match its checksum, so it may be damaged.</value>
+  </data>
+  <data name="Updates.Code.80246005" xml:space="preserve">
+    <value>The network connection was not available for the download.</value>
+  </data>
+  <data name="Updates.Code.80248007" xml:space="preserve">
+    <value>Windows Update's own data store is missing information.</value>
   </data>
 </root>
