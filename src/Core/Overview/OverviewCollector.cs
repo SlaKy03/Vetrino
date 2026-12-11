@@ -15,7 +15,7 @@ public static class OverviewCollector
 
         var problems = new List<SectionProblem>();
 
-        T? Read<T>(OverviewSection section, Func<T> read)
+        T? Read<T>(OverviewSection section, Func<T?> read)
             where T : class
         {
             progress?.Report(section);

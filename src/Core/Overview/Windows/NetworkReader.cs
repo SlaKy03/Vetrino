@@ -1,10 +1,12 @@
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Runtime.Versioning;
 
 namespace Vetrino.Core.Overview.Windows;
 
 /// <summary>Lists the connected adapters with their IPv4 settings. It only reads; no command is run.</summary>
+[SupportedOSPlatform("windows")]
 internal static class NetworkReader
 {
     public static NetworkInfo Read()
