@@ -86,8 +86,8 @@ public class HtmlReportTests
         var html = Render(source);
 
         Assert.Contains("Items to check: 2", html, StringComparison.Ordinal);
-        Assert.Contains("Disks – D:\\ (Data)", html, StringComparison.Ordinal);
-        Assert.Contains("Security – Firewall: Off for some network types (Public)", html, StringComparison.Ordinal);
+        Assert.Contains("<strong>Disks</strong> – D:\\ (Data)", html, StringComparison.Ordinal);
+        Assert.Contains("<strong>Security</strong> – Firewall: Off for some network types (Public)", html, StringComparison.Ordinal);
         Assert.Contains("class=\"warn\"", html, StringComparison.Ordinal);
     }
 
@@ -105,7 +105,7 @@ public class HtmlReportTests
     {
         var html = Render(new SampleSource());
 
-        Assert.Equal(7, CountOf(html, "<section>"));
+        Assert.Equal(7, CountOf(html, "<section class=\"panel"));
         Assert.Equal(CountOf(html, "<tr"), CountOf(html, "</tr>"));
     }
 
