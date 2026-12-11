@@ -1632,7 +1632,7 @@ Commands:
     <value>Old Vetrino backups</value>
   </data>
   <data name="Cleanup.Backups.Text" xml:space="preserve">
-    <value>Backups that Vetrino saved more than 7 days ago, before it deleted files or registry keys. Once they are removed, those deletions can no longer be undone.</value>
+    <value>Backups that Vetrino saved before it deleted files or registry keys, older than the days chosen in the backups card above. Once they are removed, those deletions can no longer be undone.</value>
   </data>
   <data name="Cleanup.Unreadable" xml:space="preserve">
     <value>Could not be measured: {0}</value>
@@ -1688,7 +1688,7 @@ Commands:
     <comment>{0} = number of files and folders</comment>
   </data>
   <data name="Cleanup.SelectedWithBackup" xml:space="preserve">
-    <value>Selected: {0}. Temporary files are saved in a backup first: their space comes back when that backup is removed, under Old Vetrino backups, after 7 days.</value>
+    <value>Selected: {0}. Temporary files are saved in a backup first: their space comes back when that backup is removed, under Old Vetrino backups, once it is older than the days chosen above.</value>
     <comment>{0} = size, for example 1.2 GB</comment>
   </data>
   <data name="Cleanup.DoneRemoved" xml:space="preserve">
@@ -1741,6 +1741,34 @@ Commands:
   <data name="Activity.NoneFiltered" xml:space="preserve">
     <value>No run of the last {0} days matches the filter.</value>
     <comment>{0} = number of days</comment>
+  </data>
+  <data name="Cleanup.BackupsCard.Title" xml:space="preserve">
+    <value>Vetrino backups</value>
+    <comment>Title of the card about Vetrino's own backups</comment>
+  </data>
+  <data name="Cleanup.BackupsCard.Text" xml:space="preserve">
+    <value>Before Vetrino deletes files or registry keys it saves a copy here, so the deletion can be undone. Nothing in this folder is ever removed on its own: you choose when.</value>
+  </data>
+  <data name="Cleanup.BackupsCard.Summary" xml:space="preserve">
+    <value>{0} in {1} day folders. {2} are older than the days chosen and can be removed below.</value>
+    <comment>{0} = total size, {1} = number of day folders, {2} = size of the expired ones</comment>
+  </data>
+  <data name="Cleanup.BackupsCard.None" xml:space="preserve">
+    <value>There are no backups yet.</value>
+  </data>
+  <data name="Cleanup.BackupsCard.Keep" xml:space="preserve">
+    <value>Offer to remove after</value>
+    <comment>Label of the 3, 7, 30 day choice</comment>
+  </data>
+  <data name="Cleanup.BackupsCard.Open" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Cleanup.BackupsCard.Big" xml:space="preserve">
+    <value>The backups take a lot of space. Choose fewer days, then remove the old ones below.</value>
+  </data>
+  <data name="Cleanup.BackupsCard.OpenFailed" xml:space="preserve">
+    <value>The folder could not be opened: {0}</value>
+    <comment>{0} = error message</comment>
   </data>
   <data name="Dashboard.Network" xml:space="preserve">
     <value>Network</value>

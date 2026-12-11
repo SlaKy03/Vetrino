@@ -12,17 +12,30 @@ public sealed class BackupStore
     private readonly TimeProvider _time;
     private readonly Lock _gate = new();
 
-    public BackupStore(string directory, TimeProvider? time = null)
+    public BackupStore(string directory, TimeProvider? time = null, int keepDays = DefaultKeepDays)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        ArgumentOutOfRangeException.ThrowIfLessThan(keepDays, 1);
         Directory = directory;
         _time = time ?? TimeProvider.System;
+        KeepDays = keepDays;
     }
 
     public string Directory { get; }
 
+    /// <summary>The retention used when the user has not chosen one.</summary>
+    public const int DefaultKeepDays = 7;
+
     /// <summary>Backups are kept at least this many days; older day folders may be removed from the Cleanup page.</summary>
-    public const int KeepDays = 7;
+    public int KeepDays { get; }
+
+    /// <summary>The totals shown on the Cleanup page: how much the backups take and how much of it has expired.</summary>
+    public BackupSummary Summary()
+    {
+        var days = Days();
+        var expired = days.Where(d => IsOld(d.Day)).ToList();
+        return new BackupSummary(Directory, days.Sum(d => d.Bytes), days.Count, expired.Sum(d => d.Bytes), expired.Count, KeepDays);
+    }
 
     /// <summary>The day folders found, oldest first, with their size. Nothing when there are no backups yet.</summary>
     public IReadOnlyList<BackupDay> Days()
@@ -107,6 +120,9 @@ public sealed class BackupStore
         return safe.Length == 0 ? "item" : safe;
     }
 }
+
+/// <summary>What the backups take, and how much of it is older than the retention.</summary>
+public sealed record BackupSummary(string Folder, long Bytes, int Days, long ExpiredBytes, int ExpiredDays, int KeepDays);
 
 /// <summary>One day folder of backups.</summary>
 public sealed record BackupDay(string Path, DateOnly Day, long Bytes);

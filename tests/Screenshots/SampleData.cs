@@ -89,6 +89,10 @@ internal static class SampleData
         new(CleanupArea.OldBackups, 52_428_800, 3),
     ]);
 
+    /// <summary>Vetrino's own backups: a few days of them, the oldest already past the 7 days.</summary>
+    public static Vetrino.Core.Safety.Deletion.BackupSummary Backups() =>
+        new(@"C:\Users\Ada\AppData\Local\Vetrino\Backups", 1_395_864_371, 9, 52_428_800, 3, 7);
+
     /// <summary>A finished cleanup of the temporary files and the Recycle Bin.</summary>
     public static RunReport CleanupRun() => new(
         "Cleanup",

@@ -121,6 +121,7 @@ internal static class Program
     private static void FillCleanup(MainWindow window)
     {
         var page = window.CleanupView;
+        page.ShowBackups(SampleData.Backups());
         page.ShowScan(SampleData.Cleanup());
         page.ShowResult(SampleData.CleanupRun(), SampleData.CleanupRemoved);
     }

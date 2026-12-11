@@ -58,6 +58,14 @@ public static partial class TextKeys
     public const string CleanupQuickTitle = "Cleanup.QuickTitle";
     public const string CleanupTickName = "Cleanup.TickName";
     public const string CliCleanupRemoved = "Cli.Cleanup.Removed";
+    public const string CleanupBackupsCardTitle = "Cleanup.BackupsCard.Title";
+    public const string CleanupBackupsCardText = "Cleanup.BackupsCard.Text";
+    public const string CleanupBackupsSummary = "Cleanup.BackupsCard.Summary";
+    public const string CleanupBackupsNone = "Cleanup.BackupsCard.None";
+    public const string CleanupBackupsKeep = "Cleanup.BackupsCard.Keep";
+    public const string CleanupBackupsOpen = "Cleanup.BackupsCard.Open";
+    public const string CleanupBackupsBig = "Cleanup.BackupsCard.Big";
+    public const string CleanupBackupsOpenFailed = "Cleanup.BackupsCard.OpenFailed";
 
     private static string[] CleanupKeys() =>
     [
@@ -66,6 +74,14 @@ public static partial class TextKeys
         CleanupQuickTitle,
         CleanupTickName,
         CliCleanupRemoved,
+        CleanupBackupsCardTitle,
+        CleanupBackupsCardText,
+        CleanupBackupsSummary,
+        CleanupBackupsNone,
+        CleanupBackupsKeep,
+        CleanupBackupsOpen,
+        CleanupBackupsBig,
+        CleanupBackupsOpenFailed,
         SafetyKindEmptyRecycleBin,
         NavCleanup,
         CleanupTitle,
