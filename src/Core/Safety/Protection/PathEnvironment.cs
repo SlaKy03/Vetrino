@@ -63,8 +63,23 @@ public sealed record PathEnvironment
                 Folder(Environment.SpecialFolder.CommonDesktopDirectory),
                 Folder(Environment.SpecialFolder.CommonDocuments),
             ],
-            OwnDirectories = [AppContext.BaseDirectory, dataDirectory],
+            OwnDirectories = [OwnLocation(AppContext.BaseDirectory, Environment.ProcessPath), dataDirectory],
         };
+    }
+
+    /// <summary>
+    /// What to protect of the place Vetrino runs from: its folder, or only its own file when that folder is the
+    /// root of a drive, because a protected folder covers everything inside it.
+    /// </summary>
+    internal static string OwnLocation(string baseDirectory, string? processPath)
+    {
+        var root = Path.GetPathRoot(baseDirectory);
+        var isRoot = !string.IsNullOrEmpty(root)
+            && string.Equals(
+                baseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                StringComparison.OrdinalIgnoreCase);
+        return isRoot && !string.IsNullOrEmpty(processPath) ? processPath : baseDirectory;
     }
 
     private static IEnumerable<string> ListFolders(string? parent)

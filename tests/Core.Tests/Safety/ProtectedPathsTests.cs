@@ -31,6 +31,10 @@ public class ProtectedPathsTests
     [InlineData(@"C:\ProgramData")]
     [InlineData(@"C:\ProgramData\Microsoft\Windows Defender")]
     [InlineData(@"C:\Program Files\WindowsApps\App")]
+    [InlineData(@"C:\Program Files\dotnet\shared\Microsoft.NETCore.App")]
+    [InlineData(@"C:\ProgramData\Package Cache\{1a2b}\setup.exe")]
+    [InlineData(@"C:\Windows.old\Users")]
+    [InlineData(@"C:\$Windows.~BT\Sources")]
     [InlineData(@"C:\Program Files\Windows Defender")]
     [InlineData(@"C:\Users")]
     [InlineData(@"C:\Users\Anna")]
@@ -195,5 +199,30 @@ public class ProtectedPathsTests
             Assert.False(system.Check(profile, out _).IsAllowed, profile);
             Assert.False(system.Check(Path.Combine(profile, "Documents", "file.txt"), out _).IsAllowed, profile);
         }
+    }
+
+    [Fact]
+    public void StartedFromTheRootOfADrive_OnlyItsOwnFileIsProtected()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths");
+
+        var paths = new ProtectedPaths(Fake with { OwnDirectories = [@"E:\", @"E:\Vetrino.exe"] });
+
+        Assert.False(paths.Check(@"E:\Vetrino.exe", out _).IsAllowed);
+        Assert.False(paths.Check(@"E:\", out _).IsAllowed);
+        var verdict = paths.Check(@"E:\Old\leftover.tmp", out _);
+        Assert.True(verdict.IsAllowed, verdict.Reason);
+    }
+
+    [Fact]
+    public void OwnLocation_IsTheFolderUnlessItIsADriveRoot()
+    {
+        var root = Path.GetPathRoot(Path.GetTempPath())!;
+        var folder = Path.Combine(root, "Tools", "Vetrino");
+        var exe = Path.Combine(root, "Vetrino.exe");
+
+        Assert.Equal(folder, PathEnvironment.OwnLocation(folder, Path.Combine(folder, "Vetrino.exe")));
+        Assert.Equal(exe, PathEnvironment.OwnLocation(root, exe));
+        Assert.Equal(root, PathEnvironment.OwnLocation(root, null));
     }
 }

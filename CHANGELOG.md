@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restarting the print spooler, the Windows Update reset and the cleanup of update downloads start again the services that depend on the ones they stop. Windows stops those together with the service, and starting the service alone left them off until the next restart of the PC (a print accounting service that depends on the spooler, for example). Only the ones that were running are started.
 - A plan that stops services starts them again even when the run is cut short because the activity log cannot be written (a full disk). Before, the Windows Update services or the print spooler could be left stopped.
 - Windows Update reset: when a service cannot be stopped, the folders are not renamed and the other services are not stopped; the services are still started again.
+- Deletion: Vetrino started from the root of a drive (a USB stick, `C:\`) no longer treats the whole drive as its own folder, which made it refuse every deletion there; only its own file is protected.
+- Deletion also protects the shared .NET runtime, `Common Files\microsoft shared` and `Common Files\System`, the installer cache in `ProgramData\Package Cache`, and the folders of a Windows upgrade (`$Windows.~BT`, `$Windows.~WS`, `Windows.old`).
 
 ## [0.2.0] - 2026-12-11
 
