@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         CleanupView.ActivityRequested += OnCleanupActivityRequested;
         StartupView.Attach(_session);
         ProgramsView.Attach(_session);
+        PrintersView.Attach(_session);
 
         // Show the saved choice; the Checked events only react while the window is ready.
         (ThemeManager.Mode switch
@@ -91,6 +92,7 @@ public partial class MainWindow : Window
         await OverviewView.RefreshAsync();
         await StartupView.ReadAsync();
         await ProgramsView.ReadAsync();
+        await PrintersView.ReadAsync();
         await ActivityView.RefreshAsync();
         await EventsView.RefreshAsync();
     }
@@ -164,7 +166,7 @@ public partial class MainWindow : Window
         StatusBarText.Text = Text.Get(_session.Simulation ? TextKeys.StatusSimulating : TextKeys.StatusReady);
     }
 
-    // Ctrl+1..7 open the pages in menu order, F5 reads the open page again.
+    // Ctrl+1..8 open the pages in menu order, F5 reads the open page again.
     private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         var ctrl = Keyboard.Modifiers == ModifierKeys.Control;
@@ -179,7 +181,8 @@ public partial class MainWindow : Window
                 Key.D4 => CleanupNav,
                 Key.D5 => StartupNav,
                 Key.D6 => ProgramsNav,
-                Key.D7 => ActivityNav,
+                Key.D7 => PrintersNav,
+                Key.D8 => ActivityNav,
                 _ => null,
             };
         }
@@ -199,6 +202,7 @@ public partial class MainWindow : Window
             else if (CleanupNav.IsChecked == true) { await CleanupView.AnalyzeAsync(); }
             else if (StartupNav.IsChecked == true) { await StartupView.ReadAsync(); }
             else if (ProgramsNav.IsChecked == true) { await ProgramsView.ReadAsync(); }
+            else if (PrintersNav.IsChecked == true) { await PrintersView.ReadAsync(); }
             else if (ActivityNav.IsChecked == true) { await ActivityView.RefreshAsync(); }
         }
     }
@@ -252,7 +256,7 @@ public partial class MainWindow : Window
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
         // Checked also fires while the window is being built, before every page exists.
-        if (OverviewView is null || EventsView is null || RepairsView is null || CleanupView is null || StartupView is null || ProgramsView is null || ActivityView is null)
+        if (OverviewView is null || EventsView is null || RepairsView is null || CleanupView is null || StartupView is null || ProgramsView is null || PrintersView is null || ActivityView is null)
         {
             return;
         }
@@ -263,6 +267,7 @@ public partial class MainWindow : Window
         CleanupView.Visibility = CleanupNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         StartupView.Visibility = StartupNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ProgramsView.Visibility = ProgramsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PrintersView.Visibility = PrintersNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ActivityView.Visibility = ActivityNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 }

@@ -33,4 +33,6 @@ public enum ChangeKind
 
     /// <summary>Empties the Recycle Bin through Windows. There is no backup.</summary>
     EmptyRecycleBin,
+    /// <summary>Removes the documents waiting in the queue of one printer, through the print spooler.</summary>
+    PurgePrintQueue,
 }

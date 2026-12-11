@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Printers page and `printers` command: the printers of the PC with their status and the documents waiting for each, a button to clear one queue or all of them, and a button to restart the print spooler. The list is read with the Windows printing API, the spooler is only stopped and started through the service manager, and every action goes through the simulation, the confirmation list and the activity log. Clearing a queue and restarting the spooler need administrator rights; the documents removed from a queue are not recoverable.
 - Event log: the selected line has its own card: what the problem is, how often and when, the likely cause, what it means and what to do. The steps are in the order to try them (restore point first, then DISM before System File Checker, then the more invasive ones). The steps Vetrino can do have a tick box, ticked by default; "Run selected" runs the ticked ones in order on the Repairs page, each with its own confirmation, and stops at the first one that is declined or fails. "Copy for a ticket" copies the problem and the steps as plain text. The texts follow Microsoft's guidance and are general suggestions, not a diagnosis.
 
 ### Changed

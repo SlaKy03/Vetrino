@@ -52,6 +52,7 @@ internal static class Program
         FillCleanup(window);
         window.StartupView.ShowList(SampleData.Startup());
         window.ProgramsView.ShowList(SampleData.Programs());
+        window.PrintersView.ShowScan(SampleData.Printers());
         FillActivity(window);
 
         foreach (var (theme, themeName) in new[] { (ThemeChoice.Light, "light"), (ThemeChoice.Dark, "dark") })
@@ -85,6 +86,9 @@ internal static class Program
 
             window.ProgramsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"programs-{themeName}.png"));
+
+            window.PrintersNav.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"printers-{themeName}.png"));
 
             window.ActivityNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"activity-{themeName}.png"));
