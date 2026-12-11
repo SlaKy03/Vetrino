@@ -407,27 +407,37 @@
     </Setter>
   </Style>
 
-  <!-- On/off switch for the title bar -->
+  <!-- On/off switch for the title bar: a pill with the switch, the label and the state; filled with the accent colour when on -->
   <Style x:Key="SwitchToggle" TargetType="CheckBox">
     <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
     <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="CheckBox">
-          <StackPanel Orientation="Horizontal" Background="Transparent">
-            <Border x:Name="Track" Width="36" Height="20" CornerRadius="10"
-                    Background="Transparent"
-                    BorderBrush="{DynamicResource MutedTextBrush}" BorderThickness="1.5">
-              <Ellipse x:Name="Knob" Width="12" Height="12" HorizontalAlignment="Left" Margin="3,0,0,0"
-                       Fill="{DynamicResource MutedTextBrush}" />
-            </Border>
-            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" />
-          </StackPanel>
+          <Border x:Name="Pill" Height="32" CornerRadius="16" Padding="8,0,14,0"
+                  Background="Transparent"
+                  BorderBrush="{DynamicResource SecondaryBorderBrush}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Border x:Name="Track" Width="38" Height="20" CornerRadius="10"
+                      Background="Transparent"
+                      BorderBrush="{DynamicResource MutedTextBrush}" BorderThickness="1.5">
+                <Ellipse x:Name="Knob" Width="12" Height="12" HorizontalAlignment="Left" Margin="3,0,0,0"
+                         Fill="{DynamicResource MutedTextBrush}" />
+              </Border>
+              <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
           <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SidebarHoverBrush}" />
+            </Trigger>
             <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SidebarActiveBrush}" />
+              <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
               <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}" />
               <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
               <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource OnAccentBrush}" />
@@ -477,24 +487,44 @@
     </Setter>
   </Style>
 
-  <!-- Window buttons in the title bar. Glyphs come from the system icon font. -->
+  <!-- Keyboard focus in a window button: a ring inside the button, so the edge of the window does not cut it off -->
+  <Style x:Key="CaptionFocusRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="5"
+                     RadiusX="6"
+                     RadiusY="6"
+                     StrokeThickness="2"
+                     Stroke="{DynamicResource TextBrush}"
+                     SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Window buttons in the title bar: the whole cell takes the click. Glyphs come from the system icon font. -->
   <Style x:Key="CaptionButton" TargetType="Button">
-    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource CaptionFocusRing}" />
     <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource SidebarTitleBrush}" />
     <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
-    <Setter Property="FontSize" Value="10" />
-    <Setter Property="Width" Value="46" />
-    <Setter Property="Height" Value="40" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Width" Value="48" />
+    <Setter Property="Height" Value="44" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" Background="Transparent">
+          <Grid Background="Transparent">
+            <Border x:Name="Fill" Background="{DynamicResource SidebarTitleBrush}" Opacity="0" />
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SecondaryHoverBrush}" />
+              <Setter TargetName="Fill" Property="Opacity" Value="0.10" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Fill" Property="Opacity" Value="0.18" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -502,17 +532,49 @@
     </Setter>
   </Style>
 
+  <!-- Close: red under the pointer in both themes, white glyph -->
   <Style x:Key="CaptionCloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
-          <Border x:Name="Bd" Background="Transparent">
-            <ContentPresenter x:Name="Glyph" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
+          <Grid Background="Transparent">
+            <Border x:Name="Bd" Background="Transparent" />
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bd" Property="Background" Value="#C42B1C" />
               <Setter Property="Foreground" Value="#FFFFFF" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="#A52414" />
+              <Setter Property="Foreground" Value="#FFFFFF" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Menu button next to the name: a rounded square under the pointer -->
+  <Style x:Key="TitleIconButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <Border x:Name="Fill" CornerRadius="8" Background="{DynamicResource SidebarTitleBrush}" Opacity="0" />
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Fill" Property="Opacity" Value="0.10" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Fill" Property="Opacity" Value="0.18" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
