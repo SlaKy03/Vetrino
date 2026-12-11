@@ -448,6 +448,7 @@ public static partial class TextKeys
         .. LayoutKeys(),
         .. ProgramKeys(),
         .. CleanupKeys(),
+        .. PrinterKeys(),
         .. ProfileKeys(),
         .. ProfileDeleteKeys(),
         .. UpdateKeys(),

@@ -107,6 +107,15 @@ internal static class SampleData
             ]),
     ];
 
+    public static Vetrino.Core.Printers.PrintersScan Printers() => new(
+        [
+            new("Office laser", "Generic Laser Driver", "IP_192.168.1.20", true, Vetrino.Core.Printers.PrinterState.Printing,
+                [new(1, "Invoice March.pdf", "anna", 2), new(2, "Quarterly report.docx", "marco", 14), new(3, "Contract draft.pdf", "anna", 6)]),
+            new("Front desk", "Generic Receipt Driver", "USB001", false, Vetrino.Core.Printers.PrinterState.Ready, []),
+            new("Warehouse label printer", "Generic Label Driver", "COM3", false, Vetrino.Core.Printers.PrinterState.Offline, []),
+        ],
+        new Vetrino.Core.Repairs.Services.ServiceStatus(Vetrino.Core.Repairs.Services.ServiceState.Running, false));
+
     public static CleanupScan Cleanup() => new(
     [
         new(CleanupArea.UserTemp, 1_288_490_189, 412),

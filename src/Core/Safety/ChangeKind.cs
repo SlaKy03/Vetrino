@@ -36,4 +36,7 @@ public enum ChangeKind
 
     /// <summary>Deletes a user profile through Windows: its folder and its registry entries, with no backup.</summary>
     DeleteProfile,
+
+    /// <summary>Removes the documents waiting in the queue of one printer, through the print spooler.</summary>
+    PurgePrintQueue,
 }

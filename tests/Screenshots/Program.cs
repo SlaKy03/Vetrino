@@ -52,6 +52,7 @@ internal static class Program
         FillCleanup(window);
         window.StartupView.ShowList(SampleData.Startup());
         window.ProgramsView.ShowList(SampleData.Programs());
+        window.PrintersView.ShowScan(SampleData.Printers());
         window.ProfilesView.ShowList(SampleData.Profiles());
         FillActivity(window);
         window.UpdatesView.ShowSnapshot(SampleData.Updates());
@@ -93,6 +94,9 @@ internal static class Program
 
             window.UpdatesNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"updates-{themeName}.png"));
+
+            window.PrintersNav.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"printers-{themeName}.png"));
 
             window.ActivityNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"activity-{themeName}.png"));
