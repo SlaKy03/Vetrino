@@ -99,7 +99,12 @@ public sealed class OverviewViewBuilder(CultureInfo? culture = null)
         var rows = new List<ViewRow>();
         AddIfPresent(rows, T(TextKeys.OverviewGateway), adapter.Gateway);
         AddIfPresent(rows, T(TextKeys.OverviewDns), string.Join(", ", adapter.DnsServers));
-        AddIfPresent(rows, T(TextKeys.OverviewMac), adapter.MacAddress);
+        if (!string.IsNullOrWhiteSpace(adapter.MacAddress))
+        {
+            // A detail row: the window shows it in the quiet line under the name, not among the main figures.
+            rows.Add(new ViewRow(T(TextKeys.OverviewMac), adapter.MacAddress.Trim(), IsDetail: true));
+        }
+
         if (adapter.DhcpEnabled is { } dhcp)
         {
             rows.Add(new ViewRow(T(TextKeys.OverviewDhcp), YesNo(dhcp)));

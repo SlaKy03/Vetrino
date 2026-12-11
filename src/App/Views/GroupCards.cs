@@ -7,14 +7,16 @@ namespace Vetrino.App.Views;
 
 /// <summary>
 /// Draws a section made of blocks, such as the network adapters: one card with a block for each, a name and
-/// an address that stand out, the details below in equal columns, the main block outlined, and the less
-/// important blocks (virtual adapters) folded away under one heading.
+/// an address that stand out, a quiet line under the name (the model and the detail rows), the main figures
+/// below in equal columns, the main block outlined, and the less important blocks (virtual adapters) folded
+/// away under one heading.
 /// </summary>
 internal static class GroupCards
 {
-    // Details sit in columns of this width or more; every block uses the same columns, so they line up.
+    // The figures sit in columns of this width or more, four to a row, and every block uses the same columns, so they line up.
     private const double ColumnWidth = 130;
     private const double ColumnGap = 12;
+    private const int ColumnsPerRow = 4;
 
     public static UIElement Build(ViewSection section)
     {
@@ -68,12 +70,13 @@ internal static class GroupCards
         var stack = new StackPanel();
         stack.Children.Add(BuildHeader(group, muted));
 
-        if (group.Rows.Count > 0)
+        var figures = group.Rows.Where(r => !r.IsDetail).ToList();
+        if (figures.Count > 0)
         {
             var line = new Border { Height = 1, Margin = new Thickness(0, 10, 0, 10) };
             line.SetResourceReference(Border.BackgroundProperty, "CardBorderBrush");
             stack.Children.Add(line);
-            stack.Children.Add(BuildFields(group.Rows));
+            stack.Children.Add(BuildFields(figures));
         }
 
         var block = new Border
@@ -121,15 +124,21 @@ internal static class GroupCards
 
         left.Children.Add(nameLine);
 
+        // The model of the adapter and the detail rows (the MAC address) in one quiet line.
+        var quiet = new List<string>();
         if (!string.IsNullOrWhiteSpace(group.Detail))
+        {
+            quiet.Add(group.Detail);
+        }
+
+        quiet.AddRange(group.Rows.Where(r => r.IsDetail).Select(r => $"{r.Label} {r.Value}"));
+        if (quiet.Count > 0)
         {
             var detail = new TextBlock
             {
-                Text = group.Detail,
+                Text = string.Join("  ·  ", quiet),
                 FontSize = 12,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                TextWrapping = TextWrapping.NoWrap,
-                ToolTip = group.Detail,
+                TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 2, 0, 0),
             };
             detail.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
@@ -175,7 +184,7 @@ internal static class GroupCards
     // Small label above, value below, in columns of the same width in every block.
     private static TilePanel BuildFields(IReadOnlyList<ViewRow> rows)
     {
-        var panel = new TilePanel { MinTileWidth = ColumnWidth, Gap = ColumnGap, KeepColumns = true };
+        var panel = new TilePanel { MinTileWidth = ColumnWidth, Gap = ColumnGap, FullRow = ColumnsPerRow };
         foreach (var row in rows)
         {
             var label = new TextBlock { Text = row.Label, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = row.Label };

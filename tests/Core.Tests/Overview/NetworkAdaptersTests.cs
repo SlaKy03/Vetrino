@@ -119,6 +119,10 @@ public class NetworkAdaptersTests
         Assert.Equal("Realtek USB GbE Family Controller", group.Detail);
         Assert.Equal(["Default gateway", "DNS servers", "MAC address", "Address from DHCP", "Link speed"], group.Rows.Select(r => r.Label));
         Assert.Equal("1,000 Mbit/s", group.Rows.Single(r => r.Label == "Link speed").Value);
+
+        // The MAC address is the only detail row: the window shows it under the name, not among the figures.
+        Assert.Equal(["MAC address"], group.Rows.Where(r => r.IsDetail).Select(r => r.Label));
+        Assert.Equal("38-22-E2-E9-2B-DC", group.Rows.Single(r => r.IsDetail).Value);
     }
 
     [Fact]

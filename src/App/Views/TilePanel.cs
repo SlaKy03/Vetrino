@@ -14,18 +14,27 @@ internal sealed class TilePanel : Panel
     public double Gap { get; init; } = 12;
 
     /// <summary>
-    /// Keeps the columns that fit even when there are fewer tiles, so a short row has tiles as wide as a full
-    /// one. Used when several panels are stacked and their columns should line up.
+    /// How many tiles a full row holds, when it is known (0 when not). The columns are then the most that fit and
+    /// divide it evenly, so a row is never left with a lone tile, and a panel with fewer tiles keeps the same
+    /// columns. Used when several panels are stacked and their columns should line up.
     /// </summary>
-    public bool KeepColumns { get; init; }
+    public int FullRow { get; init; }
 
     private int Columns(double width)
     {
         var count = InternalChildren.Count;
         var most = Math.Max(1, (int)((width + Gap) / (MinTileWidth + Gap)));
-        if (KeepColumns)
+        if (FullRow > 0)
         {
-            return most;
+            for (var columns = Math.Min(most, FullRow); columns > 1; columns--)
+            {
+                if (FullRow % columns == 0)
+                {
+                    return columns;
+                }
+            }
+
+            return 1;
         }
 
         most = Math.Min(most, Math.Max(1, count));
