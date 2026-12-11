@@ -2,6 +2,7 @@ using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Execution;
 using Vetrino.Core.Repairs.Services;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Tests.Safety;
 
 namespace Vetrino.Core.Tests.Repairs;
 
@@ -30,6 +31,57 @@ public sealed class RepairPlannerTests : IDisposable
             "dism.exe /Online /Cleanup-Image /ScanHealth",
             "dism.exe /Online /Cleanup-Image /RestoreHealth",
         ], Targets(RepairId.ComponentStore));
+    }
+
+    [Fact]
+    public void ComponentStore_StoppingDuringTheScanEndsItAndSkipsTheRepair()
+    {
+        using var stop = new CancellationTokenSource();
+        var executor = new FakeExecutor
+        {
+            Stopped = call =>
+            {
+                if (!call.Contains("ScanHealth", StringComparison.Ordinal))
+                {
+                    return null;
+                }
+
+                stop.Cancel();
+                return new CommandStoppedException(timedOut: false, "Scanning 40%");
+            },
+        };
+        using var fixture = new RepairFixture(executor: executor);
+
+        var report = fixture.Safety.CreateRunner(new FakePrompt(true)).Run(fixture.Planner.Plan(RepairId.ComponentStore, new RepairRun(Stop: stop.Token)), ExecutionMode.Apply);
+
+        Assert.Equal([ChangeOutcome.Applied, ChangeOutcome.Failed, ChangeOutcome.Blocked], report.Results.Select(r => r.Outcome));
+        Assert.Contains("Stopped on request", report.Results[1].Detail, StringComparison.Ordinal);
+        Assert.Contains("the repair was stopped", report.Results[2].Detail, StringComparison.Ordinal);
+        Assert.Equal(2, executor.Calls.Count);
+    }
+
+    [Fact]
+    public void ACommandThatRunsTooLongIsReportedWithItsLimit()
+    {
+        var executor = new FakeExecutor { Stopped = _ => new CommandStoppedException(timedOut: true, string.Empty) };
+        using var fixture = new RepairFixture(executor: executor);
+
+        var report = fixture.Run(RepairId.DnsCache, ExecutionMode.Apply);
+
+        var result = Assert.Single(report.Results);
+        Assert.Equal(ChangeOutcome.Failed, result.Outcome);
+        Assert.Contains("after 5 minutes", result.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void QuickToolsGetMinutes_ScansOfWindowsGetHours()
+    {
+        _fixture.Run(RepairId.Network, ExecutionMode.Apply);
+        _fixture.Run(RepairId.ComponentStore, ExecutionMode.Apply);
+
+        Assert.Equal(
+            [.. Enumerable.Repeat(CommandSpec.QuickLimit, 3), .. Enumerable.Repeat(CommandSpec.LongLimit, 3)],
+            _fixture.Executor.Limits);
     }
 
     [Fact]
