@@ -70,6 +70,11 @@ internal static class Program
             window.CleanupNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"cleanup-{themeName}.png"));
 
+            // The same page scrolled down, to show the summary of a finished cleanup.
+            window.CleanupView.PageScroll.ScrollToEnd();
+            Save(window, Path.Combine(outputFolder, $"cleanup-result-{themeName}.png"));
+            window.CleanupView.PageScroll.ScrollToHome();
+
             window.StartupNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"startup-{themeName}.png"));
 
