@@ -162,7 +162,8 @@ locations, such as Windows, Program Files itself, user profiles (apart from
 program data in `AppData`), boot and recovery files, registry hives and the
 Microsoft registry keys (apart from uninstall entries), are always skipped, and
 so are paths reached through a folder link or on a network drive.
-Every action is recorded in `%LOCALAPPDATA%\Vetrino\Logs`.
+Every action is recorded in `%LOCALAPPDATA%\Vetrino\Logs`, or in
+`%ProgramData%\Vetrino\Logs` when Vetrino runs as administrator (see below).
 
 `repair` lists the basic repairs: `restore` (create a System Restore point), `sfc`, `dism`, `update` (reset Windows Update),
 `dns`, `network` (DNS, Winsock and TCP/IP reset) and `temp` (old temporary files).
