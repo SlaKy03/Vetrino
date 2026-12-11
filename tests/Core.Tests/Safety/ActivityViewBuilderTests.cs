@@ -69,6 +69,28 @@ public sealed class ActivityViewBuilderTests : IDisposable
         Assert.Equal(RowLevel.Warning, Assert.Single(sections[1].Rows).Level);
     }
 
+    [Fact]
+    public void ARunSaysWhoRanItOnWhichPc()
+    {
+        var entry = Entry(Now, "a", "Clean") with { User = @"CORP\tech", Computer = "PC-042", Version = "0.2.1" };
+
+        var section = Assert.Single(new ActivityViewBuilder(English).Build([entry, entry]));
+
+        var last = section.Rows[^1];
+        Assert.Equal(3, section.Rows.Count);
+        Assert.True(last.IsDetail);
+        Assert.Equal("Run by", last.Label);
+        Assert.Equal(@"CORP\tech on PC-042, Vetrino 0.2.1", last.Value);
+    }
+
+    [Fact]
+    public void ARunFromBeforeTheStamp_HasNoRunByRow()
+    {
+        var section = Assert.Single(new ActivityViewBuilder(English).Build([Entry(Now, "a", "Clean")]));
+
+        Assert.DoesNotContain(section.Rows, r => r.Label == "Run by");
+    }
+
     private static ActionLogEntry Change(
         string run, string action, ChangeKind kind, string target, ChangeOutcome outcome = ChangeOutcome.Applied, string? detail = null) =>
         new(Now, run, action, ExecutionMode.Apply, kind, target, outcome, detail);

@@ -7,6 +7,8 @@ public static partial class TextKeys
     public const string ActivityIntro = "Activity.Intro";
     public const string ActivityRefresh = "Activity.Refresh";
     public const string ActivityEmpty = "Activity.Empty";
+    public const string ActivityRunBy = "Activity.RunBy";
+    public const string ActivityRunByValue = "Activity.RunByValue";
     public const string ActivityLoading = "Activity.Loading";
     public const string ActivityDone = "Activity.Done";
     public const string ActivityNone = "Activity.None";
@@ -30,6 +32,8 @@ public static partial class TextKeys
         ActivityIntro,
         ActivityRefresh,
         ActivityEmpty,
+        ActivityRunBy,
+        ActivityRunByValue,
         ActivityLoading,
         ActivityDone,
         ActivityNone,
