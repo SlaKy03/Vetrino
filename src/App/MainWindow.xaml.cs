@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         OverviewView.Attach(_session);
         OverviewView.QuickActionRequested += OnQuickActionRequested;
         EventsView.Attach(_session);
+        EventsView.RepairRequested += OnQuickActionRequested;
         RepairsView.Attach(_session);
         CleanupView.Attach(_session);
         CleanupView.ActivityRequested += OnCleanupActivityRequested;

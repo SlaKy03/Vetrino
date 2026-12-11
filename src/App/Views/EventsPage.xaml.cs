@@ -16,6 +16,7 @@ public partial class EventsPage : UserControl
     private SessionState _session = new();
     private EventDiagnosis? _diagnosis;
     private TextBlock? _explanation;
+    private StackPanel? _advicePanel;
 
     public EventsPage()
     {
@@ -35,6 +36,9 @@ public partial class EventsPage : UserControl
 
         Result.ShowEmpty(Text.Get(TextKeys.EventsEmpty));
     }
+
+    /// <summary>Raised when the user asks for a repair from the "What to do" panel.</summary>
+    internal event EventHandler<Vetrino.Core.Repairs.RepairId>? RepairRequested;
 
     internal void Attach(SessionState session) => _session = session;
 
@@ -138,6 +142,8 @@ public partial class EventsPage : UserControl
             };
             AutomationProperties.SetLiveSetting(_explanation, AutomationLiveSetting.Polite);
             elements.Add(_explanation);
+            _advicePanel = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 12) };
+            elements.Add(_advicePanel);
         }
         else
         {
@@ -181,6 +187,8 @@ public partial class EventsPage : UserControl
             {
                 _explanation.Text = grid.SelectedItem is EventTableRow row ? row.Explanation : Text.Get(TextKeys.EventsSelectRow);
             }
+
+            ShowAdvice(grid.SelectedItem as EventTableRow);
         };
 
         // The page scrolls, not the table: pass the mouse wheel on to the scroll viewer around it.
@@ -198,5 +206,65 @@ public partial class EventsPage : UserControl
         };
 
         return grid;
+    }
+
+    /// <summary>The "What to do" card for the selected line: numbered steps, with a button where Vetrino can do the step.</summary>
+    internal void ShowAdvice(EventTableRow? row)
+    {
+        if (_advicePanel is null)
+        {
+            return;
+        }
+
+        _advicePanel.Children.Clear();
+        var lines = row is null ? [] : new EventsTableBuilder().Advice(row);
+        _advicePanel.Visibility = lines.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (lines.Count == 0)
+        {
+            return;
+        }
+
+        var inner = new StackPanel();
+        inner.Children.Add(new TextBlock { Text = Text.Get(TextKeys.AdviceTitle), Style = (Style)Application.Current.FindResource("CardTitle") });
+        var note = new TextBlock
+        {
+            Text = Text.Get(TextKeys.AdviceNote),
+            TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.FindResource("MutedText"),
+            Margin = new Thickness(0, 2, 0, 8),
+        };
+        inner.Children.Add(note);
+
+        foreach (var line in lines)
+        {
+            var grid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var number = new TextBlock { Text = line.Number.ToString(CultureInfo.CurrentCulture) + ".", VerticalAlignment = VerticalAlignment.Top };
+            var text = new TextBlock { Text = line.Text, TextWrapping = TextWrapping.Wrap };
+            Grid.SetColumn(text, 1);
+            grid.Children.Add(number);
+            grid.Children.Add(text);
+
+            if (line.Repair is { } repair)
+            {
+                var button = new Button
+                {
+                    Content = Text.Get(TextKeys.AdviceOpenRepair),
+                    Style = (Style)Application.Current.FindResource("SecondaryButton"),
+                    Margin = new Thickness(12, 0, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Top,
+                };
+                button.Click += (_, _) => RepairRequested?.Invoke(this, repair);
+                Grid.SetColumn(button, 2);
+                grid.Children.Add(button);
+            }
+
+            inner.Children.Add(grid);
+        }
+
+        _advicePanel.Children.Add(new Border { Style = (Style)Application.Current.FindResource("Card"), Child = inner });
     }
 }

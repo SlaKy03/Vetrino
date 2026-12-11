@@ -11,7 +11,12 @@ public sealed record EventTableRow(
     int Count,
     DateTimeOffset Last,
     string Cause,
-    string Explanation);
+    string Explanation,
+    EventTopic? Topic = null,
+    StopCause CauseKind = StopCause.Unknown);
+
+/// <summary>One numbered line of the "What to do" panel; <see cref="Repair"/> is set when Vetrino can do the step.</summary>
+public sealed record AdviceLine(int Number, string Text, Vetrino.Core.Repairs.RepairId? Repair);
 
 /// <summary>
 /// The pieces of the event log page: one tile per kind of problem (all of them, also those with nothing found,
@@ -61,7 +66,7 @@ public sealed class EventsTableBuilder(CultureInfo? culture = null)
                 var info = finding.Topic == EventTopic.BlueScreen && item.StopCode is { } code ? StopCodes.Find(code) : null;
                 var name = info is null ? item.Name : $"{item.Name} {info.Name}";
                 var cause = info is null ? string.Empty : T(CauseKey(info.Cause));
-                rows.Add(new EventTableRow(kind, name, item.Count, item.Last, cause, explanation));
+                rows.Add(new EventTableRow(kind, name, item.Count, item.Last, cause, explanation, finding.Topic, info?.Cause ?? StopCause.Unknown));
             }
         }
 
@@ -79,6 +84,40 @@ public sealed class EventsTableBuilder(CultureInfo? culture = null)
 
         return rows;
     }
+
+    /// <summary>The steps to try for a row, in order. Empty for a row without a known kind of problem.</summary>
+    public IReadOnlyList<AdviceLine> Advice(EventTableRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        if (row.Topic is not { } topic)
+        {
+            return [];
+        }
+
+        return EventAdvice.For(topic, row.CauseKind)
+            .Select((item, index) => new AdviceLine(index + 1, T(AdviceKey(item.Step)), item.Repair))
+            .ToList();
+    }
+
+    private static string AdviceKey(AdviceStep step) => step switch
+    {
+        AdviceStep.Backup => TextKeys.AdviceBackup,
+        AdviceStep.RestorePoint => TextKeys.AdviceRestorePoint,
+        AdviceStep.ComponentStore => TextKeys.AdviceComponentStore,
+        AdviceStep.SystemFiles => TextKeys.AdviceSystemFiles,
+        AdviceStep.MemoryTest => TextKeys.AdviceMemoryTest,
+        AdviceStep.DiskCheck => TextKeys.AdviceDiskCheck,
+        AdviceStep.Drivers => TextKeys.AdviceDrivers,
+        AdviceStep.GraphicsDriver => TextKeys.AdviceGraphicsDriver,
+        AdviceStep.PowerAndHeat => TextKeys.AdvicePowerAndHeat,
+        AdviceStep.RemoveNewHardware => TextKeys.AdviceRemoveNewHardware,
+        AdviceStep.WindowsUpdates => TextKeys.AdviceWindowsUpdates,
+        AdviceStep.ResetWindowsUpdate => TextKeys.AdviceResetWindowsUpdate,
+        AdviceStep.RestartService => TextKeys.AdviceRestartService,
+        AdviceStep.ReinstallApp => TextKeys.AdviceReinstallApp,
+        _ => throw new ArgumentOutOfRangeException(nameof(step), step, null),
+    };
 
     private static string TitleKey(EventTopic topic) => topic switch
     {
