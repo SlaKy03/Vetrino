@@ -21,15 +21,17 @@ Click a picture to see it full size. They follow your GitHub theme and show made
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" colspan="2">
       <a href="docs/images/overview-light.png">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-          <img alt="Overview" src="docs/images/overview-light.png" width="420">
+          <img alt="Overview" src="docs/images/overview-light.png" width="860">
         </picture>
       </a>
       <br><sub><b>Overview</b></sub>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <a href="docs/images/events-light.png">
         <picture>
@@ -39,8 +41,6 @@ Click a picture to see it full size. They follow your GitHub theme and show made
       </a>
       <br><sub><b>Event log</b></sub>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="50%">
       <a href="docs/images/repairs-light.png">
         <picture>
@@ -50,6 +50,8 @@ Click a picture to see it full size. They follow your GitHub theme and show made
       </a>
       <br><sub><b>Repairs</b></sub>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <a href="docs/images/cleanup-light.png">
         <picture>
@@ -59,8 +61,6 @@ Click a picture to see it full size. They follow your GitHub theme and show made
       </a>
       <br><sub><b>Cleanup</b></sub>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="50%">
       <a href="docs/images/startup-light.png">
         <picture>
@@ -70,6 +70,8 @@ Click a picture to see it full size. They follow your GitHub theme and show made
       </a>
       <br><sub><b>Startup</b></sub>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="50%">
       <a href="docs/images/programs-light.png">
         <picture>
@@ -79,8 +81,6 @@ Click a picture to see it full size. They follow your GitHub theme and show made
       </a>
       <br><sub><b>Programs</b></sub>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="50%">
       <a href="docs/images/activity-light.png">
         <picture>
@@ -89,15 +89,6 @@ Click a picture to see it full size. They follow your GitHub theme and show made
         </picture>
       </a>
       <br><sub><b>Activity</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="docs/images/cleanup-result-light.png">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="docs/images/cleanup-result-dark.png">
-          <img alt="Cleanup result" src="docs/images/cleanup-result-light.png" width="420">
-        </picture>
-      </a>
-      <br><sub><b>After a cleanup</b></sub>
     </td>
   </tr>
 </table>
