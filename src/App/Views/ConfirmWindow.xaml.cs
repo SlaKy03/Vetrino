@@ -18,7 +18,19 @@ public partial class ConfirmWindow : Window
         Title = Text.Get(TextKeys.ConfirmTitle);
         TitleText.Text = title;
         ChangesBox.Text = Describe(changes);
+
+        // A change that keeps no backup is said in words above the list, and needs one more tick.
+        var warnings = SafetyText.Warnings(changes);
+        if (warnings.Count > 0)
+        {
+            WarningText.Text = string.Join(Environment.NewLine, warnings);
+            WarningPanel.Visibility = Visibility.Visible;
+            UnderstandBox.Visibility = Visibility.Visible;
+            AcceptButton.IsEnabled = false;
+        }
     }
+
+    private void OnUnderstandChanged(object sender, RoutedEventArgs e) => AcceptButton.IsEnabled = UnderstandBox.IsChecked == true;
 
     internal static string Describe(IReadOnlyList<PlannedChange> changes)
     {
@@ -30,7 +42,7 @@ public partial class ConfirmWindow : Window
             text.AppendLine(Text.Get(TextKeys.SafetyConfirmChanges));
             foreach (var (change, _) in ready)
             {
-                text.AppendLine($"  - {SafetyText.Describe(change.Kind)}: {change.Target}");
+                text.AppendLine($"  - {SafetyText.DescribeLine(change)}");
             }
 
             text.AppendLine();

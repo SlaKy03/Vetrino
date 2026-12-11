@@ -15,6 +15,7 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
@@ -29,9 +30,40 @@
                Style="{StaticResource MutedText}"
                Margin="0,6,0,12" />
 
+    <!-- Shown only when a change keeps no backup: said in words and with an icon, not by colour alone. -->
+    <Border x:Name="WarningPanel"
+            Grid.Row="2"
+            Visibility="Collapsed"
+            Background="{DynamicResource ErrorSoftBrush}"
+            BorderBrush="{DynamicResource ErrorBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="12,10"
+            Margin="0,0,0,12">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left"
+                   Text="&#xE7BA;"
+                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                   FontSize="18"
+                   Foreground="{DynamicResource ErrorBrush}"
+                   Margin="0,1,10,0"
+                   VerticalAlignment="Top" />
+        <StackPanel>
+          <TextBlock Text="{loc:Text Confirm.Irreversible.Title}"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextBrush}" />
+          <TextBlock x:Name="WarningText"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextBrush}"
+                     Margin="0,2,0,0"
+                     AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
     <!-- One read-only text box instead of a row per change: it stays fast with hundreds of files. -->
     <TextBox x:Name="ChangesBox"
-             Grid.Row="2"
+             Grid.Row="3"
              IsReadOnly="True"
              TextWrapping="Wrap"
              VerticalScrollBarVisibility="Auto"
@@ -43,16 +75,27 @@
              BorderBrush="{DynamicResource CardBorderBrush}"
              AutomationProperties.Name="{loc:Text Confirm.Title}" />
 
-    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-      <!-- Cancel is the default button: pressing Enter never makes a change. -->
-      <Button Content="{loc:Text Confirm.Cancel}"
-              Style="{StaticResource SecondaryButton}"
-              IsCancel="True"
-              IsDefault="True" />
-      <Button Content="{loc:Text Confirm.Accept}"
-              Style="{StaticResource PrimaryButton}"
-              Margin="10,0,0,0"
-              Click="OnAcceptClick" />
-    </StackPanel>
+    <DockPanel Grid.Row="4" Margin="0,16,0,0" LastChildFill="False">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <!-- Cancel is the default button: pressing Enter never makes a change. -->
+        <Button Content="{loc:Text Confirm.Cancel}"
+                Style="{StaticResource SecondaryButton}"
+                IsCancel="True"
+                IsDefault="True" />
+        <Button x:Name="AcceptButton"
+                Content="{loc:Text Confirm.Accept}"
+                Style="{StaticResource PrimaryButton}"
+                Margin="10,0,0,0"
+                Click="OnAcceptClick" />
+      </StackPanel>
+      <CheckBox x:Name="UnderstandBox"
+                DockPanel.Dock="Left"
+                Visibility="Collapsed"
+                Style="{StaticResource TickBox}"
+                Content="{loc:Text Confirm.Irreversible.Understand}"
+                VerticalAlignment="Center"
+                Checked="OnUnderstandChanged"
+                Unchecked="OnUnderstandChanged" />
+    </DockPanel>
   </Grid>
 </Window>
