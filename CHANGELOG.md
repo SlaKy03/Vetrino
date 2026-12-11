@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - User profiles: the profiles of single services and application pools (the accounts a database engine or a web server runs under) are no longer listed as people, so they cannot be selected or deleted. Only local, domain and Microsoft Entra ID accounts are listed; every other kind of profile counts as a Windows service profile.
 
+### Fixed
+
+- A plan that stops services starts them again even when the run is cut short because the activity log cannot be written (a full disk). Before, the Windows Update services or the print spooler could be left stopped.
+- Windows Update reset: when a service cannot be stopped, the folders are not renamed and the other services are not stopped; the services are still started again.
+
 ## [0.2.0] - 2026-12-11
 
 ### Changed
