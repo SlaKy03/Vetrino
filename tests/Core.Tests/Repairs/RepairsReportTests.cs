@@ -53,10 +53,10 @@ public sealed class RepairsReportTests : IDisposable
 
         var html = HtmlReport.Render(overview, English, null, [Run(ExecutionMode.Apply, Result(ChangeOutcome.Failed, "Access denied <b>"))]);
 
-        Assert.Contains("<h2>Reset the network stack</h2>", html, StringComparison.Ordinal);
-        Assert.True(html.IndexOf("<h2>Security</h2>", StringComparison.Ordinal) < html.IndexOf("<h2>Reset the network stack</h2>", StringComparison.Ordinal));
+        Assert.Contains(">Reset the network stack</h2>", html, StringComparison.Ordinal);
+        Assert.True(html.IndexOf(">Security</h2>", StringComparison.Ordinal) < html.IndexOf(">Reset the network stack</h2>", StringComparison.Ordinal));
         Assert.Contains("Access denied &lt;b&gt;", html, StringComparison.Ordinal);
-        Assert.Contains("Reset the network stack – Run command: netsh.exe winsock reset", html, StringComparison.Ordinal);
+        Assert.Contains("<strong>Reset the network stack</strong> – Run command: netsh.exe winsock reset", html, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -457,5 +457,6 @@ public static partial class TextKeys
         .. ProfileRepairKeys(),
         .. UpdateKeys(),
         .. ConfirmKeys(),
+        .. ReportKeys(),
     ];
 }
