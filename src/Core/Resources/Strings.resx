@@ -64,6 +64,10 @@ Commands:
              Without an area it measures them. Temporary files are backed up
              first; the others are removed for good. Without --apply it only
              shows what would change.
+  printers [clear &lt;name&gt;... | --all | restart] [--apply]
+             Printers and the documents waiting for them. clear empties a queue
+             and restart restarts the print spooler. Without --apply it only
+             shows what would change. Needs a console run as administrator.
   events [--days &lt;n&gt;]
              Read the Windows event logs and explain blue screens, unexpected
              shutdowns, disk, driver and hardware errors. Default: last 30 days.
@@ -1948,6 +1952,159 @@ Commands:
   </data>
   <data name="Events.Tools.OpenFailed" xml:space="preserve">
     <value>Could not open it: {0}</value>
+  </data>
+  <data name="Safety.Kind.PurgePrintQueue" xml:space="preserve">
+    <value>Clear print queue</value>
+  </data>
+  <data name="Nav.Printers" xml:space="preserve">
+    <value>Printers</value>
+  </data>
+  <data name="Printers.Title" xml:space="preserve">
+    <value>Printers</value>
+  </data>
+  <data name="Printers.Intro" xml:space="preserve">
+    <value>See your printers and the documents waiting for them. Clear a stuck queue or restart the print spooler. Nothing is changed until you confirm.</value>
+  </data>
+  <data name="Printers.NeedsAdmin" xml:space="preserve">
+    <value>Clearing a queue and restarting the print spooler need administrator rights.</value>
+  </data>
+  <data name="Printers.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Printers.Reading" xml:space="preserve">
+    <value>Reading the printers...</value>
+  </data>
+  <data name="Printers.ReadFailed" xml:space="preserve">
+    <value>The printers could not be read: {0}</value>
+  </data>
+  <data name="Printers.Unreadable" xml:space="preserve">
+    <value>The printers cannot be read right now. The print spooler may be stopped.</value>
+  </data>
+  <data name="Printers.Empty" xml:space="preserve">
+    <value>No printers are installed.</value>
+  </data>
+  <data name="Printers.Summary" xml:space="preserve">
+    <value>{0} printers, {1} documents waiting</value>
+  </data>
+  <data name="Printers.Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Printers.NoJobs" xml:space="preserve">
+    <value>No documents waiting</value>
+  </data>
+  <data name="Printers.JobCount" xml:space="preserve">
+    <value>{0} waiting</value>
+  </data>
+  <data name="Printers.JobLine" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Printers.MoreJobs" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
+  <data name="Printers.Ports" xml:space="preserve">
+    <value>{0} on {1}</value>
+  </data>
+  <data name="Printers.State.Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Printers.State.Printing" xml:space="preserve">
+    <value>Printing</value>
+  </data>
+  <data name="Printers.State.Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Printers.State.Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Printers.State.Attention" xml:space="preserve">
+    <value>Needs attention</value>
+  </data>
+  <data name="Printers.Spooler.Title" xml:space="preserve">
+    <value>Print spooler</value>
+  </data>
+  <data name="Printers.Spooler.Text" xml:space="preserve">
+    <value>The Windows service that holds the documents until the printer takes them. Restarting it often frees a queue that does not move.</value>
+  </data>
+  <data name="Printers.Spooler.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Printers.Spooler.Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="Printers.Spooler.Changing" xml:space="preserve">
+    <value>Starting or stopping</value>
+  </data>
+  <data name="Printers.Spooler.Missing" xml:space="preserve">
+    <value>Not found on this PC</value>
+  </data>
+  <data name="Printers.Spooler.Disabled" xml:space="preserve">
+    <value>Turned off</value>
+  </data>
+  <data name="Printers.Restart" xml:space="preserve">
+    <value>Restart spooler</value>
+  </data>
+  <data name="Printers.ClearQueue" xml:space="preserve">
+    <value>Clear queue</value>
+  </data>
+  <data name="Printers.ClearAll" xml:space="preserve">
+    <value>Clear all queues</value>
+  </data>
+  <data name="Printers.ClearName" xml:space="preserve">
+    <value>Clear the queue of {0}</value>
+  </data>
+  <data name="Printers.RestartTitle" xml:space="preserve">
+    <value>Restart the print spooler</value>
+  </data>
+  <data name="Printers.ClearTitle" xml:space="preserve">
+    <value>Clear print queues</value>
+  </data>
+  <data name="Printers.Restarting" xml:space="preserve">
+    <value>Restarting the print spooler...</value>
+  </data>
+  <data name="Printers.Clearing" xml:space="preserve">
+    <value>Clearing the queues...</value>
+  </data>
+  <data name="Printers.Simulating" xml:space="preserve">
+    <value>Checking what would change...</value>
+  </data>
+  <data name="Printers.Done" xml:space="preserve">
+    <value>{0}: {1} done, {2} skipped, {3} failed.</value>
+  </data>
+  <data name="Printers.SimulationDone" xml:space="preserve">
+    <value>{0}: {1} step(s) would run, {2} skipped. Nothing was changed.</value>
+  </data>
+  <data name="Printers.Cancelled" xml:space="preserve">
+    <value>Cancelled. Nothing was changed.</value>
+  </data>
+  <data name="Printers.Failed" xml:space="preserve">
+    <value>The action failed: {0}</value>
+  </data>
+  <data name="Printers.NotFound" xml:space="preserve">
+    <value>The printer "{0}" was not found.</value>
+  </data>
+  <data name="Printers.QueueEmpty" xml:space="preserve">
+    <value>The queue is already empty.</value>
+  </data>
+  <data name="Printers.PurgeRefused" xml:space="preserve">
+    <value>Windows did not clear the queue of {0}: {1}</value>
+  </data>
+  <data name="Printers.Detail.Purged" xml:space="preserve">
+    <value>{0} document(s) removed from the queue.</value>
+  </data>
+  <data name="Printers.NothingToClear" xml:space="preserve">
+    <value>No queue has documents waiting.</value>
+  </data>
+  <data name="Cli.Printers.Unknown" xml:space="preserve">
+    <value>Unknown printers option: {0}</value>
+  </data>
+  <data name="Cli.Printers.Hint" xml:space="preserve">
+    <value>Use "printers clear &lt;name&gt;... [--apply]" or "printers restart [--apply]".</value>
+  </data>
+  <data name="Cli.Printers.Spooler" xml:space="preserve">
+    <value>Print spooler: {0}</value>
+  </data>
+  <data name="Cli.Printers.NoName" xml:space="preserve">
+    <value>Give the name of at least one printer, or --all.</value>
   </data>
   <data name="Nav.Profiles" xml:space="preserve">
     <value>User profiles</value>

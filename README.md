@@ -104,6 +104,7 @@ Every page in the light and the dark theme; click a picture to see it full size.
 - **Programs**: list, uninstall and safe removal of leftovers (page in the window and `programs` command).
 - **Cleanup**: measure, then free space in temporary files, Windows Update downloads,
   the Recycle Bin and old Vetrino backups (page in the window and `cleanup` command).
+- **Printers**: see the printers and their queues, clear a stuck queue, restart the print spooler (page in the window and `printers` command).
 - **HTML report** to attach to a ticket.
 - **Simulation mode and action log** for every action.
 
@@ -139,6 +140,7 @@ vetrino-cli repair [<name> [--apply]]
 vetrino-cli startup [disable|enable <id>... [--apply]]
 vetrino-cli programs [uninstall <id> [--apply]]
 vetrino-cli cleanup [<area>... [--apply]]
+vetrino-cli printers [clear <name>... | --all | restart] [--apply]
 vetrino-cli report [--output <file>] [--force] [--days <n>] [--no-events] [--actions <n>]
 vetrino-cli delete <file, folder or registry key>... [--apply]
 ```
