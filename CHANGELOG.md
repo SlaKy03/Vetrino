@@ -7,19 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Changed
 
 - Backups: the Cleanup page has a card about Vetrino's own backups: what they take, how much of it is older than the chosen days, an "Open folder" button, and the days after which the backups are offered for removal (3, 7 or 30; 7 by default), saved in `backup-days.txt` in Vetrino's data folder. Nothing is removed on its own: the old backups are still removed from the "Old Vetrino backups" row, with confirmation. A warning appears when the backups take 2 GB or more. The backups stay in `%LOCALAPPDATA%\Vetrino\Backups`, so they are not synced by OneDrive and are not left in a shared place.
 - Overview: the Startup tile is replaced by two tiles, Network (IPv4 address of the adapter that reaches the network, with the adapter name and the gateway) and Restart (whether Windows is waiting for a restart). The detailed list gets a Network section (adapter, IPv4 address, gateway, DNS servers, MAC address, DHCP, link speed; no IPv6, no public address, read with .NET) and a "Restart pending" row in the Windows section, in the window and in the HTML report.
 - Cleanup page: after a cleanup the page shows a summary (space removed, skipped and failed changes, or what a simulation would do) with an "Open in Activity" button, instead of a list of every file; the activity log keeps the full list.
 - Caution is shown in orange instead of yellow, easier to tell from green. Programs mark each risk level with its own shape (dot, triangle, cross) as well as its colour.
-
-### Added
-
-- Activity page: filters for the part of Vetrino a run came from (Cleanup, Repairs, Startup, Programs), "Only problems" (changes that failed or were refused) and a search in files, commands and errors. Changing the period reads the log again by itself.
-- Startup page: a Note column marks updaters, items Windows protects and items that cannot be changed, with the full note as a tooltip.
-
-## [0.2.0] - not released yet
 
 ### Fixed
 
@@ -41,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Activity page: filters for the part of Vetrino a run came from (Cleanup, Repairs, Startup, Programs), "Only problems" (changes that failed or were refused) and a search in files, commands and errors. Changing the period reads the log again by itself.
+- Startup page: a Note column marks updaters, items Windows protects and items that cannot be changed, with the full note as a tooltip.
 - Cleanup: a Cleanup page in the window and a `cleanup` console command measure, then free, the space taken by temporary files (yours, and `Windows\Temp` with administrator rights), the Windows Update downloads, the Recycle Bin and Vetrino's own backups older than 7 days. Temporary files are saved in a backup first; the other places are removed without one, each by a change that accepts only that place, and start unticked. The update services are stopped meanwhile and started again only if they were running, and the downloads are left alone while Windows waits for a restart to finish installing updates. Simulated by default, confirmed and logged.
 - Startup page: the items are a table with a filter and one button that turns the selected item off or on.
 - Repairs page: the repairs are a compact list with the buttons on the right, and the page scrolls to the progress when a repair starts. Temporary files are cleaned from the Cleanup page, which the "Free up space" tile of the overview opens; the console keeps `repair temp`.
@@ -61,21 +58,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Event log page in the window, using the same diagnosis as the command line, with a choice of period (7, 30 or 90 days).
 - Light and dark themes (Catppuccin Latte and Mocha, with a few colors darkened for contrast): follows the Windows setting by default, with a manual choice in the sidebar that is remembered.
 - Sidebar navigation between pages; results are kept when switching.
-
-### Changed
-
-- New look for the window: shared theme, cards for each section, clear states for empty, working and failed.
-- The saved report includes the event log diagnosis when it has been run in the same session.
-- The CBS.log summary reads the file names in every form Windows writes them (double quotes, single quotes, plain paths) and also lists files that "could not be reprojected".
-- When SFC itself ends with an error, the failure still lists the files that could not be repaired.
-- A restore point refused because System Restore is turned off says so and how to turn it on.
-- Only one change runs at a time in the window. While it runs, the window cannot be closed or restarted as administrator from any page: it says to wait, so no Windows tool is left running and every outcome reaches the log. A quick action pressed meanwhile says so instead of doing nothing.
-- The CBS.log summary keeps folders that contain " of " and names with brackets, such as `file[1].dll`.
-
-### Fixed
-
-- Overview: 32-bit programs started from `HKLM\...\WOW6432Node\...\Run` that were disabled in Task Manager were shown as enabled (their flag is kept in `StartupApproved\Run32`).
-- Console help: the list of repairs now includes `restore`.
 
 ## [0.1.0] - 2026-12-09
 
