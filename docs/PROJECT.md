@@ -216,8 +216,17 @@ All of it lives in `src/Core/Safety`:
 - A change whose check throws is blocked with the reason; the other changes of
   the plan still run.
 - The log (`Logging/JsonLinesActionLog`) is append-only, one JSON Lines file per
-  day in `%LOCALAPPDATA%\Vetrino\Logs`; backups go to
-  `%LOCALAPPDATA%\Vetrino\Backups`. Both folders are protected.
+  day in `Logs`; backups go to `Backups`. Both folders are protected. Each line
+  records the account, the PC and the version of Vetrino.
+- The data folder (`SafetyServices.DefaultDataDirectory`) is `%ProgramData%\Vetrino`
+  when Vetrino runs as administrator, so every administrator account of the PC
+  shares one history and one set of backups, and `%LOCALAPPDATA%\Vetrino`
+  otherwise. Every user may create folders in ProgramData, so
+  `SharedDataFolder` creates it with access for Administrators and SYSTEM only
+  (owner Administrators, nothing inherited) and uses it only when it is a real
+  folder (not a link), owned by Administrators, SYSTEM or TrustedInstaller, that
+  nobody else may change; otherwise the account's folder is used. Settings
+  (theme) and reports always stay in the account's folder.
 
 ### How the event log diagnosis is organized
 

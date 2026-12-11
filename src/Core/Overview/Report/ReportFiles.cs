@@ -7,7 +7,7 @@ namespace Vetrino.Core.Overview.Report;
 public static class ReportFiles
 {
     /// <summary>Default folder: <c>%LOCALAPPDATA%\Vetrino\Reports</c>.</summary>
-    public static string DefaultDirectory => Path.Combine(SafetyServices.DefaultDataDirectory, "Reports");
+    public static string DefaultDirectory => Path.Combine(SafetyServices.UserDataDirectory, "Reports");
 
     /// <summary>A name such as <c>Vetrino-OFFICE-PC-20261208-2230.html</c>, safe on any file system.</summary>
     public static string SuggestedName(PcOverview overview)

@@ -20,7 +20,7 @@ public class ThemeSettingTests : IDisposable
     public void DefaultPath_IsAFullPathInVetrinosDataFolder()
     {
         Assert.True(Path.IsPathFullyQualified(ThemeSetting.DefaultPath));
-        Assert.Equal(Vetrino.Core.Safety.SafetyServices.DefaultDataDirectory, Path.GetDirectoryName(ThemeSetting.DefaultPath));
+        Assert.Equal(Vetrino.Core.Safety.SafetyServices.UserDataDirectory, Path.GetDirectoryName(ThemeSetting.DefaultPath));
     }
 
     [Fact]
