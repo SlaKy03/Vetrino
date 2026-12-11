@@ -46,10 +46,32 @@
             <TextBlock Text="{loc:Text Profiles.Read}" />
           </StackPanel>
         </Button>
-        <TextBlock Text="{loc:Text Profiles.ReadOnlyNote}"
+        <Button x:Name="SelectUnusedButton"
+                Style="{StaticResource SecondaryButton}"
+                Margin="0,0,16,6"
+                IsEnabled="False"
+                ToolTip="{loc:Text Profiles.SelectUnusedHint}"
+                Click="OnSelectUnusedClick">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,1,8,0" VerticalAlignment="Center" />
+            <TextBlock x:Name="SelectUnusedText" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="DeleteButton"
+                Style="{StaticResource SecondaryButton}"
+                Margin="0,0,16,6"
+                IsEnabled="False"
+                Click="OnDeleteClick">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,1,8,0" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text Profiles.DeleteSelected}" />
+          </StackPanel>
+        </Button>
+        <TextBlock x:Name="SelectionText"
                    Style="{StaticResource MutedText}"
                    VerticalAlignment="Center"
-                   Margin="0,0,0,6" />
+                   Margin="0,0,0,6"
+                   AutomationProperties.LiveSetting="Polite" />
       </WrapPanel>
     </Border>
 

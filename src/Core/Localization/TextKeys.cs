@@ -450,6 +450,7 @@ public static partial class TextKeys
         .. CleanupKeys(),
         .. PrinterKeys(),
         .. ProfileKeys(),
+        .. ProfileDeleteKeys(),
         .. UpdateKeys(),
     ];
 }

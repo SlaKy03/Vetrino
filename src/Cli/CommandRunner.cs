@@ -37,7 +37,7 @@ internal static class CommandRunner
         Func<ProgramPlanner>? programPlanner = null,
         Func<SafetyServices, CleanupPlanner>? cleanupPlanner = null,
         Func<IUpdateSource>? updateSource = null,
-        Func<ProfileReader>? profileReader = null,
+        Func<ProfilePlanner>? profilePlanner = null,
         Func<SafetyServices, PrinterPlanner>? printerPlanner = null)
     {
         var command = args.Count == 0 ? "help" : args[0].ToLowerInvariant();
@@ -86,7 +86,13 @@ internal static class CommandRunner
                     programPlanner ?? ProgramPlanner.CreateDefault);
 
             case "profiles":
-                return ProfilesCommand.Run([.. args.Skip(1)], output, error, profileReader ?? ProfileReader.CreateDefault);
+                return ProfilesCommand.Run(
+                    [.. args.Skip(1)],
+                    input,
+                    output,
+                    error,
+                    services ?? (() => SafetyServices.CreateDefault()),
+                    profilePlanner ?? ProfilePlanner.CreateDefault);
 
             case "cleanup":
                 return CleanupCommand.Run(

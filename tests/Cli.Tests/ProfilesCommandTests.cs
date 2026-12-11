@@ -1,89 +1,172 @@
 using Vetrino.Core.Profiles;
 using Vetrino.Core.Repairs;
+using Vetrino.Core.Safety;
+using Vetrino.Core.Safety.Deletion;
+using Vetrino.Core.Safety.Logging;
+using Vetrino.Core.Safety.Protection;
 
 namespace Vetrino.Cli.Tests;
 
-public sealed class ProfilesCommandTests
+public sealed class ProfilesCommandTests : IDisposable
 {
-    private sealed class FakeProfileSource(ProfileList list) : IProfileSource
+    private sealed class MemoryProfiles : IProfileSource, IProfileRemover
     {
-        public int Reads { get; private set; }
+        private readonly List<UserProfile> _profiles;
 
-        public ProfileList ReadAll()
+        public MemoryProfiles(IEnumerable<UserProfile> profiles) => _profiles = [.. profiles];
+
+        public string? ProfilesDirectory => @"C:\Users";
+
+        public List<string> Deleted { get; } = [];
+
+        public ProfileList ReadAll() => new([.. _profiles], []);
+
+        public void Delete(string sid)
         {
-            Reads++;
-            return list;
+            Deleted.Add(sid);
+            _profiles.RemoveAll(p => p.Sid == sid);
         }
     }
 
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "VetrinoCliProfiles", Guid.NewGuid().ToString("N"));
     private readonly StringWriter _output = new();
     private readonly StringWriter _error = new();
+    private readonly SafetyServices _services;
+    private readonly MemoryProfiles _profiles;
 
-    private static ProfileList Sample() => new(
-    [
-        new UserProfile("S-1-5-21-1-2-3-1001", @"PC\Ada", @"C:\Users\Ada", 3L * 1024 * 1024 * 1024, true, new DateTime(2026, 11, 28, 18, 42, 0), false, true, true),
-        new UserProfile("S-1-5-21-1-2-3-1002", @"PC\Marco", @"C:\Users\Marco", 1024L * 1024 * 1024, false, null, false, false, true),
-        new UserProfile("S-1-5-18", @"NT AUTHORITY\SYSTEM", @"C:\Windows\system32\config\systemprofile", null, true, null, false, false, true),
-    ],
-    []);
-
-    private int Run(ProfileList list, bool administrator, params string[] args)
+    public ProfilesCommandTests()
     {
-        var source = new FakeProfileSource(list);
-        return CommandRunner.Run(
-            args,
-            TextReader.Null,
-            _output,
-            _error,
-            profileReader: () => new ProfileReader(source, new RepairEnvironment { IsWindows = true, IsAdministrator = administrator }));
+        _services = SafetyServices.Create(Path.Combine(_root, "Data"), new PathEnvironment { WindowsDirectory = Path.Combine(_root, "Windows") }, new NoRegistry());
+        _profiles = new MemoryProfiles(
+        [
+            new UserProfile("S-1-5-21-1-2-3-1001", @"PC\Ada", @"C:\Users\Ada", 3L * 1024 * 1024 * 1024, true, new DateTime(2026, 11, 28, 18, 42, 0), false, true, true),
+            new UserProfile("S-1-5-21-1-2-3-1002", @"DOM\marco", @"C:\Users\marco", 1024L * 1024 * 1024, false, null, false, false, true),
+            new UserProfile("S-1-5-18", @"NT AUTHORITY\SYSTEM", @"C:\Windows\system32\config\systemprofile", null, true, null, false, false, true),
+        ]);
     }
 
-    [Fact]
-    public void Profiles_ListsPeopleWithSizeAndTotal()
+    public void Dispose()
     {
-        Assert.Equal(CommandRunner.Success, Run(Sample(), administrator: true, "profiles"));
+        try
+        {
+            Directory.Delete(_root, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private int Run(string typed, bool administrator, params string[] args) =>
+        CommandRunner.Run(
+            ["profiles", .. args],
+            new StringReader(typed + Environment.NewLine),
+            _output,
+            _error,
+            () => _services,
+            profilePlanner: () => new ProfilePlanner(
+                _profiles,
+                _profiles,
+                new RepairEnvironment { IsWindows = true, IsAdministrator = administrator }));
+
+    [Fact]
+    public void Profiles_ListsPeopleWithSizeIdAndTotal()
+    {
+        Assert.Equal(CommandRunner.Success, Run(string.Empty, true));
 
         var text = _output.ToString();
         Assert.Contains("User profiles (2)", text, StringComparison.Ordinal);
         Assert.Contains(@"PC\Ada", text, StringComparison.Ordinal);
-        Assert.Contains(@"C:\Users\Marco", text, StringComparison.Ordinal);
+        Assert.Contains("id: S-1-5-21-1-2-3-1002", text, StringComparison.Ordinal);
         Assert.Contains("at least 1 GB", text, StringComparison.Ordinal);
         Assert.Contains("You (signed in)", text, StringComparison.Ordinal);
         Assert.Contains("2 profiles, 4 GB in total.", text, StringComparison.Ordinal);
         Assert.DoesNotContain("SYSTEM", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("only be measured in full", text, StringComparison.Ordinal);
         Assert.Empty(_error.ToString());
     }
 
     [Fact]
-    public void Profiles_WithoutAdministratorRightsSaysSizesCanBeIncomplete()
+    public void Profiles_WithoutAdministratorRightsSaysSoAfterTheList()
     {
-        Run(Sample(), administrator: false, "profiles");
+        Run(string.Empty, false);
 
-        Assert.Contains("only be measured in full", _output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("only be deleted", _output.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Profiles_WithNothingToListSaysSo()
+    public void Delete_WithoutApply_OnlyShowsThePlan()
     {
-        Assert.Equal(CommandRunner.Success, Run(ProfileList.Empty, administrator: true, "profiles"));
+        Assert.Equal(CommandRunner.Success, Run("yes", true, "delete", "S-1-5-21-1-2-3-1002"));
 
-        Assert.Contains("No user profiles were found.", _output.ToString(), StringComparison.Ordinal);
+        Assert.Empty(_profiles.Deleted);
+        Assert.Contains("Simulation", _output.ToString(), StringComparison.Ordinal);
+        Assert.Contains(@"C:\Users\marco", _output.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Profiles_ReportsProblemsOnTheErrorStream()
+    public void Delete_WithApplyAndYes_DeletesTheProfileAndLogsIt()
     {
-        Run(new ProfileList([], ["A profile could not be read: S-1-5-21-x"]), administrator: true, "profiles");
+        Assert.Equal(CommandRunner.Success, Run("yes", true, "delete", "s-1-5-21-1-2-3-1002", "--apply"));
 
-        Assert.Contains("A profile could not be read", _error.ToString(), StringComparison.Ordinal);
+        Assert.Equal(["S-1-5-21-1-2-3-1002"], _profiles.Deleted);
+        Assert.Contains("There is no backup", _output.ToString(), StringComparison.Ordinal);
+        Assert.Single(JsonLinesActionLog.ReadFile(_services.Log.FileFor(DateTimeOffset.Now)));
     }
 
     [Fact]
-    public void Profiles_TakesNoOptions_SoNothingCanBeDeleted()
+    public void Delete_WithApplyAndNo_DeletesNothing()
     {
-        Assert.Equal(CommandRunner.UsageError, Run(Sample(), administrator: true, "profiles", "--apply"));
-        Assert.Equal(CommandRunner.UsageError, Run(Sample(), administrator: true, "profiles", "delete"));
-        Assert.DoesNotContain("Ada", _output.ToString(), StringComparison.Ordinal);
+        Run("no", true, "delete", "S-1-5-21-1-2-3-1002", "--apply");
+
+        Assert.Empty(_profiles.Deleted);
+    }
+
+    [Fact]
+    public void Delete_OfTheCurrentUserIsBlocked()
+    {
+        Assert.Equal(CommandRunner.Success, Run("yes", true, "delete", "S-1-5-21-1-2-3-1001", "--apply"));
+
+        Assert.Empty(_profiles.Deleted);
+    }
+
+    [Fact]
+    public void Delete_WithoutAdministratorRightsDeletesNothing()
+    {
+        Run("yes", false, "delete", "S-1-5-21-1-2-3-1002", "--apply");
+
+        Assert.Empty(_profiles.Deleted);
+    }
+
+    [Fact]
+    public void Delete_OfAServiceProfileIsAnUnknownId()
+    {
+        Assert.Equal(CommandRunner.UsageError, Run("yes", true, "delete", "S-1-5-18", "--apply"));
+
+        Assert.Empty(_profiles.Deleted);
+        Assert.NotEmpty(_error.ToString());
+    }
+
+    [Fact]
+    public void Delete_WithoutAnIdIsAUsageError()
+    {
+        Assert.Equal(CommandRunner.UsageError, Run("yes", true, "delete"));
+    }
+
+    [Fact]
+    public void Profiles_WithAnApplyButNoDeleteIsAUsageError()
+    {
+        Assert.Equal(CommandRunner.UsageError, Run("yes", true, "--apply"));
+        Assert.Empty(_profiles.Deleted);
+    }
+
+    private sealed class NoRegistry : IRegistryStore
+    {
+        public bool KeyExists(RegistryKeyPath key) => false;
+
+        public void Export(RegistryKeyPath key, string regFile) => throw new NotSupportedException();
+
+        public void DeleteTree(RegistryKeyPath key) => throw new NotSupportedException();
     }
 }

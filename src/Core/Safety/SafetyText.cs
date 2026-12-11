@@ -20,6 +20,7 @@ public static class SafetyText
         ChangeKind.UninstallProgram => TextKeys.SafetyKindUninstallProgram,
         ChangeKind.EmptyRecycleBin => TextKeys.SafetyKindEmptyRecycleBin,
         ChangeKind.PurgePrintQueue => TextKeys.SafetyKindPurgePrintQueue,
+        ChangeKind.DeleteProfile => TextKeys.SafetyKindDeleteProfile,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     });
 
