@@ -23,6 +23,17 @@ public class HtmlReportTests
     }
 
     [Fact]
+    public void Render_ShowsTheBatterySectionWhenThePcHasABattery()
+    {
+        var unit = new BatteryUnit("DELL 9JM71", "SMP", "LION", 50_000, 42_500, 21_250, 312, BatteryState.Discharging);
+
+        var html = Render(new SampleSource { Battery = new BatteryInfo([unit]) });
+
+        Assert.Contains("85% of the original capacity", html, StringComparison.Ordinal);
+        Assert.Contains("Lithium-ion", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Render_EncodesTextFromThePc()
     {
         var html = Render(new SampleSource { ComputerName = "<script>alert(1)</script>&" });

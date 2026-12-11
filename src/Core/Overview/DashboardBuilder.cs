@@ -14,6 +14,7 @@ public enum DashboardTileKind
     Security,
     Disk,
     Network,
+    Battery,
     Restart,
     Events,
 }
@@ -50,6 +51,7 @@ public sealed class DashboardBuilder(CultureInfo? culture = null)
         AddIfNotNull(tiles, Disk(overview));
         AddIfNotNull(tiles, Security(overview));
         AddIfNotNull(tiles, Network(overview));
+        AddIfNotNull(tiles, Battery(overview));
         AddIfNotNull(tiles, Restart(overview));
         return tiles;
     }
@@ -205,6 +207,39 @@ public sealed class DashboardBuilder(CultureInfo? culture = null)
             : T(TextKeys.DashboardNetworkNoGateway, adapter.Name);
         return new DashboardTile(
             DashboardTileKind.Network, T(TextKeys.DashboardNetwork), adapter.IPv4Addresses[0], detail, adapter.HasGateway ? RowLevel.Normal : RowLevel.Warning);
+    }
+
+    // A PC without a battery gets no tile; the detailed list says there is none.
+    private DashboardTile? Battery(PcOverview overview)
+    {
+        if (overview.Battery is not { Batteries.Count: > 0 } battery)
+        {
+            return null;
+        }
+
+        var state = battery.State switch
+        {
+            BatteryState.Charging => T(TextKeys.BatteryStateCharging),
+            BatteryState.Discharging => T(TextKeys.BatteryStateDischarging),
+            BatteryState.NotCharging => T(TextKeys.BatteryStateNotCharging),
+            _ => T(TextKeys.BatteryStateUnknown),
+        };
+        var detail = battery.ChargePercent is { } charge
+            ? T(TextKeys.DashboardBatteryDetail, charge.ToString("0", _culture), state)
+            : T(TextKeys.DashboardBatteryDetailNoCharge, state);
+
+        if (battery.HealthPercent is not { } health)
+        {
+            return new DashboardTile(DashboardTileKind.Battery, T(TextKeys.DashboardBattery), T(TextKeys.DashboardBatteryNoHealth), detail);
+        }
+
+        return new DashboardTile(
+            DashboardTileKind.Battery,
+            T(TextKeys.DashboardBattery),
+            T(TextKeys.OverviewBatteryChargeValue, health.ToString("0", _culture)),
+            detail,
+            OverviewViewBuilder.HealthLevel(health),
+            health / 100.0);
     }
 
     private DashboardTile? Restart(PcOverview overview)

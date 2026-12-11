@@ -2425,4 +2425,94 @@ Commands:
   <data name="Profiles.Reason.BuiltIn" xml:space="preserve">
     <value>This is an account Windows creates itself (Administrator, Guest, DefaultUser...). It is never deleted.</value>
   </data>
+  <data name="Dashboard.Battery" xml:space="preserve">
+    <value>Battery health</value>
+    <comment>Title of the battery tile</comment>
+  </data>
+  <data name="Dashboard.Battery.Detail" xml:space="preserve">
+    <value>{0}% charged · {1}</value>
+    <comment>{0} = charge percent, {1} = state such as Charging</comment>
+  </data>
+  <data name="Dashboard.Battery.DetailNoCharge" xml:space="preserve">
+    <value>{0}</value>
+    <comment>{0} = state such as Charging</comment>
+  </data>
+  <data name="Dashboard.Battery.NoHealth" xml:space="preserve">
+    <value>Capacity not reported</value>
+    <comment>Value when the battery does not report its capacity</comment>
+  </data>
+  <data name="Overview.Section.Battery" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="Overview.Battery.None" xml:space="preserve">
+    <value>No battery found in this PC</value>
+  </data>
+  <data name="Overview.Battery.Name" xml:space="preserve">
+    <value>Battery</value>
+    <comment>Label of the battery name row</comment>
+  </data>
+  <data name="Overview.Battery.Manufacturer" xml:space="preserve">
+    <value>Battery maker</value>
+  </data>
+  <data name="Overview.Battery.Chemistry" xml:space="preserve">
+    <value>Battery type</value>
+  </data>
+  <data name="Overview.Battery.DesignCapacity" xml:space="preserve">
+    <value>Original capacity</value>
+    <comment>Capacity when the battery was new</comment>
+  </data>
+  <data name="Overview.Battery.FullCapacity" xml:space="preserve">
+    <value>Capacity when full today</value>
+  </data>
+  <data name="Overview.Battery.Health" xml:space="preserve">
+    <value>Battery health</value>
+  </data>
+  <data name="Overview.Battery.HealthValue" xml:space="preserve">
+    <value>{0}% of the original capacity</value>
+    <comment>{0} = percent</comment>
+  </data>
+  <data name="Overview.Battery.Charge" xml:space="preserve">
+    <value>Charge level</value>
+  </data>
+  <data name="Overview.Battery.ChargeValue" xml:space="preserve">
+    <value>{0}%</value>
+    <comment>{0} = percent</comment>
+  </data>
+  <data name="Overview.Battery.Status" xml:space="preserve">
+    <value>Power status</value>
+  </data>
+  <data name="Overview.Battery.Cycles" xml:space="preserve">
+    <value>Charge cycles</value>
+  </data>
+  <data name="Overview.Battery.CapacityValue" xml:space="preserve">
+    <value>{0} Wh</value>
+    <comment>{0} = watt-hours</comment>
+  </data>
+  <data name="Battery.State.Charging" xml:space="preserve">
+    <value>Charging</value>
+  </data>
+  <data name="Battery.State.Discharging" xml:space="preserve">
+    <value>On battery</value>
+  </data>
+  <data name="Battery.State.NotCharging" xml:space="preserve">
+    <value>Plugged in, not charging</value>
+  </data>
+  <data name="Battery.State.Unknown" xml:space="preserve">
+    <value>Not reported</value>
+  </data>
+  <data name="Battery.Chemistry.LithiumIon" xml:space="preserve">
+    <value>Lithium-ion</value>
+  </data>
+  <data name="Battery.Chemistry.LithiumPolymer" xml:space="preserve">
+    <value>Lithium polymer</value>
+  </data>
+  <data name="Battery.Chemistry.NickelMetalHydride" xml:space="preserve">
+    <value>Nickel metal hydride</value>
+  </data>
+  <data name="Battery.Chemistry.NickelCadmium" xml:space="preserve">
+    <value>Nickel cadmium</value>
+  </data>
+  <data name="Battery.Chemistry.LeadAcid" xml:space="preserve">
+    <value>Lead acid</value>
+  </data>
 </root>

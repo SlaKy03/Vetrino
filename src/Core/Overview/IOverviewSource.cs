@@ -23,6 +23,9 @@ public interface IOverviewSource
     /// <summary>The connected network adapters. A source that cannot tell leaves the section out.</summary>
     NetworkInfo? ReadNetwork() => null;
 
+    /// <summary>The batteries; an empty list on a PC without one. A source that cannot tell leaves the section out.</summary>
+    BatteryInfo? ReadBattery() => null;
+
     /// <summary>Whether Windows waits for a restart. <c>null</c> when the source cannot tell.</summary>
     bool? ReadRestartPending() => null;
 }

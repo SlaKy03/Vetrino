@@ -22,5 +22,7 @@ public sealed class WindowsOverviewSource : IOverviewSource
 
     public NetworkInfo? ReadNetwork() => NetworkReader.Read();
 
+    public BatteryInfo? ReadBattery() => BatteryReader.Read();
+
     public bool? ReadRestartPending() => RestartPendingReader.Read();
 }
