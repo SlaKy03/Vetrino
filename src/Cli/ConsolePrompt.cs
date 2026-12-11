@@ -36,7 +36,19 @@ internal static class PlanWriter
             output.WriteLine(Text.Get(TextKeys.SafetyConfirmChanges));
             foreach (var (change, _) in ready)
             {
-                output.WriteLine($"  - {SafetyText.Describe(change.Kind)}: {change.Target}");
+                output.WriteLine($"  - {SafetyText.DescribeLine(change)}");
+            }
+
+            output.WriteLine();
+        }
+
+        var warnings = SafetyText.Warnings(changes);
+        if (warnings.Count > 0)
+        {
+            output.WriteLine(Text.Get(TextKeys.ConfirmIrreversibleTitle) + ":");
+            foreach (var warning in warnings)
+            {
+                output.WriteLine($"  {warning}");
             }
 
             output.WriteLine();
