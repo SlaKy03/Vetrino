@@ -39,7 +39,11 @@ public static partial class TextKeys
     public const string EventsAllSeen = "Events.All.Seen";
     public const string EventsAllIntro = "Events.All.Intro";
     public const string EventsAllNoSteps = "Events.All.NoSteps";
-    public const string EventsAllBack = "Events.All.Back";
+    public const string EventsTabsName = "Events.Tabs.Name";
+    public const string EventsTabProblems = "Events.Tab.Problems";
+    public const string EventsTabSolutions = "Events.Tab.Solutions";
+    public const string EventsTabDetails = "Events.Tab.Details";
+    public const string EventsTableName = "Events.Table.Name";
 
     private static string[] AdviceKeys() =>
     [
@@ -80,6 +84,10 @@ public static partial class TextKeys
         EventsAllSeen,
         EventsAllIntro,
         EventsAllNoSteps,
-        EventsAllBack,
+        EventsTabsName,
+        EventsTabProblems,
+        EventsTabSolutions,
+        EventsTabDetails,
+        EventsTableName,
     ];
 }
