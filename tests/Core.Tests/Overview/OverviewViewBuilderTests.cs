@@ -186,7 +186,7 @@ public class OverviewViewBuilderTests
     [Fact]
     public void Build_NoConnectedAdapter_SaysSo()
     {
-        var network = BuildFrom(new SampleSource { Network = new NetworkInfo([]) })[^1];
+        var network = BuildFrom(new SampleSource { Network = new NetworkInfo([]) }).Single(s => s.Title == "Network");
 
         Assert.Equal("No connected adapter has an IPv4 address.", Assert.Single(network.Rows).Value);
     }
