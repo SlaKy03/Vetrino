@@ -13,6 +13,73 @@ safely and leave a report of the work done.
 > brings the PC overview with an HTML report. Version 0.2.0 (in `main`, not released yet)
 > adds the event log diagnosis, the basic repairs, startup items, installed programs and cleanup.
 
+## Screenshots
+
+The pictures follow your GitHub theme. They show made-up data, not a real PC.
+
+### Overview
+
+The PC at a glance: hardware, Windows, disks, security and live CPU and memory.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img alt="Overview" src="docs/images/overview-light.png">
+</picture>
+
+### Event log
+
+Blue screens, unexpected shutdowns and disk or driver errors explained in plain words.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/events-dark.png">
+  <img alt="Event log" src="docs/images/events-light.png">
+</picture>
+
+### Repairs
+
+SFC, DISM, Windows Update and network resets: simulated first, confirmed, logged.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/repairs-dark.png">
+  <img alt="Repairs" src="docs/images/repairs-light.png">
+</picture>
+
+### Cleanup
+
+See how much space each place takes, then free it with a backup where it makes sense.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cleanup-dark.png">
+  <img alt="Cleanup" src="docs/images/cleanup-light.png">
+</picture>
+
+### Startup
+
+Turn programs and scheduled tasks that start with Windows off and back on, deleting nothing.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/startup-dark.png">
+  <img alt="Startup" src="docs/images/startup-light.png">
+</picture>
+
+### Programs
+
+Installed programs, uninstalled with their own uninstaller, with the risk of each one.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/programs-dark.png">
+  <img alt="Programs" src="docs/images/programs-light.png">
+</picture>
+
+### Activity
+
+Everything Vetrino did on this PC, with filters, read from the action log.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/activity-dark.png">
+  <img alt="Activity" src="docs/images/activity-light.png">
+</picture>
+
 ## Planned for 1.0
 
 - **PC overview**: hardware, Windows, disks, memory, startup, security status.
