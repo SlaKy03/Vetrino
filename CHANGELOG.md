@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deletion: Vetrino started from the root of a drive (a USB stick, `C:\`) no longer treats the whole drive as its own folder, which made it refuse every deletion there; only its own file is protected.
 - Deletion also protects the shared .NET runtime, `Common Files\microsoft shared` and `Common Files\System`, the installer cache in `ProgramData\Package Cache`, and the folders of a Windows upgrade (`$Windows.~BT`, `$Windows.~WS`, `Windows.old`).
 - Printers: clearing the queue of a printer shared by a print server (`\\server\printer`) now warns, before the confirmation, that the documents of the other users waiting in that queue are removed too.
+- Programs: an uninstall no longer waits forever when the uninstaller leaves a browser open at the end (a survey page): once the program has left the list of installed programs, nothing more is waited for. An uninstaller that hands the work to a copy of itself which escapes the watch is no longer reported as "still installed" too early: the list is asked again every 2 seconds for up to a minute first.
 
 ## [0.2.0] - 2026-12-11
 
