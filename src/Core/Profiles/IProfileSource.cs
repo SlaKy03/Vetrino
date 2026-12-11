@@ -6,6 +6,13 @@ namespace Vetrino.Core.Profiles;
 public interface IProfileSource
 {
     ProfileList ReadAll();
+
+    /// <summary>One profile by its identifier, read afresh and without measuring its folder; <c>null</c> when it is not listed.</summary>
+    UserProfile? Find(string sid) =>
+        ReadAll().Profiles.FirstOrDefault(p => p.Sid.Equals(sid, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The folder that holds the profiles (usually <c>C:\Users</c>), or <c>null</c> when it is not known.</summary>
+    string? ProfilesDirectory => null;
 }
 
 /// <summary>Used where there is nothing to read (not Windows).</summary>

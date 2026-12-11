@@ -47,8 +47,11 @@ Commands:
              program's own uninstaller (msiexec for MSI packages) and checks
              that the program is gone. Without --apply it only shows what would
              run. Programs for every user need a console run as administrator.
-  profiles   List the Windows user profiles with the size of each folder and
-             when it was last used. Read-only: nothing is changed or deleted.
+  profiles [delete &lt;id&gt;... [--apply]]
+             Windows user profiles with the size of each folder, last use and an
+             id. delete removes profiles through Windows (folder and registry
+             entries together, no backup). Without --apply it only shows what
+             would be deleted. Needs a console run as administrator.
   startup [disable|enable &lt;id&gt;... [--apply]]
              Programs that start with Windows and scheduled tasks that are not
              part of Windows. disable turns items off and enable turns them back
@@ -1951,7 +1954,7 @@ Commands:
     <value>User profiles</value>
   </data>
   <data name="Profiles.Intro" xml:space="preserve">
-    <value>The Windows user profiles on this PC, with the size of each folder and when it was last used. This page only reads: nothing is changed or deleted.</value>
+    <value>The Windows user profiles on this PC, with the size of each folder and when it was last used. Select the profiles of users that are gone and delete them: Windows removes the folder and its registry entries together.</value>
   </data>
   <data name="Profiles.Read" xml:space="preserve">
     <value>Read profiles</value>
@@ -1972,7 +1975,7 @@ Commands:
     <value>A profile could not be read: {0}</value>
   </data>
   <data name="Profiles.NeedsAdmin" xml:space="preserve">
-    <value>The folders of other users can only be measured in full when Vetrino runs as administrator. Without it their sizes are "at least" values.</value>
+    <value>Profiles can only be deleted, and the folders of other users measured in full, when Vetrino runs as administrator.</value>
   </data>
   <data name="Profiles.Done" xml:space="preserve">
     <value>{0} profiles, {1} in total.</value>
@@ -2008,7 +2011,7 @@ Commands:
     <value>Temporary profile left by Windows</value>
   </data>
   <data name="Profiles.Status.UnknownAccount" xml:space="preserve">
-    <value>Account no longer exists</value>
+    <value>Account not found by Windows</value>
   </data>
   <data name="Profiles.SizeAtLeast" xml:space="preserve">
     <value>at least {0}</value>
@@ -2017,7 +2020,7 @@ Commands:
     <value>Unknown</value>
   </data>
   <data name="Profiles.ReadOnlyNote" xml:space="preserve">
-    <value>Read-only. Removing a profile is done in Windows (System Properties, User Profiles) or by deleting the account.</value>
+    <value>Deleting needs administrator rights, asks for confirmation and is logged. The account itself is not touched.</value>
   </data>
   <data name="Cli.Profiles.Header" xml:space="preserve">
     <value>User profiles</value>
@@ -2192,6 +2195,78 @@ Commands:
   </data>
   <data name="Updates.Code.80248007" xml:space="preserve">
     <value>Windows Update's own data store is missing information.</value>
+  </data>
+  <data name="Safety.Kind.DeleteProfile" xml:space="preserve">
+    <value>Delete user profile</value>
+  </data>
+  <data name="Profiles.Plan.Title" xml:space="preserve">
+    <value>Delete user profiles</value>
+  </data>
+  <data name="Profiles.Reason.Current" xml:space="preserve">
+    <value>This is the profile of the user running Vetrino.</value>
+  </data>
+  <data name="Profiles.Reason.SignedIn" xml:space="preserve">
+    <value>The user is signed in now. Sign them out first.</value>
+  </data>
+  <data name="Profiles.Reason.Service" xml:space="preserve">
+    <value>This profile belongs to Windows itself.</value>
+  </data>
+  <data name="Profiles.Reason.Temporary" xml:space="preserve">
+    <value>This is a leftover entry of a temporary profile, not a profile that can be deleted.</value>
+  </data>
+  <data name="Profiles.Reason.Outside" xml:space="preserve">
+    <value>The folder is not directly inside the profiles folder of Windows, so it is left alone.</value>
+  </data>
+  <data name="Profiles.Reason.NoRoot" xml:space="preserve">
+    <value>Windows does not say where the profiles folder is, so the folder cannot be checked.</value>
+  </data>
+  <data name="Profiles.Reason.Gone" xml:space="preserve">
+    <value>The profile is no longer listed by Windows.</value>
+  </data>
+  <data name="Profiles.Detail.Deleted" xml:space="preserve">
+    <value>Windows removed the profile folder and its registry entries.</value>
+  </data>
+  <data name="Profiles.StillListed" xml:space="preserve">
+    <value>Windows still lists the profile after the deletion.</value>
+  </data>
+  <data name="Profiles.DeleteSelected" xml:space="preserve">
+    <value>Delete selected</value>
+  </data>
+  <data name="Profiles.SelectUnused" xml:space="preserve">
+    <value>Select unused for {0} days</value>
+  </data>
+  <data name="Profiles.SelectUnusedHint" xml:space="preserve">
+    <value>Selects the profiles nobody has signed in to for that long. Profiles that are signed in or belong to you are never selected.</value>
+  </data>
+  <data name="Profiles.SelectOne" xml:space="preserve">
+    <value>Select one or more profiles to delete them.</value>
+  </data>
+  <data name="Profiles.SelectedCount" xml:space="preserve">
+    <value>{0} selected, {1} to free.</value>
+  </data>
+  <data name="Profiles.DeleteWarning" xml:space="preserve">
+    <value>Deleting a profile removes the user's desktop, documents, downloads and settings from this PC. There is no backup. A domain user gets a new empty profile at the next sign-in.</value>
+  </data>
+  <data name="Profiles.DeleteDone" xml:space="preserve">
+    <value>Profiles: {0} deleted, {1} skipped, {2} failed.</value>
+  </data>
+  <data name="Profiles.DeleteSimulated" xml:space="preserve">
+    <value>Simulation finished: nothing was deleted.</value>
+  </data>
+  <data name="Profiles.DeleteCancelled" xml:space="preserve">
+    <value>Cancelled: nothing was deleted.</value>
+  </data>
+  <data name="Profiles.DeleteFailed" xml:space="preserve">
+    <value>The profiles could not be deleted: {0}</value>
+  </data>
+  <data name="Cli.Profiles.MissingId" xml:space="preserve">
+    <value>Say which profile to delete, by the id shown in the list.</value>
+  </data>
+  <data name="Cli.Profiles.UnknownId" xml:space="preserve">
+    <value>No profile with the id {0}. Run "profiles" to see the ids.</value>
+  </data>
+  <data name="Profiles.Reason.BuiltIn" xml:space="preserve">
+    <value>This is an account Windows creates itself (Administrator, Guest, DefaultUser...). It is never deleted.</value>
   </data>
   <data name="Dashboard.Battery" xml:space="preserve">
     <value>Battery health</value>

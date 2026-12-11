@@ -24,6 +24,9 @@ public sealed record UserProfile(
     /// <summary>Profiles of Windows itself (system, local service, network service): not a person's profile.</summary>
     public bool IsService => ProfileRules.IsServiceSid(Sid);
 
+    /// <summary>Administrator, Guest, DefaultUser and the other accounts Windows makes itself: never deleted.</summary>
+    public bool IsBuiltIn => ProfileRules.IsBuiltIn(Sid, Account, Path);
+
     /// <summary>A temporary profile Windows keeps after a failed sign-in (its identifier ends in <c>.bak</c>).</summary>
     public bool IsLeftover => ProfileRules.IsLeftoverSid(Sid);
 

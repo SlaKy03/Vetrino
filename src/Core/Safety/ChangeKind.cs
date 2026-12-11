@@ -33,4 +33,7 @@ public enum ChangeKind
 
     /// <summary>Empties the Recycle Bin through Windows. There is no backup.</summary>
     EmptyRecycleBin,
+
+    /// <summary>Deletes a user profile through Windows: its folder and its registry entries, with no backup.</summary>
+    DeleteProfile,
 }
