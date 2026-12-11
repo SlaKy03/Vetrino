@@ -47,6 +47,10 @@ public static partial class TextKeys
     public const string CleanupDetailBinEmptied = "Cleanup.Detail.BinEmptied";
     public const string CleanupReasonNotCache = "Cleanup.Reason.NotCache";
     public const string CleanupDetailNoBackup = "Cleanup.Detail.NoBackup";
+    public const string CleanupDetailTempNoBackup = "Cleanup.Detail.TempNoBackup";
+    public const string CleanupReasonNotTemp = "Cleanup.Reason.NotTemp";
+    public const string CleanupReasonTempInUse = "Cleanup.Reason.TempInUse";
+    public const string CleanupTempWarning = "Cleanup.TempWarning";
     public const string CleanupReasonNotBackupDay = "Cleanup.Reason.NotBackupDay";
     public const string CleanupReasonBackupTooNew = "Cleanup.Reason.BackupTooNew";
     public const string CleanupDetailBackupRemoved = "Cleanup.Detail.BackupRemoved";
@@ -127,6 +131,10 @@ public static partial class TextKeys
         CleanupDetailBinEmptied,
         CleanupReasonNotCache,
         CleanupDetailNoBackup,
+        CleanupDetailTempNoBackup,
+        CleanupReasonNotTemp,
+        CleanupReasonTempInUse,
+        CleanupTempWarning,
         CleanupReasonNotBackupDay,
         CleanupReasonBackupTooNew,
         CleanupDetailBackupRemoved,

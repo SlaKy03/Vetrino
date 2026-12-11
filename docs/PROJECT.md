@@ -98,7 +98,12 @@ a backup is kept where it makes sense.
 
 - **Temporary files** (user Temp, and `Windows\Temp` with administrator rights): the same rule as the
   temporary files repair (older than one day, not in use, `.net` never touched), through the safe deleter
-  with a zip backup.
+  with a zip backup. Decided with the user on 11 December 2026: an entry that nothing has created or
+  changed for 7 days (`TempRules.NoBackupAge`, checked down to its last file) is deleted without a backup by
+  `DeleteOldTempItemChange`, which accepts only entries directly inside a folder named `...Temp` or `...Tmp`
+  (a `TEMP` variable pointing elsewhere keeps the backup), checks age and "in use" again right before the
+  deletion, and counts as a change that cannot be undone in the confirmation. The temporary files repair
+  (`repair temp`) follows the same rule.
 - **Windows Update downloads**: the items directly inside `Windows\SoftwareDistribution\Download`, deleted
   without a backup by a dedicated change that accepts nothing else, after stopping `wuauserv` and `bits`;
   only the services that were running are started again. Refused while Windows Update waits for a restart

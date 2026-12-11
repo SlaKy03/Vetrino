@@ -158,31 +158,32 @@ internal static class FileSystemOperations
     /// </summary>
     public static long DeleteWithoutBackup(FileSystemInfo item)
     {
-        var items = new List<FileSystemInfo>();
+        // The same deletion as after a backup, so the same checks apply on the way: on Windows each item is
+        // deleted through a handle checked to be where it was listed, and what changed after it was listed stays.
+        var items = new List<BackedUpItem>();
         var bytes = Collect(item, items);
-        for (var i = items.Count - 1; i >= 0; i--)
-        {
-            ClearReadOnly(items[i]);
-            items[i].Delete();
-        }
-
+        Delete(items);
         return bytes;
     }
 
-    private static long Collect(FileSystemInfo info, List<FileSystemInfo> items)
+    private static long Collect(FileSystemInfo info, List<BackedUpItem> items)
     {
-        items.Add(info);
         if (IsLink(info))
         {
+            items.Add(new BackedUpItem(info, IsLink: true, 0, default));
             return 0;
         }
 
         if (info is DirectoryInfo folder)
         {
+            items.Add(new BackedUpItem(folder, IsLink: false, 0, default));
             return folder.EnumerateFileSystemInfos("*", AllEntries).Sum(child => Collect(child, items));
         }
 
-        return ((FileInfo)info).Length;
+        var file = (FileInfo)info;
+        file.Refresh();
+        items.Add(new BackedUpItem(file, IsLink: false, file.Length, file.LastWriteTimeUtc));
+        return file.Length;
     }
 
     private static void Add(ZipArchive zip, FileSystemInfo info, string entryPath, List<BackedUpItem> saved)
