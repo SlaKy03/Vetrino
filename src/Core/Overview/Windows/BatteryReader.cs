@@ -215,7 +215,7 @@ internal static class BatteryReader
         public IntPtr Reserved;
     }
 
-    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    [DllImport("setupapi.dll", EntryPoint = "SetupDiGetClassDevsW", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
     private static extern SafeDeviceInfoSetHandle SetupDiGetClassDevs(in Guid classGuid, string? enumerator, IntPtr parent, uint flags);
 
     [DllImport("setupapi.dll", SetLastError = true, ExactSpelling = true)]
