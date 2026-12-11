@@ -38,6 +38,7 @@ public partial class MainWindow : Window
         CleanupView.Attach(_session);
         CleanupView.ActivityRequested += OnCleanupActivityRequested;
         StartupView.Attach(_session);
+        ProfilesView.Attach(_session);
         ProgramsView.Attach(_session);
 
         // Show the saved choice; the Checked events only react while the window is ready.
@@ -200,6 +201,7 @@ public partial class MainWindow : Window
             else if (CleanupNav.IsChecked == true) { await CleanupView.AnalyzeAsync(); }
             else if (StartupNav.IsChecked == true) { await StartupView.ReadAsync(); }
             else if (ProgramsNav.IsChecked == true) { await ProgramsView.ReadAsync(); }
+            else if (ProfilesNav.IsChecked == true) { await ProfilesView.ReadAsync(); }
             else if (ActivityNav.IsChecked == true) { await ActivityView.RefreshAsync(); }
             else if (UpdatesNav.IsChecked == true) { await UpdatesView.CheckAsync(); }
         }
@@ -254,7 +256,7 @@ public partial class MainWindow : Window
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
         // Checked also fires while the window is being built, before every page exists.
-        if (OverviewView is null || EventsView is null || RepairsView is null || CleanupView is null || StartupView is null || ProgramsView is null || ActivityView is null || UpdatesView is null)
+        if (OverviewView is null || EventsView is null || RepairsView is null || CleanupView is null || StartupView is null || ProgramsView is null || ProfilesView is null || UpdatesView is null || ActivityView is null)
         {
             return;
         }
@@ -265,6 +267,7 @@ public partial class MainWindow : Window
         CleanupView.Visibility = CleanupNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         StartupView.Visibility = StartupNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ProgramsView.Visibility = ProgramsNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        ProfilesView.Visibility = ProfilesNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ActivityView.Visibility = ActivityNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         UpdatesView.Visibility = UpdatesNav.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
