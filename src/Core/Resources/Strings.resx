@@ -1984,13 +1984,25 @@ Vetrino stays open. If a change was running, check its outcome on the Activity p
     <value>{0} line(s), {1} event(s) in total</value>
   </data>
   <data name="Events.All.Intro" xml:space="preserve">
-    <value>The steps for every line in the table, each one only once, in the order to do them. Select a line to see only the steps for that problem.</value>
+    <value>The steps for every line in the table, each one only once, in the order to do them. They follow the filter and the search box, so pick a kind of problem to see only its steps.</value>
   </data>
   <data name="Events.All.NoSteps" xml:space="preserve">
     <value>There are no steps to suggest for the lines in the table.</value>
   </data>
-  <data name="Events.All.Back" xml:space="preserve">
-    <value>All problems</value>
+  <data name="Events.Tabs.Name" xml:space="preserve">
+    <value>Event log sections</value>
+  </data>
+  <data name="Events.Tab.Problems" xml:space="preserve">
+    <value>Problems ({0})</value>
+  </data>
+  <data name="Events.Tab.Solutions" xml:space="preserve">
+    <value>Solutions ({0})</value>
+  </data>
+  <data name="Events.Tab.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Events.Table.Name" xml:space="preserve">
+    <value>Problems found in the event logs</value>
   </data>
   <data name="Events.Detail.Seen" xml:space="preserve">
     <value>{0} time(s), last {1}</value>
