@@ -25,6 +25,9 @@ public partial class MainWindow : Window
     /// </summary>
     internal static bool LoadOnOpen { get; set; } = true;
 
+    // Cancelled when the window is closed, so the reads made at start stop instead of going on.
+    private readonly CancellationTokenSource _closing = new();
+
     public MainWindow()
     {
         // Read before the window is built: building it already checks the first page.
@@ -53,6 +56,7 @@ public partial class MainWindow : Window
         }).IsChecked = true;
 
         ApplyLaunchOptions(launch);
+        Closed += (_, _) => _closing.Cancel();
     }
 
     private bool _launchApplied;
@@ -136,6 +140,10 @@ public partial class MainWindow : Window
             return;
         }
 
+        // The two slowest pages show "loading" from the start, so a page opened before its turn is not blank.
+        ProfilesView.ShowQueued();
+        UpdatesView.ShowQueued();
+
         // One after the other: the overview first, because it is the page that opens, and the slow event logs last.
         // Each page reports its own failure, so a failed read never stops the next one.
         await OverviewView.RefreshAsync();
@@ -144,6 +152,11 @@ public partial class MainWindow : Window
         await PrintersView.ReadAsync();
         await ActivityView.RefreshAsync();
         await EventsView.RefreshAsync();
+
+        // Then the two that cost the most: the profile folders are measured (disk) and Windows Update is asked
+        // (network, can take a minute). Both run gently, one at a time, and a page the user already read is skipped.
+        await ProfilesView.PreloadAsync(_closing.Token);
+        await UpdatesView.PreloadAsync(_closing.Token);
     }
 
     // A change that is running is never cut off by closing the window: the Windows tool it started

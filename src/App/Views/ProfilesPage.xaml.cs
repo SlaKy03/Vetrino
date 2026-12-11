@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Vetrino.Core.Background;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
 using Vetrino.Core.Profiles;
@@ -12,7 +13,8 @@ namespace Vetrino.App.Views;
 /// User profiles page: the Windows profiles of this PC with the size of each folder and when it was last used, in
 /// one table. Selected profiles can be deleted (never the account): Windows removes the folder and its registry
 /// entries together, after the same simulation, confirmation and log as every other change. Reading, measuring
-/// and deleting run on a worker thread.
+/// and deleting run on a worker thread. The window reads the profiles once when it opens (gently, last of all the
+/// pages), so the table is usually there when the page is opened.
 /// </summary>
 public partial class ProfilesPage : UserControl
 {
@@ -24,6 +26,10 @@ public partial class ProfilesPage : UserControl
     private DataGrid? _grid;
     private bool _loaded;
     private bool _busy;
+
+    // True from the moment the window shows the page as loading until the first read starts, so a read the user
+    // starts first is never repeated by the one made when the window opened.
+    private bool _queued;
 
     public ProfilesPage()
     {
@@ -38,20 +44,56 @@ public partial class ProfilesPage : UserControl
     private async void OnReadClick(object? sender, EventArgs e) => await ReadAsync();
 
     /// <summary>Reads the profiles in the background. Also used by F5.</summary>
-    internal async Task ReadAsync()
+    internal Task ReadAsync() => ReadAsync(gentle: false, CancellationToken.None);
+
+    /// <summary>
+    /// Shows the page as loading while it waits for its turn in the reads made when the window opens. The page is
+    /// not busy yet: the Read button works and starts the read at once.
+    /// </summary>
+    internal void ShowQueued()
+    {
+        _queued = true;
+        StatusText.Text = string.Empty;
+        Result.ShowLoading(Text.Get(TextKeys.ProfilesLoading));
+    }
+
+    /// <summary>
+    /// The read made when the window opens, one of several that run one after the other. Folders are measured
+    /// gently (few at once, low priority) and the read stops when <paramref name="cancellation"/> is cancelled.
+    /// It does nothing when the page was read already.
+    /// </summary>
+    internal async Task PreloadAsync(CancellationToken cancellation)
+    {
+        if (_queued)
+        {
+            await ReadAsync(gentle: true, cancellation);
+        }
+    }
+
+    private async Task ReadAsync(bool gentle, CancellationToken cancellation)
     {
         if (_busy)
         {
             return;
         }
 
+        _queued = false;
         SetBusy(true);
         StatusText.Text = string.Empty;
         Result.ShowLoading(Text.Get(TextKeys.ProfilesLoading));
 
         try
         {
-            ShowList(await Task.Run(() => ProfilePlanner.CreateDefault().Read()));
+            // The read of the Read button runs on the pool as fast as it can; the one made at start runs on a thread of
+            // its own at a low priority, and does not keep the program open.
+            var list = gentle
+                ? await BackgroundWork.Run(token => ProfilePlanner.CreateDefault().Read(new ProfileReadOptions { Gentle = true, Cancellation = token }), cancellation)
+                : await Task.Run(() => ProfilePlanner.CreateDefault().Read());
+            ShowList(list);
+        }
+        catch (OperationCanceledException)
+        {
+            // The window is closing: nothing to show.
         }
         catch (Exception ex)
         {

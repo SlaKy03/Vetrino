@@ -18,11 +18,26 @@ internal sealed class FakeUpdateSource : IUpdateSource
 
     public int? LastHistoryMax { get; private set; }
 
-    public IReadOnlyList<PendingUpdate> SearchPending() => SearchError is null ? Pending : throw SearchError;
+    /// <summary>True once the search was asked for.</summary>
+    public bool SearchStarted { get; private set; }
+
+    /// <summary>Runs while the history is read, for tests that cancel in the middle of a read.</summary>
+    public Action? OnReadHistory { get; set; }
+
+    /// <summary>Runs while the search is running.</summary>
+    public Action? OnSearch { get; set; }
+
+    public IReadOnlyList<PendingUpdate> SearchPending()
+    {
+        SearchStarted = true;
+        OnSearch?.Invoke();
+        return SearchError is null ? Pending : throw SearchError;
+    }
 
     public IReadOnlyList<UpdateHistoryEntry> ReadHistory(int max)
     {
         LastHistoryMax = max;
+        OnReadHistory?.Invoke();
         return HistoryError is null ? [.. History.Take(max)] : throw HistoryError;
     }
 

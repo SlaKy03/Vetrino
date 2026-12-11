@@ -117,8 +117,21 @@ internal static class Program
             window.ProfilesNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"profiles-{themeName}.png"));
 
+            // These two pages are read when the window opens: until then (or while it reads) they show "loading".
+            window.ProfilesView.ShowQueued();
+            Save(window, Path.Combine(outputFolder, $"profiles-loading-{themeName}.png"));
+            window.ProfilesView.ShowList(SampleData.Profiles());
+
             window.UpdatesNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"updates-{themeName}.png"));
+
+            window.UpdatesView.ShowQueued();
+            Save(window, Path.Combine(outputFolder, $"updates-loading-{themeName}.png"));
+
+            // The history comes first; the search (network) is still running.
+            window.UpdatesView.ShowSnapshot(SampleData.Updates() with { Pending = null, PendingProblem = null, Searching = true });
+            Save(window, Path.Combine(outputFolder, $"updates-searching-{themeName}.png"));
+            window.UpdatesView.ShowSnapshot(SampleData.Updates());
 
             window.PrintersNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"printers-{themeName}.png"));

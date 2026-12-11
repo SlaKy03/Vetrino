@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Security.Principal;
 using Microsoft.Win32;
+using Vetrino.Core.Background;
 using Vetrino.Core.Localization;
 
 namespace Vetrino.Core.Profiles.Windows;
@@ -12,11 +13,17 @@ namespace Vetrino.Core.Profiles.Windows;
 [SupportedOSPlatform("windows")]
 public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfileSource
 {
-    public ProfileList ReadAll() => Read(measure: true);
+    public ProfileList ReadAll() => Read(measure: true, ProfileReadOptions.Default);
+
+    public ProfileList ReadAll(ProfileReadOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return Read(measure: true, options);
+    }
 
     /// <summary>One profile, read afresh without measuring its folder (the size is the slow part).</summary>
     public UserProfile? Find(string sid) =>
-        Read(measure: false).Profiles.FirstOrDefault(p => p.Sid.Equals(sid, StringComparison.OrdinalIgnoreCase));
+        Read(measure: false, ProfileReadOptions.Default).Profiles.FirstOrDefault(p => p.Sid.Equals(sid, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The folder Windows keeps the profiles in, from the same registry key; <c>null</c> when it cannot be read.</summary>
     public string? ProfilesDirectory
@@ -39,7 +46,7 @@ public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfil
         }
     }
 
-    private ProfileList Read(bool measure)
+    private ProfileList Read(bool measure, ProfileReadOptions options)
     {
         var problems = new List<string>();
         var found = new List<UserProfile>();
@@ -57,6 +64,8 @@ public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfil
                 var current = CurrentSid();
                 foreach (var sid in list.GetSubKeyNames())
                 {
+                    options.Cancellation.ThrowIfCancellationRequested();
+
                     // One profile that cannot be read is reported and skipped; the others are still listed.
                     try
                     {
@@ -66,14 +75,14 @@ public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfil
                             found.Add(profile);
                         }
                     }
-                    catch (Exception ex) when (ex is not OutOfMemoryException)
+                    catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException))
                     {
                         problems.Add(Text.Format(TextKeys.ProfilesProblem, $"{sid}: {ex.Message}"));
                     }
                 }
             }
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
+        catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException))
         {
             problems.Add(Text.Format(TextKeys.ProfilesProblem, ex.Message));
         }
@@ -83,9 +92,11 @@ public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfil
             return new ProfileList(found, problems);
         }
 
-        // The folders are measured side by side: the sizes are what takes the time.
+        // The folders are measured side by side: the sizes are what takes the time. A gentle read measures fewer at
+        // once, each in the background mode of Windows (low processor and disk priority).
         var measured = new UserProfile[found.Count];
-        Parallel.For(0, found.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+        var parallel = new ParallelOptions { MaxDegreeOfParallelism = options.Parallelism, CancellationToken = options.Cancellation };
+        Parallel.For(0, found.Count, parallel, i =>
         {
             var profile = found[i];
             if (!profile.FolderExists || profile.IsService)
@@ -94,7 +105,8 @@ public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfil
                 return;
             }
 
-            var size = FolderSize.Measure(profile.Path, layout.SizeBudget);
+            using var background = options.Gentle ? BackgroundMode.Enter() : null;
+            var size = FolderSize.Measure(profile.Path, layout.SizeBudget, options.Cancellation);
             measured[i] = profile with { SizeBytes = size.Bytes, SizeComplete = size.Complete };
         });
 

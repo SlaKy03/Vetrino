@@ -35,6 +35,10 @@ public sealed class UpdatesViewBuilder(CultureInfo? culture = null)
                 pending.Count.ToString(_culture),
                 pending.Count > 0 ? RowLevel.Warning : RowLevel.Good));
         }
+        else if (snapshot.Searching)
+        {
+            rows.Add(new ViewRow(T(TextKeys.UpdatesWaiting), T(TextKeys.UpdatesSearching)));
+        }
         else
         {
             rows.Add(new ViewRow(T(TextKeys.UpdatesWaiting), T(TextKeys.UpdatesNotChecked), RowLevel.Warning));
@@ -68,7 +72,11 @@ public sealed class UpdatesViewBuilder(CultureInfo? culture = null)
     private ViewSection Pending(UpdateSnapshot snapshot)
     {
         var rows = new List<ViewRow>();
-        if (snapshot.PendingProblem is not null)
+        if (snapshot.Searching)
+        {
+            rows.Add(new ViewRow(T(TextKeys.UpdatesSearching), string.Empty));
+        }
+        else if (snapshot.PendingProblem is not null)
         {
             rows.Add(new ViewRow(snapshot.PendingProblem, string.Empty, RowLevel.Warning));
         }
