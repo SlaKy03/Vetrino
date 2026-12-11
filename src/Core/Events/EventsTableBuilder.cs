@@ -15,6 +15,27 @@ public sealed record EventTableRow(
     EventTopic? Topic = null,
     StopCause CauseKind = StopCause.Unknown);
 
+/// <summary>
+/// A filter above the events table: all lines (no topic, not recurring), one kind of problem, or the repeating errors.
+/// </summary>
+public sealed record EventFilterChoice(EventTopic? Topic, bool Recurring, string Label)
+{
+    public bool IsAll => Topic is null && !Recurring;
+
+    /// <summary>Whether a line passes this filter and the typed text (kind, detail or cause; case ignored).</summary>
+    public bool Matches(EventTableRow row, string text)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        var kind = IsAll || (Recurring ? row.Topic is null : row.Topic == Topic);
+        var search = text.Trim();
+        return kind && (search.Length == 0
+            || row.Kind.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+            || row.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase)
+            || row.Cause.Contains(search, StringComparison.CurrentCultureIgnoreCase));
+    }
+}
+
 /// <summary>One numbered line of the "What to do" panel; <see cref="Repair"/> is set when Vetrino can do the step.</summary>
 public sealed record AdviceLine(int Number, string Text, Vetrino.Core.Repairs.RepairId? Repair);
 
@@ -50,6 +71,40 @@ public sealed class EventsTableBuilder(CultureInfo? culture = null)
         }
 
         return tiles;
+    }
+
+    /// <summary>"All" first, then one filter per kind of problem that was found, then the repeating errors if any.</summary>
+    public IReadOnlyList<EventFilterChoice> Filters(EventDiagnosis diagnosis)
+    {
+        ArgumentNullException.ThrowIfNull(diagnosis);
+
+        var filters = new List<EventFilterChoice> { new(null, false, T(TextKeys.EventsFilterAll)) };
+        foreach (var topic in Enum.GetValues<EventTopic>())
+        {
+            if (diagnosis.Findings.FirstOrDefault(f => f.Topic == topic) is { } finding)
+            {
+                filters.Add(new EventFilterChoice(topic, false, T(TextKeys.EventsFilterCount, T(TitleKey(topic)), finding.Count.ToString("N0", _culture))));
+            }
+        }
+
+        if (diagnosis.Recurring.Count > 0)
+        {
+            filters.Add(new EventFilterChoice(null, true, T(TextKeys.EventsFilterCount, T(TextKeys.EventsFilterRecurring), diagnosis.Recurring.Count.ToString("N0", _culture))));
+        }
+
+        return filters;
+    }
+
+    /// <summary>The kinds of problem with nothing found, in one line; empty when every kind has something.</summary>
+    public string NothingFound(EventDiagnosis diagnosis)
+    {
+        ArgumentNullException.ThrowIfNull(diagnosis);
+
+        var none = Enum.GetValues<EventTopic>()
+            .Where(t => diagnosis.Findings.All(f => f.Topic != t))
+            .Select(t => T(TitleKey(t)))
+            .ToList();
+        return none.Count == 0 ? string.Empty : T(TextKeys.EventsNothingFoundFor, string.Join(", ", none));
     }
 
     public IReadOnlyList<EventTableRow> Rows(EventDiagnosis diagnosis)
@@ -98,6 +153,42 @@ public sealed class EventsTableBuilder(CultureInfo? culture = null)
         return EventAdvice.For(topic, row.CauseKind)
             .Select((item, index) => new AdviceLine(index + 1, T(AdviceKey(item.Step)), item.Repair))
             .ToList();
+    }
+
+    /// <summary>The line under the problem's title: how often and when, and the likely cause when there is one.</summary>
+    public string Seen(EventTableRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        var seen = T(TextKeys.EventsDetailSeen, row.Count.ToString("N0", _culture), row.Last.ToString("g", _culture));
+        return string.IsNullOrEmpty(row.Cause) ? seen : seen + " · " + T(TextKeys.EventsDetailCause, row.Cause);
+    }
+
+    /// <summary>Plain text for a ticket: the problem, how often, what it means and the steps to try.</summary>
+    public string CopyText(EventTableRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        var text = new System.Text.StringBuilder();
+        text.AppendLine($"{row.Kind}: {row.Name}");
+        text.AppendLine(Seen(row));
+        if (!string.IsNullOrWhiteSpace(row.Explanation))
+        {
+            text.AppendLine(row.Explanation);
+        }
+
+        var lines = Advice(row);
+        if (lines.Count > 0)
+        {
+            text.AppendLine();
+            text.AppendLine(T(TextKeys.AdviceTitle));
+            foreach (var line in lines)
+            {
+                text.AppendLine(string.Create(_culture, $"{line.Number}. {line.Text}"));
+            }
+        }
+
+        return text.ToString().TrimEnd();
     }
 
     private static string AdviceKey(AdviceStep step) => step switch

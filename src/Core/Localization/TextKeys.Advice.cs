@@ -4,7 +4,23 @@ public static partial class TextKeys
 {
     public const string AdviceTitle = "Events.Advice.Title";
     public const string AdviceNote = "Events.Advice.Note";
-    public const string AdviceRunRepairs = "Events.Advice.RunRepairs";
+    public const string AdviceRunSelected = "Events.Advice.RunSelected";
+    public const string AdviceTickHint = "Events.Advice.TickHint";
+    public const string AdviceCopy = "Events.Advice.Copy";
+    public const string AdviceCopied = "Events.Advice.Copied";
+    public const string AdviceCopyFailed = "Events.Advice.CopyFailed";
+    public const string EventsFilterAll = "Events.Filter.All";
+    public const string EventsFilterCount = "Events.Filter.Count";
+    public const string EventsFilterRecurring = "Events.Filter.Recurring";
+    public const string EventsNothingFoundFor = "Events.NothingFoundFor";
+    public const string EventsToolsLabel = "Events.Tools.Label";
+    public const string EventsOpenViewer = "Events.Tools.Viewer";
+    public const string EventsOpenReliability = "Events.Tools.Reliability";
+    public const string EventsOpenMinidumps = "Events.Tools.Minidumps";
+    public const string EventsNoMinidumps = "Events.Tools.NoMinidumps";
+    public const string EventsOpenFailed = "Events.Tools.OpenFailed";
+    public const string EventsDetailSeen = "Events.Detail.Seen";
+    public const string EventsDetailCause = "Events.Detail.Cause";
     public const string AdviceBackup = "Events.Advice.Backup";
     public const string AdviceRestorePoint = "Events.Advice.RestorePoint";
     public const string AdviceComponentStore = "Events.Advice.ComponentStore";
@@ -24,7 +40,23 @@ public static partial class TextKeys
     [
         AdviceTitle,
         AdviceNote,
-        AdviceRunRepairs,
+        AdviceRunSelected,
+        AdviceTickHint,
+        AdviceCopy,
+        AdviceCopied,
+        AdviceCopyFailed,
+        EventsFilterAll,
+        EventsFilterCount,
+        EventsFilterRecurring,
+        EventsNothingFoundFor,
+        EventsToolsLabel,
+        EventsOpenViewer,
+        EventsOpenReliability,
+        EventsOpenMinidumps,
+        EventsNoMinidumps,
+        EventsOpenFailed,
+        EventsDetailSeen,
+        EventsDetailCause,
         AdviceBackup,
         AdviceRestorePoint,
         AdviceComponentStore,

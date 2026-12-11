@@ -6,7 +6,6 @@ using System.Windows.Threading;
 using Vetrino.App;
 using Vetrino.App.Views;
 using Vetrino.App.Theming;
-using Vetrino.Core.Events;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Settings;
@@ -65,6 +64,17 @@ internal static class Program
             window.EventsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"events-{themeName}.png"));
 
+            // On a wide window the card of the selected line sits next to the table.
+            var normalWidth = window.Width;
+            window.Width = 1700;
+            Save(window, Path.Combine(outputFolder, $"events-wide-{themeName}.png"));
+            window.Width = normalWidth;
+
+            // On a normal window the card is under the table.
+            window.EventsView.Result.ResultsState.ScrollToEnd();
+            Save(window, Path.Combine(outputFolder, $"events-card-{themeName}.png"));
+            window.EventsView.Result.ResultsState.ScrollToHome();
+
             window.RepairsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"repairs-{themeName}.png"));
 
@@ -113,9 +123,6 @@ internal static class Program
         window.EventsView.ShowDiagnosis(diagnosis);
         var problems = diagnosis.Findings.Count + diagnosis.Problems.Count + diagnosis.Recurring.Count;
         window.EventsView.StatusText.Text = Text.Format(TextKeys.EventsDone, problems);
-
-        var first = new EventsTableBuilder().Rows(diagnosis).FirstOrDefault(r => r.Topic is not null);
-        window.EventsView.ShowAdvice(first);
     }
 
     private static void FillRepairs(MainWindow window)

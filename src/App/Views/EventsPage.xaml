@@ -17,49 +17,64 @@
     </StackPanel>
 
     <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10" Margin="0,16,0,0">
-    <StackPanel Orientation="Horizontal">
-      <Button x:Name="ScanButton"
-              Content="{loc:Text Events.Scan}"
-              Style="{StaticResource PrimaryButton}"
-              Click="OnScanClick" />
-      <TextBlock x:Name="PeriodLabel"
-                 Text="{loc:Text Events.PeriodChoice}"
-                 VerticalAlignment="Center"
-                 Foreground="{DynamicResource MutedTextBrush}"
-                 Margin="16,0,8,0" />
-      <StackPanel x:Name="PeriodPanel"
-                  Orientation="Horizontal"
-                  AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}" />
-      <Grid Width="240" Margin="16,0,0,0">
-        <TextBox x:Name="FilterBox"
-                 Padding="8,6"
-                 VerticalContentAlignment="Center"
-                 Background="{DynamicResource CardBrush}"
-                 Foreground="{DynamicResource TextBrush}"
-                 BorderBrush="{DynamicResource SecondaryBorderBrush}"
-                 CaretBrush="{DynamicResource TextBrush}"
-                 AutomationProperties.Name="{loc:Text Events.FilterHint}"
-                 ToolTip="{loc:Text Events.FilterHint}"
-                 TextChanged="OnFilterChanged" />
-        <!-- Hint shown while the box is empty; it never takes the mouse or the focus -->
-        <TextBlock Text="{loc:Text Events.FilterHint}"
-                   IsHitTestVisible="False"
-                   Margin="11,0,0,0"
-                   VerticalAlignment="Center"
-                   Foreground="{DynamicResource MutedTextBrush}">
-          <TextBlock.Style>
-            <Style TargetType="TextBlock">
-              <Setter Property="Visibility" Value="Collapsed" />
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding Text, ElementName=FilterBox}" Value="">
-                  <Setter Property="Visibility" Value="Visible" />
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </TextBlock.Style>
-        </TextBlock>
-      </Grid>
-    </StackPanel>
+      <StackPanel>
+        <WrapPanel>
+          <Button x:Name="ScanButton"
+                  Content="{loc:Text Events.Scan}"
+                  Style="{StaticResource PrimaryButton}"
+                  Margin="0,0,0,6"
+                  Click="OnScanClick" />
+          <TextBlock x:Name="PeriodLabel"
+                     Text="{loc:Text Events.PeriodChoice}"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource MutedTextBrush}"
+                     Margin="16,0,8,6" />
+          <StackPanel x:Name="PeriodPanel"
+                      Orientation="Horizontal"
+                      Margin="0,0,16,6"
+                      AutomationProperties.LabeledBy="{Binding ElementName=PeriodLabel}" />
+          <Grid Width="240" Margin="0,0,0,6">
+            <TextBox x:Name="FilterBox"
+                     Padding="8,6"
+                     VerticalContentAlignment="Center"
+                     Background="{DynamicResource CardBrush}"
+                     Foreground="{DynamicResource TextBrush}"
+                     BorderBrush="{DynamicResource SecondaryBorderBrush}"
+                     CaretBrush="{DynamicResource TextBrush}"
+                     AutomationProperties.Name="{loc:Text Events.FilterHint}"
+                     ToolTip="{loc:Text Events.FilterHint}"
+                     TextChanged="OnFilterChanged" />
+            <!-- Hint shown while the box is empty; it never takes the mouse or the focus -->
+            <TextBlock Text="{loc:Text Events.FilterHint}"
+                       IsHitTestVisible="False"
+                       Margin="11,0,0,0"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource MutedTextBrush}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Text, ElementName=FilterBox}" Value="">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+        </WrapPanel>
+        <!-- The Windows tools a technician opens next; they only open, nothing is changed -->
+        <WrapPanel Margin="0,4,0,0">
+          <TextBlock x:Name="ToolsLabel"
+                     Text="{loc:Text Events.Tools.Label}"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource MutedTextBrush}"
+                     Margin="0,0,12,0" />
+          <Button Content="{loc:Text Events.Tools.Viewer}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="OnViewerClick" />
+          <Button Content="{loc:Text Events.Tools.Reliability}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="OnReliabilityClick" />
+          <Button x:Name="MinidumpButton" Content="{loc:Text Events.Tools.Minidumps}" Style="{StaticResource SecondaryButton}" Click="OnMinidumpsClick" />
+        </WrapPanel>
+      </StackPanel>
     </Border>
 
     <TextBlock x:Name="StatusText"

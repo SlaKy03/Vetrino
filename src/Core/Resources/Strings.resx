@@ -1843,10 +1843,7 @@ Commands:
     <value>What to do</value>
   </data>
   <data name="Events.Advice.Note" xml:space="preserve">
-    <value>General suggestions, in the order to try them. They come from Microsoft's guidance and are not a diagnosis of your PC.</value>
-  </data>
-  <data name="Events.Advice.RunRepairs" xml:space="preserve">
-    <value>Run steps {0} in Vetrino, in this order</value>
+    <value>General suggestions from Microsoft's guidance, in the order to try them; not a diagnosis of this PC.</value>
   </data>
   <data name="Events.Advice.Backup" xml:space="preserve">
     <value>Back up your important files first: a drive that reports errors can fail.</value>
@@ -1889,5 +1886,56 @@ Commands:
   </data>
   <data name="Events.Advice.ReinstallApp" xml:space="preserve">
     <value>Update the application, or repair or reinstall it if it keeps failing.</value>
+  </data>
+  <data name="Events.Advice.RunSelected" xml:space="preserve">
+    <value>Run selected ({0})</value>
+  </data>
+  <data name="Events.Advice.TickHint" xml:space="preserve">
+    <value>Ticked steps can be run by Vetrino, in this order, each with its own confirmation. Untick what you do not want; the other steps are for you to do.</value>
+  </data>
+  <data name="Events.Advice.Copy" xml:space="preserve">
+    <value>Copy for a ticket</value>
+  </data>
+  <data name="Events.Advice.Copied" xml:space="preserve">
+    <value>Copied to the clipboard.</value>
+  </data>
+  <data name="Events.Advice.CopyFailed" xml:space="preserve">
+    <value>Could not copy: {0}</value>
+  </data>
+  <data name="Events.Detail.Seen" xml:space="preserve">
+    <value>{0} time(s), last {1}</value>
+  </data>
+  <data name="Events.Detail.Cause" xml:space="preserve">
+    <value>Likely cause: {0}</value>
+  </data>
+  <data name="Events.Filter.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Events.Filter.Count" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Events.Filter.Recurring" xml:space="preserve">
+    <value>Repeating errors</value>
+  </data>
+  <data name="Events.NothingFoundFor" xml:space="preserve">
+    <value>Nothing found for: {0}.</value>
+  </data>
+  <data name="Events.Tools.Label" xml:space="preserve">
+    <value>Open in Windows</value>
+  </data>
+  <data name="Events.Tools.Viewer" xml:space="preserve">
+    <value>Event Viewer</value>
+  </data>
+  <data name="Events.Tools.Reliability" xml:space="preserve">
+    <value>Reliability Monitor</value>
+  </data>
+  <data name="Events.Tools.Minidumps" xml:space="preserve">
+    <value>Minidump folder</value>
+  </data>
+  <data name="Events.Tools.NoMinidumps" xml:space="preserve">
+    <value>There is no minidump folder on this PC: Windows has not saved a blue screen dump.</value>
+  </data>
+  <data name="Events.Tools.OpenFailed" xml:space="preserve">
+    <value>Could not open it: {0}</value>
   </data>
 </root>

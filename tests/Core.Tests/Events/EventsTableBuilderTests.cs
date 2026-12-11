@@ -120,4 +120,80 @@ public class EventsTableBuilderTests
     {
         Assert.Empty(EventAdvice.For(EventTopic.BlueScreen, StopCause.Manual));
     }
+
+    [Fact]
+    public void Seen_HasTheCountTheLastTimeAndTheCause()
+    {
+        var builder = new EventsTableBuilder(English);
+        var row = Assert.Single(builder.Rows(Analyze(EventSamples.BlueScreen("0x000000d1", 2))));
+
+        var seen = builder.Seen(row);
+
+        Assert.StartsWith("1 time(s), last ", seen, StringComparison.Ordinal);
+        Assert.Contains("Likely cause: ", seen, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CopyText_HasTheProblemTheExplanationAndTheNumberedSteps()
+    {
+        var builder = new EventsTableBuilder(English);
+        var row = new EventTableRow("Drivers that failed to load", "Kernel-PnP (219)", 8, EventSamples.Now, string.Empty, "Windows could not load a driver.", EventTopic.Driver);
+
+        var text = builder.CopyText(row);
+
+        Assert.StartsWith("Drivers that failed to load: Kernel-PnP (219)", text, StringComparison.Ordinal);
+        Assert.Contains("Windows could not load a driver.", text, StringComparison.Ordinal);
+        Assert.Contains("What to do", text, StringComparison.Ordinal);
+        Assert.Contains("1. Create a restore point", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Likely cause", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CopyText_ForARepeatingError_HasNoSteps()
+    {
+        var row = new EventTableRow("Repeating error", "SideBySide (event 33)", 14, EventSamples.Now, string.Empty, "Activation context failed.");
+
+        Assert.DoesNotContain("What to do", new EventsTableBuilder(English).CopyText(row), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Filters_StartWithAll_AndListOnlyTheKindsFound()
+    {
+        var diagnosis = Analyze(EventSamples.BlueScreen("0x000000d1", 2));
+
+        var filters = new EventsTableBuilder(English).Filters(diagnosis);
+
+        Assert.True(filters[0].IsAll);
+        Assert.Equal("All", filters[0].Label);
+        var blue = Assert.Single(filters, f => f.Topic == EventTopic.BlueScreen);
+        Assert.Equal("Blue screens (system crashes) (1)", blue.Label);
+        Assert.Equal(2, filters.Count);
+    }
+
+    [Fact]
+    public void NothingFound_ListsTheKindsWithoutFindings()
+    {
+        var text = new EventsTableBuilder(English).NothingFound(Analyze(EventSamples.BlueScreen("0x000000d1", 2)));
+
+        Assert.StartsWith("Nothing found for: ", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Blue screens", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FilterMatches_ByKindAndText()
+    {
+        var blue = new EventTableRow("Blue screens", "0x0A IRQL", 1, EventSamples.Now, "a driver", "x", EventTopic.BlueScreen);
+        var recurring = new EventTableRow("Repeating error", "SideBySide (event 33)", 14, EventSamples.Now, string.Empty, "x");
+        var all = new EventFilterChoice(null, false, "All");
+        var onlyBlue = new EventFilterChoice(EventTopic.BlueScreen, false, "Blue");
+        var onlyRecurring = new EventFilterChoice(null, true, "Repeating");
+
+        Assert.True(all.Matches(blue, string.Empty));
+        Assert.True(all.Matches(recurring, "sidebyside"));
+        Assert.False(all.Matches(recurring, "irql"));
+        Assert.True(onlyBlue.Matches(blue, "DRIVER"));
+        Assert.False(onlyBlue.Matches(recurring, string.Empty));
+        Assert.True(onlyRecurring.Matches(recurring, string.Empty));
+        Assert.False(onlyRecurring.Matches(blue, string.Empty));
+    }
 }

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -15,8 +16,9 @@ public partial class EventsPage : UserControl
 
     private SessionState _session = new();
     private EventDiagnosis? _diagnosis;
-    private TextBlock? _explanation;
-    private StackPanel? _advicePanel;
+    private Border? _detailCard;
+    private ContentControl? _listHost;
+    private EventFilterChoice? _filter;
 
     public EventsPage()
     {
@@ -85,17 +87,46 @@ public partial class EventsPage : UserControl
         }
     }
 
-    private void OnFilterChanged(object sender, TextChangedEventArgs e)
+    private void OnFilterChanged(object sender, TextChangedEventArgs e) => ShowList();
+
+    private void OnViewerClick(object sender, RoutedEventArgs e) => Open("eventvwr.msc", null);
+
+    private void OnReliabilityClick(object sender, RoutedEventArgs e) => Open("perfmon.exe", "/rel");
+
+    private void OnMinidumpsClick(object sender, RoutedEventArgs e)
     {
-        if (_diagnosis is { } diagnosis)
+        var folder = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Minidump");
+        if (!System.IO.Directory.Exists(folder))
         {
-            ShowDiagnosis(diagnosis);
+            StatusText.Text = Text.Get(TextKeys.EventsNoMinidumps);
+            return;
+        }
+
+        Open("explorer.exe", folder);
+    }
+
+    // Opens a Windows tool or a folder; Vetrino does not wait for it and changes nothing.
+    private void Open(string file, string? argument)
+    {
+        try
+        {
+            var start = new ProcessStartInfo(file) { UseShellExecute = true };
+            if (argument is not null)
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            Process.Start(start)?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            StatusText.Text = Text.Format(TextKeys.EventsOpenFailed, ex.Message);
         }
     }
 
     /// <summary>
-    /// Draws a diagnosis: one tile per kind of problem, then a table with a line per finding and, under it,
-    /// what the selected line means. Also used by the screenshots, with a diagnosis made up for them.
+    /// Draws a diagnosis: a filter per kind of problem found, the kinds with nothing found in one line, then the
+    /// table and the card of the selected line. Also used by the screenshots, with a diagnosis made up for them.
     /// </summary>
     internal void ShowDiagnosis(EventDiagnosis diagnosis)
     {
@@ -115,48 +146,99 @@ public partial class EventsPage : UserControl
             elements.Add(warning);
         }
 
-        elements.Add(DashboardCards.BuildTiles(builder.Tiles(diagnosis)));
-
-        var filter = FilterBox.Text.Trim();
-        var rows = builder.Rows(diagnosis)
-            .Where(r => filter.Length == 0
-                || r.Kind.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
-                || r.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
-            .ToList();
-
-        if (rows.Count > 0)
+        var filters = builder.Filters(diagnosis);
+        _filter = filters[0];
+        if (filters.Count > 1)
         {
-            elements.Add(new TextBlock
+            var panel = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
+            foreach (var filter in filters)
             {
-                Text = Text.Get(TextKeys.EventsTableTitle),
-                Style = (Style)Application.Current.FindResource("CardTitle"),
-                Margin = new Thickness(0, 4, 0, 8),
-            });
-            elements.Add(Table(rows));
-            _explanation = new TextBlock
-            {
-                Text = Text.Get(TextKeys.EventsSelectRow),
-                TextWrapping = TextWrapping.Wrap,
-                Style = (Style)Application.Current.FindResource("MutedText"),
-                Margin = new Thickness(0, 0, 0, 12),
-            };
-            AutomationProperties.SetLiveSetting(_explanation, AutomationLiveSetting.Polite);
-            elements.Add(_explanation);
-            _advicePanel = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 12) };
-            elements.Add(_advicePanel);
+                var choice = new RadioButton
+                {
+                    Content = filter.Label,
+                    GroupName = "EventsFilter",
+                    IsChecked = filter.IsAll,
+                    Style = (Style)Application.Current.FindResource("SegmentButton"),
+                    Margin = new Thickness(0, 0, 8, 8),
+                };
+                choice.Checked += (_, _) =>
+                {
+                    _filter = filter;
+                    ShowList();
+                };
+                panel.Children.Add(choice);
+            }
+
+            elements.Add(panel);
         }
-        else
+
+        var nothing = builder.NothingFound(diagnosis);
+        if (nothing.Length > 0)
         {
-            var none = new TextBlock
+            var good = new TextBlock { Text = "✓ " + nothing, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
+            good.SetResourceReference(TextBlock.ForegroundProperty, "GoodBrush");
+            elements.Add(good);
+        }
+
+        _listHost = new ContentControl { Focusable = false };
+        elements.Add(_listHost);
+        Result.ShowElements(elements);
+        ShowList();
+    }
+
+    // Redraws the table and the card for the chosen filter and the typed text, keeping the rest of the page.
+    private void ShowList()
+    {
+        if (_diagnosis is not { } diagnosis || _listHost is null)
+        {
+            return;
+        }
+
+        var filter = _filter ?? new EventFilterChoice(null, false, string.Empty);
+        var rows = new EventsTableBuilder().Rows(diagnosis).Where(r => filter.Matches(r, FilterBox.Text)).ToList();
+        if (rows.Count == 0)
+        {
+            _detailCard = null;
+            _listHost.Content = new TextBlock
             {
                 Text = Text.Get(TextKeys.EventsNoProblemsValue),
                 Style = (Style)Application.Current.FindResource("MutedText"),
                 Margin = new Thickness(0, 4, 0, 0),
             };
-            elements.Add(none);
+            return;
         }
 
-        Result.ShowElements(elements);
+        var table = Table(rows);
+        _detailCard = new Border { Style = (Style)Application.Current.FindResource("Card"), Padding = new Thickness(18, 14, 18, 14) };
+        AutomationProperties.SetLiveSetting(_detailCard, AutomationLiveSetting.Polite);
+
+        // Wide window: table on the left, card on the right, so the steps are visible without scrolling.
+        // Narrow window: the card goes under the table.
+        var layout = new Grid();
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.Children.Add(table);
+        layout.Children.Add(_detailCard);
+        void Arrange()
+        {
+            var wide = layout.ActualWidth >= 1150;
+            Grid.SetColumn(_detailCard, wide ? 1 : 0);
+            Grid.SetRow(_detailCard, wide ? 0 : 1);
+            Grid.SetColumnSpan(_detailCard, wide ? 1 : 2);
+            Grid.SetColumnSpan(table, wide ? 1 : 2);
+            _detailCard.Margin = wide ? new Thickness(16, 0, 0, 12) : new Thickness(0, 12, 0, 12);
+            _detailCard.VerticalAlignment = VerticalAlignment.Top;
+        }
+
+        layout.SizeChanged += (_, _) => Arrange();
+        Arrange();
+        _listHost.Content = layout;
+
+        // Start with the first line selected, so the card is never empty.
+        table.SelectedIndex = 0;
+        ShowAdvice(rows[0]);
     }
 
     private DataGrid Table(List<EventTableRow> rows)
@@ -175,19 +257,15 @@ public partial class EventsPage : UserControl
             });
         }
 
-        Column(Text.Get(TextKeys.EventsColKind), nameof(EventTableRow.Kind), null, 150);
-        Column(Text.Get(TextKeys.EventsColDetail), nameof(EventTableRow.Name), null, 190);
-        Column(Text.Get(TextKeys.EventsColCount), nameof(EventTableRow.Count), null, 56);
-        Column(Text.Get(TextKeys.EventsColLast), nameof(EventTableRow.Last), null, 130);
-        Column(Text.Get(TextKeys.EventsColCause), nameof(EventTableRow.Cause), null, 170);
+        Column(Text.Get(TextKeys.EventsColKind), nameof(EventTableRow.Kind), null, 170);
+        Column(Text.Get(TextKeys.EventsColDetail), nameof(EventTableRow.Name), null, 260);
+        Column(Text.Get(TextKeys.EventsColCount), nameof(EventTableRow.Count), null, 64);
+        Column(Text.Get(TextKeys.EventsColLast), nameof(EventTableRow.Last), null, 150);
+
+        // The likely cause is in the card of the selected line: only blue screens have one, so a column would stay empty.
 
         grid.SelectionChanged += (_, _) =>
         {
-            if (_explanation is not null)
-            {
-                _explanation.Text = grid.SelectedItem is EventTableRow row ? row.Explanation : Text.Get(TextKeys.EventsSelectRow);
-            }
-
             ShowAdvice(grid.SelectedItem as EventTableRow);
         };
 
@@ -208,66 +286,153 @@ public partial class EventsPage : UserControl
         return grid;
     }
 
-    /// <summary>The "What to do" card for the selected line: numbered steps, with a button where Vetrino can do the step.</summary>
+    /// <summary>
+    /// The card for the selected line: what the problem is, how often it happened, what it means and what to do.
+    /// Steps that Vetrino can run have a tick box; the button runs the ticked ones, in the order of the list.
+    /// </summary>
     internal void ShowAdvice(EventTableRow? row)
     {
-        if (_advicePanel is null)
+        if (_detailCard is null)
         {
             return;
         }
 
-        _advicePanel.Children.Clear();
-        var lines = row is null ? [] : new EventsTableBuilder().Advice(row);
-        _advicePanel.Visibility = lines.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (lines.Count == 0)
+        _detailCard.Visibility = row is null ? Visibility.Collapsed : Visibility.Visible;
+        if (row is null)
         {
+            _detailCard.Child = null;
             return;
         }
 
+        var builder = new EventsTableBuilder();
         var inner = new StackPanel();
-        inner.Children.Add(new TextBlock { Text = Text.Get(TextKeys.AdviceTitle), Style = (Style)Application.Current.FindResource("CardTitle") });
-        var note = new TextBlock
+        var title = new TextBlock
         {
-            Text = Text.Get(TextKeys.AdviceNote),
+            Text = $"{row.Kind}: {row.Name}",
+            TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.FindResource("CardTitle"),
+        };
+        inner.Children.Add(title);
+        inner.Children.Add(new TextBlock
+        {
+            Text = builder.Seen(row),
             TextWrapping = TextWrapping.Wrap,
             Style = (Style)Application.Current.FindResource("MutedText"),
             Margin = new Thickness(0, 2, 0, 8),
-        };
-        inner.Children.Add(note);
+        });
 
-        foreach (var line in lines)
+        if (!string.IsNullOrWhiteSpace(row.Explanation))
         {
-            var grid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-            var number = new TextBlock { Text = line.Number.ToString(CultureInfo.CurrentCulture) + ".", VerticalAlignment = VerticalAlignment.Top };
-            var text = new TextBlock { Text = line.Text, TextWrapping = TextWrapping.Wrap };
-            number.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            text.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            Grid.SetColumn(text, 1);
-            grid.Children.Add(number);
-            grid.Children.Add(text);
-            inner.Children.Add(grid);
+            var explanation = new TextBlock { Text = row.Explanation, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
+            explanation.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            inner.Children.Add(explanation);
         }
 
-        // One button for all the steps Vetrino can do, in the order of the list; each still asks for confirmation.
-        var repairs = lines.Where(l => l.Repair is not null).ToList();
-        if (repairs.Count > 0)
+        var lines = builder.Advice(row);
+        var ticks = new List<(CheckBox Box, Vetrino.Core.Repairs.RepairId Repair)>();
+        if (lines.Count > 0)
         {
-            var ids = repairs.Select(l => l.Repair!.Value).ToList();
-            var numbers = string.Join(", ", repairs.Select(l => l.Number.ToString(CultureInfo.CurrentCulture)));
-            var button = new Button
+            inner.Children.Add(new TextBlock
             {
-                Content = Text.Format(TextKeys.AdviceRunRepairs, numbers),
-                Style = (Style)Application.Current.FindResource("PrimaryButton"),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(0, 6, 0, 0),
-            };
-            button.Click += (_, _) => RepairsRequested?.Invoke(this, ids);
-            inner.Children.Add(button);
+                Text = Text.Get(TextKeys.AdviceTitle),
+                FontWeight = FontWeights.SemiBold,
+                Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("TextBrush"),
+                Margin = new Thickness(0, 0, 0, 2),
+            });
+            inner.Children.Add(new TextBlock
+            {
+                Text = Text.Get(lines.Any(l => l.Repair is not null) ? TextKeys.AdviceTickHint : TextKeys.AdviceNote),
+                TextWrapping = TextWrapping.Wrap,
+                Style = (Style)Application.Current.FindResource("MutedText"),
+                Margin = new Thickness(0, 0, 0, 8),
+            });
+
+            foreach (var line in lines)
+            {
+                var grid = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+                var number = new TextBlock { Text = line.Number.ToString(CultureInfo.CurrentCulture) + ".", VerticalAlignment = VerticalAlignment.Top };
+                var text = new TextBlock { Text = line.Text, TextWrapping = TextWrapping.Wrap };
+                number.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+                text.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+                Grid.SetColumn(number, 1);
+                Grid.SetColumn(text, 2);
+                grid.Children.Add(number);
+                grid.Children.Add(text);
+
+                if (line.Repair is { } repair)
+                {
+                    var box = new CheckBox
+                    {
+                        IsChecked = true,
+                        Style = (Style)Application.Current.FindResource("TickBox"),
+                        VerticalAlignment = VerticalAlignment.Top,
+                    };
+                    AutomationProperties.SetName(box, line.Text);
+                    grid.Children.Add(box);
+                    ticks.Add((box, repair));
+
+                    // Clicking the text ticks the box too, as with a normal check box label.
+                    text.Cursor = System.Windows.Input.Cursors.Hand;
+                    text.MouseLeftButtonUp += (_, _) => box.IsChecked = box.IsChecked != true;
+                }
+                else
+                {
+                    // Steps for the user: muted, so the ones Vetrino can run stand out.
+                    text.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+                    number.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
+                }
+
+                inner.Children.Add(grid);
+            }
         }
 
-        _advicePanel.Children.Add(new Border { Style = (Style)Application.Current.FindResource("Card"), Child = inner });
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        var copied = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Style = (Style)Application.Current.FindResource("MutedText") };
+        AutomationProperties.SetLiveSetting(copied, AutomationLiveSetting.Polite);
+
+        if (ticks.Count > 0)
+        {
+            var run = new Button { Style = (Style)Application.Current.FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 8, 0) };
+            void Update()
+            {
+                var count = ticks.Count(t => t.Box.IsChecked == true);
+                run.Content = Text.Format(TextKeys.AdviceRunSelected, count);
+                run.IsEnabled = count > 0;
+            }
+
+            foreach (var (box, _) in ticks)
+            {
+                box.Checked += (_, _) => Update();
+                box.Unchecked += (_, _) => Update();
+            }
+
+            Update();
+            run.Click += (_, _) => RepairsRequested?.Invoke(this, ticks.Where(t => t.Box.IsChecked == true).Select(t => t.Repair).ToList());
+            buttons.Children.Add(run);
+        }
+
+        var copy = new Button { Content = Text.Get(TextKeys.AdviceCopy), Style = (Style)Application.Current.FindResource("SecondaryButton") };
+        copy.Click += (_, _) =>
+        {
+            try
+            {
+                Clipboard.SetText(builder.CopyText(row));
+                copied.Text = Text.Get(TextKeys.AdviceCopied);
+            }
+            catch (System.Runtime.InteropServices.COMException ex)
+            {
+                // Another program can hold the clipboard for a moment.
+                copied.Text = Text.Format(TextKeys.AdviceCopyFailed, ex.Message);
+            }
+        };
+        buttons.Children.Add(copy);
+        buttons.Children.Add(copied);
+        inner.Children.Add(buttons);
+
+        _detailCard.Child = inner;
     }
 }
