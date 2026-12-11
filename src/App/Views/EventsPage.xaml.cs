@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using Vetrino.Core.Events;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
+using Vetrino.Core.Repairs;
 
 namespace Vetrino.App.Views;
 
@@ -98,9 +99,9 @@ public partial class EventsPage : UserControl
 
     private void OnFilterChanged(object sender, TextChangedEventArgs e) => ShowList();
 
-    private void OnViewerClick(object sender, RoutedEventArgs e) => Open("eventvwr.msc", null);
+    private void OnViewerClick(object sender, RoutedEventArgs e) => Open(RepairEnvironment.FromSystem().SystemToolPath("eventvwr.msc"), null);
 
-    private void OnReliabilityClick(object sender, RoutedEventArgs e) => Open("perfmon.exe", "/rel");
+    private void OnReliabilityClick(object sender, RoutedEventArgs e) => Open(RepairEnvironment.FromSystem().SystemToolPath("perfmon.exe"), "/rel");
 
     private void OnMinidumpsClick(object sender, RoutedEventArgs e)
     {
@@ -111,7 +112,7 @@ public partial class EventsPage : UserControl
             return;
         }
 
-        Open("explorer.exe", folder);
+        Open(RepairEnvironment.FromSystem().ExplorerPath, folder);
     }
 
     // Opens a Windows tool or a folder; Vetrino does not wait for it and changes nothing.

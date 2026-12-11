@@ -114,6 +114,9 @@ Commands:
     <value>It could not be checked, so it is left alone: {0}</value>
     <comment>{0} = error message</comment>
   </data>
+  <data name="Safety.Reason.EarlierStepFailed" xml:space="preserve">
+    <value>Left alone because an earlier step failed.</value>
+  </data>
   <data name="Safety.Reason.ChangedSinceBackup" xml:space="preserve">
     <value>{0} changed after the backup was made, so it was left in place with whatever it still holds.</value>
     <comment>{0} = path</comment>
@@ -1384,6 +1387,22 @@ Commands:
   <data name="Window.Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="Window.AlreadyOpen" xml:space="preserve">
+    <value>Vetrino is already open. Use the window that is open, or close it first.</value>
+  </data>
+  <data name="Window.ErrorSaved" xml:space="preserve">
+    <value>Something went wrong: {0}
+
+Vetrino stays open. If a change was running, check its outcome on the Activity page. The details were saved in:
+{1}</value>
+    <comment>{0} = error message, {1} = file with the details</comment>
+  </data>
+  <data name="Window.ErrorNotSaved" xml:space="preserve">
+    <value>Something went wrong: {0}
+
+Vetrino stays open. If a change was running, check its outcome on the Activity page.</value>
+    <comment>{0} = error message</comment>
+  </data>
   <data name="Window.Simulation" xml:space="preserve">
     <value>Simulation</value>
   </data>
@@ -1880,6 +1899,14 @@ Commands:
   <data name="Overview.Network.SpeedValue" xml:space="preserve">
     <value>{0} Mbit/s</value>
     <comment>{0} = speed in megabits per second</comment>
+  </data>
+  <data name="Overview.Network.Main" xml:space="preserve">
+    <value>Main connection</value>
+    <comment>Label on the network adapter the PC reaches the network through</comment>
+  </data>
+  <data name="Overview.Network.Virtual" xml:space="preserve">
+    <value>Virtual adapters ({0})</value>
+    <comment>{0} = number of adapters made by software (virtual machines, VPN); shown folded</comment>
   </data>
   <data name="Overview.RestartPending" xml:space="preserve">
     <value>Restart pending</value>
