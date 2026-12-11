@@ -112,6 +112,8 @@ internal static class Program
             window.SimulationSwitch.IsChecked = false;
         }
 
+        IconSheet.Save(Path.Combine(outputFolder, "icon-sheet.png"));
+
         window.Close();
         app.Shutdown();
         return 0;

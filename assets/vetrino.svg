@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vetrino icon: a microscope (a "vetrino" is a microscope slide) on a Mauve tile.
+     Drawn by hand for this project; the tile uses the Mauve accent of the app themes.
+     vetrino-small.svg is the simplified drawing used for 16 to 32 px. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#AB78F4" />
+      <stop offset="1" stop-color="#7632DD" />
+    </linearGradient>
+    <g id="scope" transform="translate(-12 2)">
+      <!-- tube with eyepiece and objective -->
+      <g transform="translate(106 96) rotate(24)">
+        <rect x="-19" y="-50" width="38" height="96" rx="11" />
+        <rect x="-13" y="-62" width="26" height="18" rx="6" />
+        <rect x="-11" y="42" width="22" height="24" rx="6" />
+      </g>
+      <!-- arm -->
+      <path d="M142 82 C208 84 216 176 150 192" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" />
+      <!-- stage and base -->
+      <rect x="58" y="172" width="100" height="12" rx="6" />
+      <rect x="52" y="196" width="128" height="22" rx="11" />
+    </g>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#tile)" />
+  <!-- soft shadow, then the microscope -->
+  <use href="#scope" y="6" color="#2A0E66" fill="#2A0E66" opacity="0.3" />
+  <use href="#scope" color="#FFFFFF" fill="#FFFFFF" />
+  <!-- the glass slide lying on the stage -->
+  <rect x="58" y="163" width="74" height="7" rx="3" fill="#FFFFFF" opacity="0.55" />
+</svg>

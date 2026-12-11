@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/vetrino.svg" alt="The Vetrino icon: a microscope" width="112">
+</p>
+
 # Vetrino
 
 [![Build](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml)
