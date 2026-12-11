@@ -75,7 +75,7 @@ public sealed class ProfileRowTests
     {
         var row = ProfileRow.For(Profile(sid: "S-1-5-21-1-2-3-1003.bak", account: string.Empty, path: @"C:\Users\Old", exists: false), En);
 
-        Assert.Equal("Folder not found; Temporary profile left by Windows; Account no longer exists", row.Status);
+        Assert.Equal("Folder not found; Temporary profile left by Windows; Account not found by Windows", row.Status);
     }
 
     [Fact]
