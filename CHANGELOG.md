@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Event log page reworked for daily use: one filter button per kind of problem found (with the number of events) instead of nine tiles, the kinds with nothing found in one line, buttons that open Event Viewer, Reliability Monitor and the minidump folder, and, on a wide window, the card next to the table instead of under it. The "Likely cause" column moved into the card.
 - Overview: Network comes right after Windows; Startup moves to the end.
+- Title bar redrawn: one bar of the same height and colour across the window (the colour of the sidebar and the status bar), the name and version always visible, also with the menu collapsed. The version is shown as "v0.2.0"; a label such as "dev" appears next to it only on builds that are not a final release. Simulation is a clearer switch with its state written out ("On" or "Off"). The window buttons are taller and wider, with a hover and a pressed look in both themes (red when closing) and a tooltip.
 
 ## [0.2.0] - 2026-12-11
 

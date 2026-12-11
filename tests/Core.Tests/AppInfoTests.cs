@@ -27,6 +27,26 @@ public class AppInfoTests
     }
 
     [Theory]
+    [InlineData("0.2.0-dev", "0.2.0", "dev")]
+    [InlineData("1.0.0-rc.1", "1.0.0", "rc.1")]
+    [InlineData("0.2.0", "0.2.0", null)]
+    [InlineData("1.0.0-", "1.0.0", null)]
+    [InlineData("", "", null)]
+    public void SplitVersion_SeparatesTheNumberFromThePreReleaseLabel(string version, string number, string? preRelease)
+    {
+        Assert.Equal((number, preRelease), AppInfo.SplitVersion(version));
+    }
+
+    [Fact]
+    public void SplitVersion_OfTheRunningVersion_KeepsTheNumber()
+    {
+        var (number, _) = AppInfo.SplitVersion(AppInfo.Version);
+
+        Assert.False(string.IsNullOrWhiteSpace(number));
+        Assert.DoesNotContain("-", number, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]

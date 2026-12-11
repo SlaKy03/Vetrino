@@ -49,6 +49,10 @@ public static partial class TextKeys
     public const string WindowSimulation = "Window.Simulation";
     public const string WindowSimulationTip = "Window.SimulationTip";
     public const string WindowMenu = "Window.Menu";
+    public const string WindowSwitchOn = "Window.SwitchOn";
+    public const string WindowSwitchOff = "Window.SwitchOff";
+    public const string WindowVersion = "Window.Version";
+    public const string WindowPreRelease = "Window.PreRelease";
     public const string StatusReady = "Status.Ready";
     public const string StatusSimulating = "Status.Simulating";
 
@@ -71,6 +75,10 @@ public static partial class TextKeys
         WindowSimulation,
         WindowSimulationTip,
         WindowMenu,
+        WindowSwitchOn,
+        WindowSwitchOff,
+        WindowVersion,
+        WindowPreRelease,
         StatusReady,
         StatusSimulating,
         DashboardComputer,
