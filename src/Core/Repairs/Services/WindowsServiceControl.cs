@@ -66,6 +66,57 @@ public sealed class WindowsServiceControl : IServiceControl
         service.WaitForStatus(ServiceControllerStatus.Running, timeout);
     });
 
+    public IReadOnlyList<string> RunningDependents(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+        var found = new List<string>();
+        try
+        {
+            using var service = new ServiceController(name);
+            Collect(service, found, depth: 0);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+        {
+            // A service that is missing or cannot be read has no dependents to put back.
+            return [];
+        }
+
+        return found;
+    }
+
+    // Parents are added before their own dependents. The depth limit only guards against a broken service list.
+    private static void Collect(ServiceController service, List<string> found, int depth)
+    {
+        if (depth > 8)
+        {
+            return;
+        }
+
+        var dependents = service.DependentServices;
+        try
+        {
+            foreach (var dependent in dependents)
+            {
+                if (dependent.Status != ServiceControllerStatus.Running
+                    || found.Contains(dependent.ServiceName, StringComparer.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                found.Add(dependent.ServiceName);
+                Collect(dependent, found, depth + 1);
+            }
+        }
+        finally
+        {
+            foreach (var dependent in dependents)
+            {
+                dependent.Dispose();
+            }
+        }
+    }
+
     private static void Control(string name, Action<ServiceController> action)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

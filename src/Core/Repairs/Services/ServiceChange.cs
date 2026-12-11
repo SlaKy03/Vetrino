@@ -10,7 +10,7 @@ namespace Vetrino.Core.Repairs.Services;
 /// wanted state apart from one that Windows refused to change. A disabled service is never started: it may
 /// have been turned off on purpose, so it is reported instead.
 /// </summary>
-public sealed class ServiceChange : IChange
+public sealed class ServiceChange : IRestoreStep
 {
     /// <summary>A service that is installing updates can take a while to stop.</summary>
     internal static readonly TimeSpan StopTimeout = TimeSpan.FromMinutes(2);
@@ -32,6 +32,9 @@ public sealed class ServiceChange : IChange
 
     public ChangeKind Kind => _start ? ChangeKind.StartService : ChangeKind.StopService;
 
+    /// <summary>Starting a service is what puts the PC back after a plan stopped it.</summary>
+    public bool PutsBack => _start;
+
     /// <summary>The service name, for example <c>wuauserv</c>.</summary>
     public string Target { get; }
 
@@ -40,6 +43,42 @@ public sealed class ServiceChange : IChange
 
     internal static ServiceChange Start(string name, IServiceControl services, RepairEnvironment environment) =>
         new(name, start: true, services, environment);
+
+    /// <summary>
+    /// Start steps for the services that run now and that Windows stops together with the given ones. Stopping a
+    /// service stops what depends on it, and starting it again does not bring those back: a print accounting
+    /// service that depends on the spooler would stay off until the next restart of the PC. Read when the plan is
+    /// made, before anything is stopped.
+    /// </summary>
+    internal static IReadOnlyList<ServiceChange> StartDependents(IEnumerable<string> stopped, IServiceControl services, RepairEnvironment environment)
+    {
+        var own = stopped.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var names = new List<string>();
+        foreach (var name in own)
+        {
+            foreach (var dependent in SafeDependents(services, name))
+            {
+                if (!own.Contains(dependent) && !names.Contains(dependent, StringComparer.OrdinalIgnoreCase))
+                {
+                    names.Add(dependent);
+                }
+            }
+        }
+
+        return [.. names.Select(n => Start(n, services, environment))];
+    }
+
+    private static IReadOnlyList<string> SafeDependents(IServiceControl services, string name)
+    {
+        try
+        {
+            return services.RunningDependents(name);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or PlatformNotSupportedException)
+        {
+            return [];
+        }
+    }
 
     public ChangeCheck Check()
     {

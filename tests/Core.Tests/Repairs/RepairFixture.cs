@@ -65,7 +65,12 @@ internal sealed class FakeServices : IServiceControl
     /// <summary>Gives the exception to throw for a call such as "stop cryptSvc", or null.</summary>
     public Func<string, Exception?>? Failure { get; init; }
 
+    /// <summary>Running services that depend on a service, by the name of that service.</summary>
+    public Dictionary<string, string[]> Dependents { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     public ServiceStatus? GetStatus(string name) => Services.GetValueOrDefault(name);
+
+    public IReadOnlyList<string> RunningDependents(string name) => Dependents.GetValueOrDefault(name, []);
 
     public void Stop(string name, TimeSpan timeout) => Change(name, "stop", ServiceState.Stopped);
 
@@ -81,6 +86,15 @@ internal sealed class FakeServices : IServiceControl
         }
 
         Services[name] = Services[name] with { State = state };
+
+        // Like Windows: stopping a service stops what depends on it, starting it brings nothing back.
+        if (state == ServiceState.Stopped)
+        {
+            foreach (var dependent in Dependents.GetValueOrDefault(name, []))
+            {
+                Services[dependent] = Services[dependent] with { State = ServiceState.Stopped };
+            }
+        }
     }
 }
 

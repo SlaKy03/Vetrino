@@ -37,39 +37,82 @@ public sealed class OverviewViewBuilder(CultureInfo? culture = null)
     {
         if (overview.Network is not null || overview.Problems.Any(p => p.Section == OverviewSection.Network))
         {
-            yield return Section(TextKeys.OverviewNetwork, OverviewSection.Network, overview, NetworkRows(overview));
+            yield return NetworkOf(overview);
         }
     }
 
-    private List<ViewRow>? NetworkRows(PcOverview overview)
+    private ViewSection NetworkOf(PcOverview overview)
     {
         if (overview.Network is not { } network)
         {
-            return null;
+            return Section(TextKeys.OverviewNetwork, OverviewSection.Network, overview, null);
         }
 
         if (network.Adapters.Count == 0)
         {
-            return [new ViewRow(T(TextKeys.OverviewNetworkAdapter), T(TextKeys.OverviewNetworkNone))];
+            return Section(TextKeys.OverviewNetwork, OverviewSection.Network, overview, [new ViewRow(T(TextKeys.OverviewNetworkAdapter), T(TextKeys.OverviewNetworkNone))]);
         }
 
-        var rows = new List<ViewRow>();
-        foreach (var adapter in network.Adapters)
-        {
-            rows.Add(new ViewRow(T(TextKeys.OverviewNetworkAdapter), adapter.Name == adapter.Description ? adapter.Name : $"{adapter.Name} ({adapter.Description})"));
-            rows.Add(new ViewRow(T(TextKeys.OverviewIPv4), string.Join(", ", adapter.IPv4Addresses)));
-            AddIfPresent(rows, T(TextKeys.OverviewGateway), adapter.Gateway);
-            AddIfPresent(rows, T(TextKeys.OverviewDns), string.Join(", ", adapter.DnsServers));
-            AddIfPresent(rows, T(TextKeys.OverviewMac), adapter.MacAddress);
-            if (adapter.DhcpEnabled is { } dhcp)
-            {
-                rows.Add(new ViewRow(T(TextKeys.OverviewDhcp), YesNo(dhcp)));
-            }
+        // One block per adapter: the main connection first, then the other cards, then the virtual adapters (VMware,
+        // Hyper-V, VPN), which the window folds away. The flat rows carry the same facts, in the same order, for the console.
+        var primary = network.Primary!;
+        var others = network.Adapters.Where(a => !ReferenceEquals(a, primary)).ToList();
+        var shown = new List<NetworkAdapterInfo> { primary };
+        shown.AddRange(others.Where(a => !a.IsVirtual));
+        var folded = others.Where(a => a.IsVirtual).ToList();
 
-            if (adapter.SpeedBitsPerSecond is { } speed)
-            {
-                rows.Add(new ViewRow(T(TextKeys.OverviewSpeed), T(TextKeys.OverviewSpeedValue, (speed / 1_000_000).ToString("N0", _culture))));
-            }
+        // With one adapter, or no gateway anywhere, there is no "main" connection worth pointing at.
+        var markPrimary = network.Adapters.Count > 1 && primary.HasGateway;
+
+        var rows = new List<ViewRow>();
+        foreach (var adapter in shown.Concat(folded))
+        {
+            rows.Add(new ViewRow(T(TextKeys.OverviewNetworkAdapter), AdapterName(adapter)));
+            rows.Add(new ViewRow(T(TextKeys.OverviewIPv4), string.Join(", ", adapter.IPv4Addresses)));
+            rows.AddRange(AdapterDetails(adapter));
+        }
+
+        var section = new ViewSection(T(TextKeys.OverviewNetwork), rows)
+        {
+            Groups = [.. shown.Select(a => AdapterGroup(a, markPrimary && ReferenceEquals(a, primary)))],
+            FoldedGroups = [.. folded.Select(a => AdapterGroup(a, false))],
+        };
+
+        return folded.Count == 0
+            ? section
+            : section with { FoldedTitle = T(TextKeys.OverviewNetworkVirtual, folded.Count) };
+    }
+
+    private static string AdapterName(NetworkAdapterInfo adapter) =>
+        adapter.Name == adapter.Description ? adapter.Name : $"{adapter.Name} ({adapter.Description})";
+
+    private ViewGroup AdapterGroup(NetworkAdapterInfo adapter, bool main) => new(
+        adapter.Name,
+        string.Join(", ", adapter.IPv4Addresses),
+        adapter.Name == adapter.Description ? null : adapter.Description,
+        AdapterDetails(adapter),
+        main ? T(TextKeys.OverviewNetworkMain) : null);
+
+    // What follows the name and the address of an adapter, from the most to the least useful when looking for a fault.
+    private List<ViewRow> AdapterDetails(NetworkAdapterInfo adapter)
+    {
+        var rows = new List<ViewRow>();
+        AddIfPresent(rows, T(TextKeys.OverviewGateway), adapter.Gateway);
+        AddIfPresent(rows, T(TextKeys.OverviewDns), string.Join(", ", adapter.DnsServers));
+        if (!string.IsNullOrWhiteSpace(adapter.MacAddress))
+        {
+            // A detail row: the window shows it in the quiet line under the name, not among the main figures.
+            rows.Add(new ViewRow(T(TextKeys.OverviewMac), adapter.MacAddress.Trim(), IsDetail: true));
+        }
+
+        if (adapter.DhcpEnabled is { } dhcp)
+        {
+            rows.Add(new ViewRow(T(TextKeys.OverviewDhcp), YesNo(dhcp)));
+        }
+
+        if (adapter.SpeedBitsPerSecond is { } speed)
+        {
+            rows.Add(new ViewRow(T(TextKeys.OverviewSpeed), T(TextKeys.OverviewSpeedValue, (speed / 1_000_000).ToString("N0", _culture))));
         }
 
         return rows;

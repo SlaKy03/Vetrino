@@ -46,7 +46,8 @@ internal static class NetworkReader
                 gateway?.ToString(),
                 dns,
                 Dhcp(properties),
-                nic.Speed > 0 ? nic.Speed : null));
+                nic.Speed > 0 ? nic.Speed : null,
+                nic.NetworkInterfaceType == NetworkInterfaceType.Ppp));
         }
 
         return new NetworkInfo([.. adapters.OrderByDescending(a => a.HasGateway)]);
