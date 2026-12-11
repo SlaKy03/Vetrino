@@ -3,11 +3,21 @@ namespace Vetrino.Core.Profiles;
 /// <summary>Small rules about profile identifiers and the times Windows stores.</summary>
 public static class ProfileRules
 {
-    /// <summary>System, Local Service and Network Service: the profiles Windows uses for its own services.</summary>
-    public static bool IsServiceSid(string sid) =>
-        sid.Equals("S-1-5-18", StringComparison.OrdinalIgnoreCase)
-        || sid.Equals("S-1-5-19", StringComparison.OrdinalIgnoreCase)
-        || sid.Equals("S-1-5-20", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// Every profile that does not belong to a person: System, Local Service and Network Service, and also the
+    /// accounts Windows makes for one service or one application pool (a database engine, a web site). Only local
+    /// and domain accounts (S-1-5-21-…) and Microsoft Entra ID accounts (S-1-12-1-…) are people; an identifier of
+    /// any other kind is treated as a service, so a kind this list does not know is never offered for deletion.
+    /// </summary>
+    public static bool IsServiceSid(string sid) => !IsPersonSid(sid);
+
+    /// <summary>A local, domain or Microsoft Entra ID account, with or without the <c>.bak</c> ending.</summary>
+    public static bool IsPersonSid(string sid)
+    {
+        var bare = IsLeftoverSid(sid) ? sid[..^4] : sid;
+        return bare.StartsWith("S-1-5-21-", StringComparison.OrdinalIgnoreCase)
+            || bare.StartsWith("S-1-12-1-", StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>
     /// Accounts Windows creates itself and that are never offered for deletion: Administrator (also when renamed,
