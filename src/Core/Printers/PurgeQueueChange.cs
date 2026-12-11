@@ -8,7 +8,7 @@ namespace Vetrino.Core.Printers;
 /// Removes every document waiting in the queue of one printer, through the print spooler. The printer, its
 /// driver and its settings are not touched; the documents are gone and must be printed again.
 /// </summary>
-public sealed class PurgeQueueChange : IChange
+public sealed class PurgeQueueChange : IIrreversibleChange
 {
     private readonly IPrintSystem _printing;
     private readonly RepairEnvironment _environment;
@@ -25,6 +25,8 @@ public sealed class PurgeQueueChange : IChange
 
     /// <summary>The name of the printer.</summary>
     public string Target { get; }
+
+    public string Warning => Text.Get(TextKeys.PrintersPurgeWarning);
 
     public ChangeCheck Check()
     {

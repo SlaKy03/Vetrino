@@ -80,7 +80,11 @@ public sealed class RepairPlanner
             RepairId.Network => Network(onOutput),
             RepairId.TempFiles => TempFiles(),
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, null),
-        });
+        })
+        {
+            // A folder is renamed only after its services stopped; the services are started again in any case.
+            StopsAtFirstFailure = id == RepairId.WindowsUpdate,
+        };
     }
 
     private CommandChange Command(string program, string arguments, Action<string>? onOutput, int[]? successCodes = null) =>
@@ -102,6 +106,7 @@ public sealed class RepairPlanner
         changes.AddRange(UpdateServices.Select(s => ServiceChange.Stop(s, _services, _environment)));
         changes.AddRange(_environment.RenamableFolders.Select(f => new RenameFolderChange(f, _environment, _time)));
         changes.AddRange(UpdateServices.Select(s => ServiceChange.Start(s, _services, _environment)));
+        changes.AddRange(ServiceChange.StartDependents(UpdateServices, _services, _environment));
         return changes;
     }
 

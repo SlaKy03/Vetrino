@@ -55,6 +55,7 @@ public sealed class PrinterPlanner
         [
             ServiceChange.Stop(SpoolerService, _services, _environment),
             ServiceChange.Start(SpoolerService, _services, _environment),
+            .. ServiceChange.StartDependents([SpoolerService], _services, _environment),
         ]);
 
     /// <summary>Empties the queue of each named printer.</summary>

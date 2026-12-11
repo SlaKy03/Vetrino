@@ -195,6 +195,7 @@ public sealed class CleanupPlanner
         changes.AddRange(UpdateServices.Select(s => ServiceChange.Stop(s, _services, _environment)));
         changes.AddRange(items);
         changes.AddRange(running.AsEnumerable().Reverse().Select(s => ServiceChange.Start(s, _services, _environment)));
+        changes.AddRange(ServiceChange.StartDependents(UpdateServices, _services, _environment));
         return changes;
     }
 }
