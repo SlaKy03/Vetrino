@@ -17,70 +17,90 @@ safely and leave a report of the work done.
 
 ## Screenshots
 
-The pictures follow your GitHub theme. They show made-up data, not a real PC.
+Click a picture to see it full size. They follow your GitHub theme and show made-up data, not a real PC.
 
-### Overview
-
-The PC at a glance: hardware, Windows, disks, security and live CPU and memory.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-  <img alt="Overview" src="docs/images/overview-light.png">
-</picture>
-
-### Event log
-
-Blue screens, unexpected shutdowns and disk or driver errors explained in plain words.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/events-dark.png">
-  <img alt="Event log" src="docs/images/events-light.png">
-</picture>
-
-### Repairs
-
-SFC, DISM, Windows Update and network resets: simulated first, confirmed, logged.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/repairs-dark.png">
-  <img alt="Repairs" src="docs/images/repairs-light.png">
-</picture>
-
-### Cleanup
-
-See how much space each place takes, then free it with a backup where it makes sense.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cleanup-dark.png">
-  <img alt="Cleanup" src="docs/images/cleanup-light.png">
-</picture>
-
-### Startup
-
-Turn programs and scheduled tasks that start with Windows off and back on, deleting nothing.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/startup-dark.png">
-  <img alt="Startup" src="docs/images/startup-light.png">
-</picture>
-
-### Programs
-
-Installed programs, uninstalled with their own uninstaller, with the risk of each one.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/programs-dark.png">
-  <img alt="Programs" src="docs/images/programs-light.png">
-</picture>
-
-### Activity
-
-Everything Vetrino did on this PC, with filters, read from the action log.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/activity-dark.png">
-  <img alt="Activity" src="docs/images/activity-light.png">
-</picture>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/overview-light.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+          <img alt="Overview" src="docs/images/overview-light.png" width="420">
+        </picture>
+      </a>
+      <br><sub><b>Overview</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/events-light.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/events-dark.png">
+          <img alt="Event log" src="docs/images/events-light.png" width="420">
+        </picture>
+      </a>
+      <br><sub><b>Event log</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/repairs-light.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/repairs-dark.png">
+          <img alt="Repairs" src="docs/images/repairs-light.png" width="420">
+        </picture>
+      </a>
+      <br><sub><b>Repairs</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/cleanup-light.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/cleanup-dark.png">
+          <img alt="Cleanup" src="docs/images/cleanup-light.png" width="420">
+        </picture>
+      </a>
+      <br><sub><b>Cleanup</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/startup-light.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/startup-dark.png">
+          <img alt="Startup" src="docs/images/startup-light.png" width="420">
+        </picture>
+      </a>
+      <br><sub><b>Startup</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/programs-light.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/programs-dark.png">
+          <img alt="Programs" src="docs/images/programs-light.png" width="420">
+        </picture>
+      </a>
+      <br><sub><b>Programs</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/activity-light.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/activity-dark.png">
+          <img alt="Activity" src="docs/images/activity-light.png" width="420">
+        </picture>
+      </a>
+      <br><sub><b>Activity</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/menu-collapsed-light.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-collapsed-dark.png">
+          <img alt="Compact menu" src="docs/images/menu-collapsed-light.png" width="420">
+        </picture>
+      </a>
+      <br><sub><b>Compact menu</b></sub>
+    </td>
+  </tr>
+</table>
 
 ## Planned for 1.0
 
