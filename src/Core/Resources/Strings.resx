@@ -1247,6 +1247,9 @@ Commands:
   <data name="Printers.PurgeWarning" xml:space="preserve">
     <value>The documents waiting in the queue are removed and must be printed again. Nothing is saved first.</value>
   </data>
+  <data name="Printers.PurgeSharedWarning" xml:space="preserve">
+    <value>A printer shared by a print server has one queue for everybody: the documents of the other users waiting in it are removed too, and must be printed again. Nothing is saved first.</value>
+  </data>
   <data name="Cleanup.Bin.Warning" xml:space="preserve">
     <value>The files in the Recycle Bin are removed for good. There is no backup.</value>
   </data>
