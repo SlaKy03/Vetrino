@@ -17,7 +17,7 @@
         PreviewKeyDown="OnPreviewKeyDown">
   <!-- The window draws its own title bar; Windows still handles moving, resizing and snapping. -->
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="40"
+    <WindowChrome CaptionHeight="44"
                   ResizeBorderThickness="6"
                   GlassFrameThickness="0"
                   CornerRadius="0"
@@ -25,61 +25,103 @@
   </WindowChrome.WindowChrome>
   <Grid x:Name="RootGrid" Background="{DynamicResource WindowBrush}">
     <Grid.RowDefinitions>
-      <RowDefinition Height="40" />
+      <RowDefinition Height="44" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <!-- Title bar: name and version over the sidebar, window buttons on the right -->
-    <Grid Grid.Row="0">
+    <!-- Title bar: one bar in the sidebar colour across the whole window, so the bar, the sidebar and the status bar frame the page.
+         The menu button stays over the sidebar icons, the name lines up with the menu entries and never moves,
+         the window buttons fill the height of the bar. -->
+    <Grid Grid.Row="0" Background="{DynamicResource SidebarBrush}">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition x:Name="TitleSideColumn" Width="220" />
+        <ColumnDefinition Width="59" />
+        <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
-      <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" ClipToBounds="True">
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Button x:Name="MenuButton"
-                  Style="{StaticResource CaptionButton}"
-                  Width="78"
-                  Content="&#xE700;"
-                  AutomationProperties.Name="{loc:Text Window.Menu}"
-                  ToolTip="{loc:Text Window.Menu}"
-                  Foreground="{DynamicResource SidebarTitleBrush}"
-                  Click="OnMenuClick" />
-          <TextBlock x:Name="TitleText" Text="Vetrino" Margin="0,0,0,0" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
-          <TextBlock x:Name="VersionText"
-                     FontSize="12"
-                     VerticalAlignment="Center"
-                     Foreground="{DynamicResource SidebarMutedBrush}"
-                     Margin="10,2,0,0" />
+
+      <Button x:Name="MenuButton"
+              Grid.Column="0"
+              Style="{StaticResource TitleIconButton}"
+              HorizontalAlignment="Left"
+              Margin="23,0,0,0"
+              Content="&#xE700;"
+              AutomationProperties.Name="{loc:Text Window.Menu}"
+              ToolTip="{loc:Text Window.Menu}"
+              Click="OnMenuClick" />
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="Vetrino"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource SidebarTitleBrush}" />
+        <!-- The version number, and next to it the pre-release label ("dev") when the build is not a final release -->
+        <Border Margin="10,0,0,0" Padding="8,1,8,2" CornerRadius="10" VerticalAlignment="Center"
+                Background="{DynamicResource WindowBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+          <TextBlock x:Name="VersionText" FontSize="12" Foreground="{DynamicResource SidebarMutedBrush}" />
+        </Border>
+        <Border x:Name="PreReleaseChip" Visibility="Collapsed" Margin="6,0,0,0" Padding="8,1,8,2" CornerRadius="10" VerticalAlignment="Center"
+                Background="{DynamicResource SidebarActiveBrush}"
+                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+          <TextBlock x:Name="PreReleaseText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SidebarTitleBrush}" />
+        </Border>
+      </StackPanel>
+
+      <!-- Simulation: the switch, the label and the state in words, so the state is not shown by colour alone -->
+      <CheckBox x:Name="SimulationSwitch"
+                Grid.Column="3"
+                Style="{StaticResource SwitchToggle}"
+                Margin="0,0,12,0"
+                AutomationProperties.Name="{loc:Text Window.Simulation}"
+                AutomationProperties.HelpText="{loc:Text Window.SimulationTip}"
+                ToolTip="{loc:Text Window.SimulationTip}"
+                Checked="OnSimulationChanged"
+                Unchecked="OnSimulationChanged">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{loc:Text Window.Simulation}" VerticalAlignment="Center" />
+          <TextBlock Margin="6,0,0,0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Text" Value="{loc:Text Window.SwitchOff}" />
+                <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsChecked, ElementName=SimulationSwitch}" Value="True">
+                    <Setter Property="Text" Value="{loc:Text Window.SwitchOn}" />
+                    <Setter Property="Foreground" Value="{DynamicResource SidebarTitleBrush}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
         </StackPanel>
-      </Border>
-      <Border Grid.Column="1" Background="{DynamicResource WindowBrush}">
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-          <CheckBox x:Name="SimulationSwitch"
-                    Style="{StaticResource SwitchToggle}"
-                    Content="{loc:Text Window.Simulation}"
-                    ToolTip="{loc:Text Window.SimulationTip}"
-                    Margin="0,0,16,0"
-                    Checked="OnSimulationChanged"
-                    Unchecked="OnSimulationChanged" />
-          <Button x:Name="MinimizeButton"
-                  Style="{StaticResource CaptionButton}"
-                  Content="&#xE921;"
-                  AutomationProperties.Name="{loc:Text Window.Minimize}"
-                  Click="OnMinimizeClick" />
-          <Button x:Name="MaximizeButton"
-                  Style="{StaticResource CaptionButton}"
-                  Content="&#xE922;"
-                  AutomationProperties.Name="{loc:Text Window.Maximize}"
-                  Click="OnMaximizeClick" />
-          <Button x:Name="CloseButton"
-                  Style="{StaticResource CaptionCloseButton}"
-                  Content="&#xE8BB;"
-                  AutomationProperties.Name="{loc:Text Window.Close}"
-                  Click="OnCloseClick" />
-        </StackPanel>
-      </Border>
+      </CheckBox>
+
+      <StackPanel Grid.Column="4" Orientation="Horizontal">
+        <Rectangle Width="1" Height="20" Margin="0,0,4,0" VerticalAlignment="Center"
+                   Fill="{DynamicResource MutedTextBrush}" Opacity="0.4" />
+        <Button x:Name="MinimizeButton"
+                Style="{StaticResource CaptionButton}"
+                Content="&#xE921;"
+                AutomationProperties.Name="{loc:Text Window.Minimize}"
+                ToolTip="{loc:Text Window.Minimize}"
+                Click="OnMinimizeClick" />
+        <Button x:Name="MaximizeButton"
+                Style="{StaticResource CaptionButton}"
+                Content="&#xE922;"
+                AutomationProperties.Name="{loc:Text Window.Maximize}"
+                ToolTip="{loc:Text Window.Maximize}"
+                Click="OnMaximizeClick" />
+        <Button x:Name="CloseButton"
+                Style="{StaticResource CaptionCloseButton}"
+                Content="&#xE8BB;"
+                AutomationProperties.Name="{loc:Text Window.Close}"
+                ToolTip="{loc:Text Window.Close}"
+                Click="OnCloseClick" />
+      </StackPanel>
     </Grid>
 
   <Grid Grid.Row="1">
