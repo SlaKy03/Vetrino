@@ -41,6 +41,29 @@ public sealed record RepairEnvironment
         Path.Combine(SystemDirectory, "catroot2"),
     ];
 
+    /// <summary>
+    /// File Explorer by its full path. A program started by name alone is looked for next to Vetrino first, so a
+    /// file with the same name in the Downloads folder or on a USB stick would be started in its place.
+    /// </summary>
+    public string ExplorerPath => InFolder(WindowsDirectory, "explorer.exe");
+
+    /// <summary>A tool of Windows by its full path in the system folder, for the same reason as <see cref="ExplorerPath"/>.</summary>
+    public string SystemToolPath(string fileName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        if (fileName.IndexOfAny(['\\', '/', ':']) >= 0)
+        {
+            throw new ArgumentException("A file name without a folder is expected.", nameof(fileName));
+        }
+
+        return InFolder(SystemDirectory, fileName);
+    }
+
+    private static string InFolder(string folder, string fileName) =>
+        Path.IsPathFullyQualified(folder)
+            ? Path.Combine(folder, fileName)
+            : throw new InvalidOperationException("The Windows folder is not known.");
+
     public static RepairEnvironment FromSystem()
     {
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows, Environment.SpecialFolderOption.DoNotVerify);
