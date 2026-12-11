@@ -2425,6 +2425,13 @@ Vetrino stays open. If a change was running, check its outcome on the Activity p
   <data name="Profiles.SizeAtLeast" xml:space="preserve">
     <value>at least {0}</value>
   </data>
+  <data name="Profiles.SizeMeasuring" xml:space="preserve">
+    <value>Measuring…</value>
+  </data>
+  <data name="Profiles.Measuring" xml:space="preserve">
+    <value>Measuring the profile folders: {0} of {1} done. The list can already be read; deleting and repairing wait until the sizes are known.</value>
+    <comment>{0} = folders measured, {1} = folders to measure</comment>
+  </data>
   <data name="Profiles.Never" xml:space="preserve">
     <value>Unknown</value>
   </data>

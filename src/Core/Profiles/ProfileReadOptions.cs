@@ -24,5 +24,14 @@ public sealed record ProfileReadOptions
     /// <summary>Stops the read early, for example when the window is closed.</summary>
     public CancellationToken Cancellation { get; init; }
 
+    /// <summary>
+    /// Called once with the profiles as soon as they are listed, before any folder is measured (their sizes are then
+    /// unknown), so the list can be shown at once. Called on the reading thread.
+    /// </summary>
+    public Action<ProfileList>? Listed { get; init; }
+
+    /// <summary>Called with each profile once its folder is measured, from the thread that measured it.</summary>
+    public Action<UserProfile>? Measured { get; init; }
+
     internal int Parallelism => Gentle ? GentleParallelism : NormalParallelism;
 }
