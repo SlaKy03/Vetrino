@@ -155,6 +155,57 @@ public sealed class EventsTableBuilder(CultureInfo? culture = null)
             .ToList();
     }
 
+    /// <summary>
+    /// The steps for every given line at once: each step once, in the order to do them (see <see cref="EventAdvice.Sequence"/>).
+    /// Lines without a known kind of problem, such as repeating errors, add nothing.
+    /// </summary>
+    public IReadOnlyList<AdviceLine> AllAdvice(IEnumerable<EventTableRow> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+
+        return EventAdvice.Combine(rows.Where(r => r.Topic is not null).Select(r => (Topic: r.Topic!.Value, Cause: r.CauseKind)))
+            .Select((item, index) => new AdviceLine(index + 1, T(AdviceKey(item.Step)), item.Repair))
+            .ToList();
+    }
+
+    /// <summary>The line under the title of the summary: how many lines and how many events they stand for.</summary>
+    public string AllSeen(IEnumerable<EventTableRow> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+
+        var list = rows.ToList();
+        return T(TextKeys.EventsAllSeen, list.Count.ToString("N0", _culture), list.Sum(r => (long)r.Count).ToString("N0", _culture));
+    }
+
+    /// <summary>Plain text for a ticket: every line of the table with how often it was seen, then the steps for all of them.</summary>
+    public string AllCopyText(IEnumerable<EventTableRow> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+
+        var list = rows.ToList();
+        var text = new System.Text.StringBuilder();
+        text.AppendLine(T(TextKeys.EventsAllTitle));
+        text.AppendLine(AllSeen(list));
+        text.AppendLine();
+        foreach (var row in list)
+        {
+            text.AppendLine($"{row.Kind}: {row.Name}: {Seen(row)}");
+        }
+
+        var lines = AllAdvice(list);
+        if (lines.Count > 0)
+        {
+            text.AppendLine();
+            text.AppendLine(T(TextKeys.AdviceTitle));
+            foreach (var line in lines)
+            {
+                text.AppendLine(string.Create(_culture, $"{line.Number}. {line.Text}"));
+            }
+        }
+
+        return text.ToString().TrimEnd();
+    }
+
     /// <summary>The line under the problem's title: how often and when, and the likely cause when there is one.</summary>
     public string Seen(EventTableRow row)
     {

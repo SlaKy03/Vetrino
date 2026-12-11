@@ -1931,6 +1931,21 @@ Commands:
   <data name="Events.Advice.CopyFailed" xml:space="preserve">
     <value>Could not copy: {0}</value>
   </data>
+  <data name="Events.All.Title" xml:space="preserve">
+    <value>All problems in the table</value>
+  </data>
+  <data name="Events.All.Seen" xml:space="preserve">
+    <value>{0} line(s), {1} event(s) in total</value>
+  </data>
+  <data name="Events.All.Intro" xml:space="preserve">
+    <value>The steps for every line in the table, each one only once, in the order to do them. Select a line to see only the steps for that problem.</value>
+  </data>
+  <data name="Events.All.NoSteps" xml:space="preserve">
+    <value>There are no steps to suggest for the lines in the table.</value>
+  </data>
+  <data name="Events.All.Back" xml:space="preserve">
+    <value>All problems</value>
+  </data>
   <data name="Events.Detail.Seen" xml:space="preserve">
     <value>{0} time(s), last {1}</value>
   </data>
