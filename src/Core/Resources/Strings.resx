@@ -712,6 +712,104 @@ Commands:
   <data name="Printers.Reason.NotResponding" xml:space="preserve">
     <value>The printer did not answer in time, so its queue could not be read. Check that its print server is on, then read the printers again.</value>
   </data>
+  <data name="Report.Heading" xml:space="preserve">
+    <value>System report</value>
+  </data>
+  <data name="Report.Summary" xml:space="preserve">
+    <value>At a glance</value>
+  </data>
+  <data name="Report.ThemeSwitch" xml:space="preserve">
+    <value>Light / dark</value>
+    <comment>Label of the switch that changes the colours of the report</comment>
+  </data>
+  <data name="Report.Section.Attention" xml:space="preserve">
+    <value>{0} to check</value>
+    <comment>{0} = number of rows that need attention in a section</comment>
+  </data>
+  <data name="Report.Disks.Physical" xml:space="preserve">
+    <value>Physical disks</value>
+  </data>
+  <data name="Report.Disks.Volumes" xml:space="preserve">
+    <value>Volumes</value>
+  </data>
+  <data name="Report.State.Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Report.State.Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Report.Col.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Report.Col.Disk" xml:space="preserve">
+    <value>Disk</value>
+  </data>
+  <data name="Report.Col.Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Report.Col.Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Report.Col.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Report.Col.Interface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="Report.Col.Health" xml:space="preserve">
+    <value>Health</value>
+  </data>
+  <data name="Report.Col.Drive" xml:space="preserve">
+    <value>Drive</value>
+  </data>
+  <data name="Report.Col.Label" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="Report.Col.FileSystem" xml:space="preserve">
+    <value>File system</value>
+  </data>
+  <data name="Report.Col.Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Report.Col.Used" xml:space="preserve">
+    <value>Used</value>
+  </data>
+  <data name="Report.Col.Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Report.Col.State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Report.Col.Command" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="Report.Col.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Report.Col.EventId" xml:space="preserve">
+    <value>Event ID</value>
+  </data>
+  <data name="Report.Col.Count" xml:space="preserve">
+    <value>Times</value>
+  </data>
+  <data name="Report.Col.Last" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Report.Col.Example" xml:space="preserve">
+    <value>Example</value>
+  </data>
+  <data name="Report.Col.Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Report.Col.Target" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="Report.Col.Result" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Report.Col.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
   <data name="Theme.Label" xml:space="preserve">
     <value>Theme</value>
   </data>
@@ -1990,13 +2088,25 @@ Vetrino stays open. If a change was running, check its outcome on the Activity p
     <value>{0} line(s), {1} event(s) in total</value>
   </data>
   <data name="Events.All.Intro" xml:space="preserve">
-    <value>The steps for every line in the table, each one only once, in the order to do them. Select a line to see only the steps for that problem.</value>
+    <value>The steps for every line in the table, each one only once, in the order to do them. They follow the filter and the search box, so pick a kind of problem to see only its steps.</value>
   </data>
   <data name="Events.All.NoSteps" xml:space="preserve">
     <value>There are no steps to suggest for the lines in the table.</value>
   </data>
-  <data name="Events.All.Back" xml:space="preserve">
-    <value>All problems</value>
+  <data name="Events.Tabs.Name" xml:space="preserve">
+    <value>Event log sections</value>
+  </data>
+  <data name="Events.Tab.Problems" xml:space="preserve">
+    <value>Problems ({0})</value>
+  </data>
+  <data name="Events.Tab.Solutions" xml:space="preserve">
+    <value>Solutions ({0})</value>
+  </data>
+  <data name="Events.Tab.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Events.Table.Name" xml:space="preserve">
+    <value>Problems found in the event logs</value>
   </data>
   <data name="Events.Detail.Seen" xml:space="preserve">
     <value>{0} time(s), last {1}</value>
