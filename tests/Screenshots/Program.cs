@@ -79,20 +79,23 @@ internal static class Program
 
             window.OverviewView.Result.ResultsState.ScrollToHome();
 
+            // The three tabs of the event log: the problems (the first line is selected, as when the page opens),
+            // the steps for all of them (the top, then the end), and the description of two different lines.
             window.EventsNav.IsChecked = true;
+            window.EventsView.Tabs.SelectedIndex = 0;
             Save(window, Path.Combine(outputFolder, $"events-{themeName}.png"));
 
-            // On a normal window the card is under the table: the summary of every line (its top, then its end),
-            // then the card of one line.
-            window.EventsView.Result.ResultsState.ScrollToVerticalOffset(380);
-            Save(window, Path.Combine(outputFolder, $"events-card-{themeName}.png"));
-            window.EventsView.Result.ResultsState.ScrollToEnd();
-            Save(window, Path.Combine(outputFolder, $"events-card-end-{themeName}.png"));
+            window.EventsView.Tabs.SelectedIndex = 1;
+            Save(window, Path.Combine(outputFolder, $"events-solutions-{themeName}.png"));
+            window.EventsView.SolutionsScroll.ScrollToEnd();
+            Save(window, Path.Combine(outputFolder, $"events-solutions-end-{themeName}.png"));
+            window.EventsView.SolutionsScroll.ScrollToHome();
 
+            window.EventsView.Tabs.SelectedIndex = 2;
+            Save(window, Path.Combine(outputFolder, $"events-details-{themeName}.png"));
+            window.EventsView.SelectLine(2);
+            Save(window, Path.Combine(outputFolder, $"events-details-disk-{themeName}.png"));
             window.EventsView.SelectLine(0);
-            Save(window, Path.Combine(outputFolder, $"events-line-{themeName}.png"));
-            window.EventsView.SelectLine(-1);
-            window.EventsView.Result.ResultsState.ScrollToHome();
 
             window.RepairsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"repairs-{themeName}.png"));
