@@ -19,6 +19,13 @@ public sealed class ActionPlan
 
     public IReadOnlyList<IChange> Changes { get; }
 
+    /// <summary>
+    /// For a plan whose steps build on each other: after a step fails, the steps that follow are skipped instead
+    /// of being tried on a PC that is not in the state they expect. Steps that put the PC back
+    /// (<see cref="IRestoreStep"/>) still run.
+    /// </summary>
+    public bool StopsAtFirstFailure { get; init; }
+
     /// <summary>Checks every change without touching anything.</summary>
     public IReadOnlyList<PlannedChange> Preview() =>
         [.. Changes.Select(change => new PlannedChange(change, SafeCheck(change)))];

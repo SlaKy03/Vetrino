@@ -144,6 +144,7 @@ public static partial class TextKeys
     public const string SafetyReasonInsideProtected = "Safety.Reason.InsideProtected";
     public const string SafetyReasonNotFound = "Safety.Reason.NotFound";
     public const string SafetyReasonCheckFailed = "Safety.Reason.CheckFailed";
+    public const string SafetyReasonEarlierStepFailed = "Safety.Reason.EarlierStepFailed";
     public const string SafetyReasonChangedSinceBackup = "Safety.Reason.ChangedSinceBackup";
     public const string SafetyReasonThroughLink = "Safety.Reason.ThroughLink";
     public const string SafetyReasonNetworkDrive = "Safety.Reason.NetworkDrive";
@@ -326,6 +327,7 @@ public static partial class TextKeys
         SafetyReasonInsideProtected,
         SafetyReasonNotFound,
         SafetyReasonCheckFailed,
+        SafetyReasonEarlierStepFailed,
         SafetyReasonChangedSinceBackup,
         SafetyReasonThroughLink,
         SafetyReasonNetworkDrive,

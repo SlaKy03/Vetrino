@@ -1,3 +1,4 @@
+using Vetrino.Core.Localization;
 using Vetrino.Core.Safety.Logging;
 
 namespace Vetrino.Core.Safety;
@@ -42,37 +43,74 @@ public sealed class ActionRunner
         var anyReady = preview.Any(p => p.Check.IsReady);
         var confirmed = mode == ExecutionMode.Apply && anyReady && _prompt.Confirm(plan.Title, preview);
 
-        foreach (var (change, check) in preview)
+        var failed = false;
+        var index = 0;
+        try
         {
-            if (!check.IsReady)
+            for (; index < preview.Count; index++)
             {
-                Record(change, check.SkipOutcome!.Value, check.Reason);
+                var (change, check) = preview[index];
+                if (!check.IsReady)
+                {
+                    Record(change, check.SkipOutcome!.Value, check.Reason);
+                }
+                else if (mode == ExecutionMode.Simulate)
+                {
+                    Record(change, ChangeOutcome.Simulated, null);
+                }
+                else if (!confirmed)
+                {
+                    Record(change, ChangeOutcome.Cancelled, null);
+                }
+                else if (failed && plan.StopsAtFirstFailure && !IsRestore(change))
+                {
+                    Record(change, ChangeOutcome.Blocked, Text.Get(TextKeys.SafetyReasonEarlierStepFailed));
+                }
+                else
+                {
+                    failed |= Execute(change, Record) == ChangeOutcome.Failed;
+                }
             }
-            else if (mode == ExecutionMode.Simulate)
-            {
-                Record(change, ChangeOutcome.Simulated, null);
-            }
-            else if (!confirmed)
-            {
-                Record(change, ChangeOutcome.Cancelled, null);
-            }
-            else
-            {
-                Execute(change, Record);
-            }
+        }
+        catch when (confirmed)
+        {
+            // The log could not be written, so the run stops here. What the plan stopped is still started again.
+            PutBack(preview.Skip(index + 1).Select(p => p.Change));
+            throw;
         }
 
         return new RunReport(plan.Title, mode, results);
     }
 
-    private static void Execute(IChange change, Action<IChange, ChangeOutcome, string?> record)
+    private static bool IsRestore(IChange change) => change is IRestoreStep { PutsBack: true };
+
+    // Best effort and silent: the run is already failing with the reason that matters, and the log is the thing that broke.
+    private static void PutBack(IEnumerable<IChange> remaining)
+    {
+        foreach (var change in remaining.Where(IsRestore))
+        {
+            try
+            {
+                if (ActionPlan.SafeCheck(change).IsReady)
+                {
+                    change.Apply();
+                }
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                // Nothing more can be done for this step; the next ones are still tried.
+            }
+        }
+    }
+
+    private static ChangeOutcome Execute(IChange change, Action<IChange, ChangeOutcome, string?> record)
     {
         // The system may have changed since the user saw the list: check again.
         var recheck = ActionPlan.SafeCheck(change);
         if (!recheck.IsReady)
         {
             record(change, recheck.SkipOutcome!.Value, recheck.Reason);
-            return;
+            return recheck.SkipOutcome!.Value;
         }
 
         ChangeOutcome outcome;
@@ -91,5 +129,6 @@ public sealed class ActionRunner
         // Recorded outside the try: a log that cannot be written stops the run instead of
         // being reported as a failure of a change that was in fact made.
         record(change, outcome, detail);
+        return outcome;
     }
 }

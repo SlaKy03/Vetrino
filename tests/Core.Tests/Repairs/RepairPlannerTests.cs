@@ -177,6 +177,20 @@ public sealed class RepairPlannerTests : IDisposable
         Assert.Contains("start wuauserv", services.Calls);
     }
 
+    [Fact]
+    public void WindowsUpdate_RenamesNothingWhenAServiceCouldNotBeStopped()
+    {
+        var services = new FakeServices { Failure = call => call == "stop wuauserv" ? new InvalidOperationException("Access is denied") : null };
+        using var fixture = new RepairFixture(services: services);
+
+        var report = fixture.Run(RepairId.WindowsUpdate, ExecutionMode.Apply);
+
+        Assert.DoesNotContain(report.Results, r => r.Kind == ChangeKind.RenameFolder && r.Outcome == ChangeOutcome.Applied);
+        Assert.DoesNotContain("stop cryptSvc", services.Calls);
+        Assert.Equal(4, report.Results.Count(r => r.Kind == ChangeKind.StartService && r.Outcome == ChangeOutcome.Applied));
+        Assert.All(services.Services.Values, s => Assert.Equal(ServiceState.Running, s.State));
+    }
+
     // Files made by a test are new on the real clock, so both of their times are set.
     private static void Age(string path, DateTime timeUtc)
     {

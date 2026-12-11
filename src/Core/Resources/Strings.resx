@@ -114,6 +114,9 @@ Commands:
     <value>It could not be checked, so it is left alone: {0}</value>
     <comment>{0} = error message</comment>
   </data>
+  <data name="Safety.Reason.EarlierStepFailed" xml:space="preserve">
+    <value>Left alone because an earlier step failed.</value>
+  </data>
   <data name="Safety.Reason.ChangedSinceBackup" xml:space="preserve">
     <value>{0} changed after the backup was made, so it was left in place with whatever it still holds.</value>
     <comment>{0} = path</comment>
