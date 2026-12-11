@@ -1,5 +1,7 @@
 using System.IO.Compression;
+using System.Runtime.Versioning;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Safety.Protection;
 
 namespace Vetrino.Core.Safety.Deletion;
 
@@ -53,6 +55,12 @@ internal static class FileSystemOperations
     /// </summary>
     public static void Delete(IReadOnlyList<BackedUpItem> saved)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            DeleteThroughHandles(saved);
+            return;
+        }
+
         for (var i = saved.Count - 1; i >= 0; i--)
         {
             var (item, isLink, length, lastWriteUtc) = saved[i];
@@ -77,6 +85,71 @@ internal static class FileSystemOperations
             item.Delete();
         }
     }
+
+    // Windows: each item is opened without following a link, checked to be the very item that was saved, at the
+    // place where it was saved, and deleted through that handle. A folder on the path swapped for a link after the
+    // checks (possible in a folder every user can write to, such as Windows\Temp) is then found and nothing
+    // outside is deleted, even with administrator rights.
+    [SupportedOSPlatform("windows")]
+    private static void DeleteThroughHandles(IReadOnlyList<BackedUpItem> saved)
+    {
+        if (saved.Count == 0)
+        {
+            return;
+        }
+
+        var rootPath = saved[0].Item.FullName;
+        using var root = WindowsItemHandle.Open(rootPath);
+        if (root is null)
+        {
+            return;
+        }
+
+        var realRoot = root.FinalPath();
+        if (!SamePath(realRoot, rootPath) && !SamePath(realRoot, PathRules.ExpandShortNames(rootPath)))
+        {
+            throw new IOException(Text.Format(TextKeys.SafetyReasonMovedSinceBackup, rootPath));
+        }
+
+        for (var i = saved.Count - 1; i >= 1; i--)
+        {
+            var path = saved[i].Item.FullName;
+            using var handle = WindowsItemHandle.Open(path);
+            if (handle is not null)
+            {
+                DeleteChecked(handle, saved[i], string.Concat(realRoot.TrimEnd('\\'), path.AsSpan(rootPath.TrimEnd('\\').Length)));
+            }
+        }
+
+        DeleteChecked(root, saved[0], realRoot);
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void DeleteChecked(WindowsItemHandle handle, BackedUpItem saved, string expectedPath)
+    {
+        var (item, isLink, length, lastWriteUtc) = saved;
+        if (!SamePath(handle.FinalPath(), expectedPath))
+        {
+            throw new IOException(Text.Format(TextKeys.SafetyReasonMovedSinceBackup, item.FullName));
+        }
+
+        var isFolder = handle.Attributes.HasFlag(FileAttributes.Directory);
+        var changed = handle.IsLink != isLink
+            || isFolder != item is DirectoryInfo
+            || (!isLink && !isFolder && (handle.Length != length || handle.LastWriteUtc != lastWriteUtc));
+        if (changed)
+        {
+            throw new IOException(Text.Format(TextKeys.SafetyReasonChangedSinceBackup, item.FullName));
+        }
+
+        // For a junction or a folder link this removes only the link. Windows refuses a folder that holds
+        // something added after the backup.
+        handle.ClearReadOnly();
+        handle.MarkForDeletion(() => Text.Format(TextKeys.SafetyReasonChangedSinceBackup, item.FullName));
+    }
+
+    private static bool SamePath(string a, string b) =>
+        string.Equals(a.TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Deletes a file or folder that needs no backup (a cache that Windows fills again, an old backup of Vetrino),

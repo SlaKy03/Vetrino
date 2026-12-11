@@ -121,6 +121,10 @@ Commands:
     <value>{0} changed after the backup was made, so it was left in place with whatever it still holds.</value>
     <comment>{0} = path</comment>
   </data>
+  <data name="Safety.Reason.MovedSinceBackup" xml:space="preserve">
+    <value>{0} is no longer the item that was saved: a folder on its path was replaced after the backup was made, so it was left in place.</value>
+    <comment>{0} = path</comment>
+  </data>
   <data name="Safety.Reason.ThroughLink" xml:space="preserve">
     <value>It is reached through the link {0}, so where it really is cannot be checked. Use its real path instead.</value>
     <comment>{0} = path of the folder link or junction</comment>
