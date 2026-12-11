@@ -509,7 +509,7 @@
     <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
     <Setter Property="Foreground" Value="{DynamicResource SidebarTitleBrush}" />
     <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="Width" Value="48" />
     <Setter Property="Height" Value="44" />
     <Setter Property="Template">
@@ -556,12 +556,28 @@
     </Setter>
   </Style>
 
+  <!-- Keyboard focus in the menu button: close to the button, so it stays clear of the name next to it -->
+  <Style x:Key="IconFocusRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="-1"
+                     RadiusX="9"
+                     RadiusY="9"
+                     StrokeThickness="2"
+                     Stroke="{DynamicResource TextBrush}"
+                     SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Menu button next to the name: a rounded square under the pointer -->
   <Style x:Key="TitleIconButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
-    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource IconFocusRing}" />
     <Setter Property="FontSize" Value="16" />
-    <Setter Property="Width" Value="36" />
-    <Setter Property="Height" Value="36" />
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">

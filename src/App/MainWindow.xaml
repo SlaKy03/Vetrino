@@ -31,10 +31,11 @@
     </Grid.RowDefinitions>
 
     <!-- Title bar: one bar in the sidebar colour across the whole window, so the bar, the sidebar and the status bar frame the page.
-         The menu button stays where the sidebar icons are, the name never moves, the window buttons fill the height of the bar. -->
+         The menu button stays over the sidebar icons, the name lines up with the menu entries and never moves,
+         the window buttons fill the height of the bar. -->
     <Grid Grid.Row="0" Background="{DynamicResource SidebarBrush}">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="72" />
+        <ColumnDefinition Width="59" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="Auto" />
@@ -45,7 +46,7 @@
               Grid.Column="0"
               Style="{StaticResource TitleIconButton}"
               HorizontalAlignment="Left"
-              Margin="21,0,0,0"
+              Margin="23,0,0,0"
               Content="&#xE700;"
               AutomationProperties.Name="{loc:Text Window.Menu}"
               ToolTip="{loc:Text Window.Menu}"

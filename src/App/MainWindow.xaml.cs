@@ -143,7 +143,7 @@ public partial class MainWindow : Window
         SideColumn.Width = new GridLength(collapsed ? 64 : 220);
 
         // The menu button stays over the sidebar icons; the name and the version next to it do not move.
-        MenuButton.Margin = new Thickness(collapsed ? 15 : 21, 0, 0, 0);
+        MenuButton.Margin = new Thickness(collapsed ? 17 : 23, 0, 0, 0);
         var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         SidebarPanel.Margin = new Thickness(collapsed ? 8 : 16);
         TaglineText.Visibility = visibility;
