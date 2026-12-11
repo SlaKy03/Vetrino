@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using Vetrino.Core.Background;
@@ -26,6 +27,11 @@ public partial class ProfilesPage : UserControl
     private DataGrid? _grid;
     private bool _loaded;
     private bool _busy;
+
+    // While the folders are measured: the rows shown, and how many folders there are and are done.
+    private ObservableCollection<ProfileRow>? _measuringRows;
+    private int _toMeasure;
+    private int _measuredCount;
 
     // True from the moment the window shows the page as loading until the first read starts, so a read the user
     // starts first is never repeated by the one made when the window opened.
@@ -86,9 +92,11 @@ public partial class ProfilesPage : UserControl
         {
             // The read of the Read button runs on the pool as fast as it can; the one made at start runs on a thread of
             // its own at a low priority, and does not keep the program open.
+            // The list is shown as soon as it is read; each size follows when its folder is measured.
+            var progress = Progress();
             var list = gentle
-                ? await BackgroundWork.Run(token => ProfilePlanner.CreateDefault().Read(new ProfileReadOptions { Gentle = true, Cancellation = token }), cancellation)
-                : await Task.Run(() => ProfilePlanner.CreateDefault().Read());
+                ? await BackgroundWork.Run(token => ProfilePlanner.CreateDefault().Read(progress with { Gentle = true, Cancellation = token }), cancellation)
+                : await Task.Run(() => ProfilePlanner.CreateDefault().Read(progress));
             ShowList(list);
         }
         catch (OperationCanceledException)
@@ -183,13 +191,90 @@ public partial class ProfilesPage : UserControl
             report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound),
             report.Count(ChangeOutcome.Failed));
 
+    // The callbacks come from the reading threads: both are handed to the window's thread, in the order they came.
+    private ProfileReadOptions Progress()
+    {
+        var dispatcher = Dispatcher;
+        return new ProfileReadOptions
+        {
+            Listed = list => dispatcher.InvokeAsync(() => ShowMeasuring(list)),
+            Measured = profile => dispatcher.InvokeAsync(() => ShowMeasured(profile)),
+        };
+    }
+
+    /// <summary>The list before its folders are measured: readable and selectable, with "Measuring…" for the sizes.</summary>
+    internal void ShowMeasuring(ProfileList list)
+    {
+        _measuringRows = new ObservableCollection<ProfileRow>(ProfileRow.Build(list, measuring: true));
+        _toMeasure = list.Users.Count(p => p.FolderExists);
+        _measuredCount = 0;
+        _loaded = false;
+        Draw(list, _measuringRows);
+        ShowMeasuringStatus();
+    }
+
+    private void ShowMeasured(UserProfile profile)
+    {
+        if (_measuringRows is null)
+        {
+            return;
+        }
+
+        var index = _measuringRows.ToList().FindIndex(r => r.Profile.Sid.Equals(profile.Sid, StringComparison.OrdinalIgnoreCase));
+        if (index < 0)
+        {
+            return;
+        }
+
+        // Replacing the row keeps it selected only if it is selected again.
+        var selected = _grid?.SelectedItems.Contains(_measuringRows[index]) == true;
+        _measuringRows[index] = ProfileRow.For(profile, System.Globalization.CultureInfo.CurrentCulture, measuring: true);
+        if (selected)
+        {
+            _grid?.SelectedItems.Add(_measuringRows[index]);
+        }
+
+        _measuredCount++;
+        ShowMeasuringStatus();
+    }
+
+    private void ShowMeasuringStatus() =>
+        StatusText.Text = Text.Format(TextKeys.ProfilesMeasuring, Math.Min(_measuredCount, _toMeasure), _toMeasure);
+
     /// <summary>Draws a list that was read. Also used by the screenshots, with a list made up for them.</summary>
     internal void ShowList(ProfileList list)
     {
-        _list = list;
-        _loaded = true;
-        _grid = null;
+        // What was selected while the sizes came in stays selected.
+        var selected = _grid is null
+            ? []
+            : _grid.SelectedItems.OfType<ProfileRow>().Select(r => r.Profile.Sid).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _measuringRows = null;
         var rows = ProfileRow.Build(list);
+        if (!Draw(list, rows))
+        {
+            _loaded = true;
+            StatusText.Text = string.Empty;
+            UpdateSelection();
+            return;
+        }
+
+        _loaded = true;
+        foreach (var row in rows.Where(r => selected.Contains(r.Profile.Sid)))
+        {
+            _grid!.SelectedItems.Add(row);
+        }
+
+        var hidden = list.Profiles.Count - list.Users.Count;
+        var summary = Text.Format(TextKeys.ProfilesDone, rows.Count, ByteSize.Format(list.TotalBytes));
+        StatusText.Text = hidden > 0 ? $"{summary} {Text.Format(TextKeys.ProfilesServiceHidden, hidden)}" : summary;
+        UpdateSelection();
+    }
+
+    // The problems and the table; false when there is nothing at all to show (then the page says so).
+    private bool Draw(ProfileList list, IReadOnlyList<ProfileRow> rows)
+    {
+        _list = list;
+        _grid = null;
         var elements = new List<UIElement>();
         foreach (var problem in list.Problems)
         {
@@ -203,16 +288,12 @@ public partial class ProfilesPage : UserControl
         else if (elements.Count == 0)
         {
             Result.ShowEmpty(Text.Get(TextKeys.ProfilesNone));
-            StatusText.Text = string.Empty;
-            UpdateSelection();
-            return;
+            return false;
         }
 
         Result.ShowElements(elements);
-        var hidden = list.Profiles.Count - list.Users.Count;
-        var summary = Text.Format(TextKeys.ProfilesDone, rows.Count, ByteSize.Format(list.TotalBytes));
-        StatusText.Text = hidden > 0 ? $"{summary} {Text.Format(TextKeys.ProfilesServiceHidden, hidden)}" : summary;
         UpdateSelection();
+        return true;
     }
 
     private DataGrid Table(IReadOnlyList<ProfileRow> rows)

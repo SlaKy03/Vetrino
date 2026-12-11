@@ -25,6 +25,8 @@ public static partial class TextKeys
     public const string ProfilesStatusTemporary = "Profiles.Status.Temporary";
     public const string ProfilesStatusUnknownAccount = "Profiles.Status.UnknownAccount";
     public const string ProfilesSizeAtLeast = "Profiles.SizeAtLeast";
+    public const string ProfilesSizeMeasuring = "Profiles.SizeMeasuring";
+    public const string ProfilesMeasuring = "Profiles.Measuring";
     public const string ProfilesNever = "Profiles.Never";
     public const string ProfilesReadOnlyNote = "Profiles.ReadOnlyNote";
     public const string CliProfilesHeader = "Cli.Profiles.Header";
@@ -54,6 +56,8 @@ public static partial class TextKeys
         ProfilesStatusTemporary,
         ProfilesStatusUnknownAccount,
         ProfilesSizeAtLeast,
+        ProfilesSizeMeasuring,
+        ProfilesMeasuring,
         ProfilesNever,
         ProfilesReadOnlyNote,
         CliProfilesHeader,
