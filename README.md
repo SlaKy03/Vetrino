@@ -22,71 +22,71 @@ Every page in the light and the dark theme; click a picture to see it full size.
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="docs/images/overview-light.png"><img alt="Overview, light theme" src="docs/images/overview-light.png" width="420"></a>
+      <a href="docs/images/overview-light.png"><img alt="Overview, light theme" src="docs/images/overview-light.png" width="300"></a>
       <br><sub><b>Overview</b> · light</sub>
     </td>
     <td align="center" width="50%">
-      <a href="docs/images/overview-dark.png"><img alt="Overview, dark theme" src="docs/images/overview-dark.png" width="420"></a>
+      <a href="docs/images/overview-dark.png"><img alt="Overview, dark theme" src="docs/images/overview-dark.png" width="300"></a>
       <br><sub><b>Overview</b> · dark</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="docs/images/events-light.png"><img alt="Event log, light theme" src="docs/images/events-light.png" width="420"></a>
+      <a href="docs/images/events-light.png"><img alt="Event log, light theme" src="docs/images/events-light.png" width="300"></a>
       <br><sub><b>Event log</b> · light</sub>
     </td>
     <td align="center" width="50%">
-      <a href="docs/images/events-dark.png"><img alt="Event log, dark theme" src="docs/images/events-dark.png" width="420"></a>
+      <a href="docs/images/events-dark.png"><img alt="Event log, dark theme" src="docs/images/events-dark.png" width="300"></a>
       <br><sub><b>Event log</b> · dark</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="docs/images/repairs-light.png"><img alt="Repairs, light theme" src="docs/images/repairs-light.png" width="420"></a>
+      <a href="docs/images/repairs-light.png"><img alt="Repairs, light theme" src="docs/images/repairs-light.png" width="300"></a>
       <br><sub><b>Repairs</b> · light</sub>
     </td>
     <td align="center" width="50%">
-      <a href="docs/images/repairs-dark.png"><img alt="Repairs, dark theme" src="docs/images/repairs-dark.png" width="420"></a>
+      <a href="docs/images/repairs-dark.png"><img alt="Repairs, dark theme" src="docs/images/repairs-dark.png" width="300"></a>
       <br><sub><b>Repairs</b> · dark</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="docs/images/cleanup-light.png"><img alt="Cleanup, light theme" src="docs/images/cleanup-light.png" width="420"></a>
+      <a href="docs/images/cleanup-light.png"><img alt="Cleanup, light theme" src="docs/images/cleanup-light.png" width="300"></a>
       <br><sub><b>Cleanup</b> · light</sub>
     </td>
     <td align="center" width="50%">
-      <a href="docs/images/cleanup-dark.png"><img alt="Cleanup, dark theme" src="docs/images/cleanup-dark.png" width="420"></a>
+      <a href="docs/images/cleanup-dark.png"><img alt="Cleanup, dark theme" src="docs/images/cleanup-dark.png" width="300"></a>
       <br><sub><b>Cleanup</b> · dark</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="docs/images/startup-light.png"><img alt="Startup, light theme" src="docs/images/startup-light.png" width="420"></a>
+      <a href="docs/images/startup-light.png"><img alt="Startup, light theme" src="docs/images/startup-light.png" width="300"></a>
       <br><sub><b>Startup</b> · light</sub>
     </td>
     <td align="center" width="50%">
-      <a href="docs/images/startup-dark.png"><img alt="Startup, dark theme" src="docs/images/startup-dark.png" width="420"></a>
+      <a href="docs/images/startup-dark.png"><img alt="Startup, dark theme" src="docs/images/startup-dark.png" width="300"></a>
       <br><sub><b>Startup</b> · dark</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="docs/images/programs-light.png"><img alt="Programs, light theme" src="docs/images/programs-light.png" width="420"></a>
+      <a href="docs/images/programs-light.png"><img alt="Programs, light theme" src="docs/images/programs-light.png" width="300"></a>
       <br><sub><b>Programs</b> · light</sub>
     </td>
     <td align="center" width="50%">
-      <a href="docs/images/programs-dark.png"><img alt="Programs, dark theme" src="docs/images/programs-dark.png" width="420"></a>
+      <a href="docs/images/programs-dark.png"><img alt="Programs, dark theme" src="docs/images/programs-dark.png" width="300"></a>
       <br><sub><b>Programs</b> · dark</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="docs/images/activity-light.png"><img alt="Activity, light theme" src="docs/images/activity-light.png" width="420"></a>
+      <a href="docs/images/activity-light.png"><img alt="Activity, light theme" src="docs/images/activity-light.png" width="300"></a>
       <br><sub><b>Activity</b> · light</sub>
     </td>
     <td align="center" width="50%">
-      <a href="docs/images/activity-dark.png"><img alt="Activity, dark theme" src="docs/images/activity-dark.png" width="420"></a>
+      <a href="docs/images/activity-dark.png"><img alt="Activity, dark theme" src="docs/images/activity-dark.png" width="300"></a>
       <br><sub><b>Activity</b> · dark</sub>
     </td>
   </tr>
