@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Backups: the Cleanup page has a card about Vetrino's own backups: what they take, how much of it is older than the chosen days, an "Open folder" button, and the days after which the backups are offered for removal (3, 7 or 30; 7 by default), saved in `backup-days.txt` in Vetrino's data folder. Nothing is removed on its own: the old backups are still removed from the "Old Vetrino backups" row, with confirmation. A warning appears when the backups take 2 GB or more. The backups stay in `%LOCALAPPDATA%\Vetrino\Backups`, so they are not synced by OneDrive and are not left in a shared place.
 - Cleanup page: after a cleanup the page shows a summary (space removed, skipped and failed changes, or what a simulation would do) with an "Open in Activity" button, instead of a list of every file; the activity log keeps the full list.
 - Caution is shown in orange instead of yellow, easier to tell from green. Programs mark each risk level with its own shape (dot, triangle, cross) as well as its colour.
 

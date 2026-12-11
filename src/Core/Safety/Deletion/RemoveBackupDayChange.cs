@@ -6,7 +6,7 @@ namespace Vetrino.Core.Safety.Deletion;
 
 /// <summary>
 /// Removes one day folder of Vetrino's own backups (<c>Backups\2026-12-01</c>), once it is older than
-/// <see cref="BackupStore.KeepDays"/>. Nothing else in Vetrino's folders can be removed this way, and there is
+/// <see cref="BackupStore.KeepDays"/> (the retention the user chose). Nothing else in Vetrino's folders can be removed this way, and there is
 /// no backup of a backup: the deletions it covered can no longer be undone.
 /// </summary>
 public sealed class RemoveBackupDayChange : IChange
@@ -33,7 +33,7 @@ public sealed class RemoveBackupDayChange : IChange
 
         if (!_store.IsOld(day))
         {
-            return ChangeCheck.Blocked(Text.Format(TextKeys.CleanupReasonBackupTooNew, BackupStore.KeepDays));
+            return ChangeCheck.Blocked(Text.Format(TextKeys.CleanupReasonBackupTooNew, _store.KeepDays));
         }
 
         if (!Directory.Exists(Target))

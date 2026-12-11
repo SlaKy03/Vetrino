@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -9,6 +10,8 @@ using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Safety.Deletion;
+using Vetrino.Core.Settings;
 
 namespace Vetrino.App.Views;
 
@@ -22,12 +25,29 @@ public partial class CleanupPage : UserControl
     private readonly Dictionary<CleanupArea, CheckBox> _ticks = [];
     private SessionState _session = new();
     private CleanupScan? _scan;
+    private const long BigBackupsBytes = 2L * 1024 * 1024 * 1024;
+
     private bool _busy;
+    private BackupSummary? _backups;
+    private bool _showingKeep;
 
     public CleanupPage()
     {
         InitializeComponent();
-        AdminBanner.Visibility = RepairEnvironment.FromSystem().IsAdministrator ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var days in BackupRetentionSetting.Choices)
+        {
+            var choice = new RadioButton
+            {
+                Content = Text.Format(TextKeys.EventsDaysChoice, days),
+                Tag = days,
+                GroupName = "BackupKeepDays",
+                Style = Res("SegmentButton"),
+            };
+            choice.Checked += OnKeepChecked;
+            KeepPanel.Children.Add(choice);
+        }
+
+        ShowBackups(new BackupSummary(string.Empty, 0, 0, 0, 0, BackupStore.DefaultKeepDays));        AdminBanner.Visibility = RepairEnvironment.FromSystem().IsAdministrator ? Visibility.Collapsed : Visibility.Visible;
     }
 
     internal void Attach(SessionState session) => _session = session;
@@ -51,7 +71,12 @@ public partial class CleanupPage : UserControl
         StatusText.Text = Text.Get(TextKeys.CleanupAnalyzing);
         try
         {
-            var scan = await Task.Run(() => CleanupPlanner.CreateDefault(SafetyServices.CreateDefault()).Scan());
+            var (scan, backups) = await Task.Run(() =>
+            {
+                var safety = SafetyServices.CreateDefault();
+                return (CleanupPlanner.CreateDefault(safety).Scan(), safety.Backups.Summary());
+            });
+            ShowBackups(backups);
             ShowScan(scan);
         }
         catch (Exception ex)
@@ -61,6 +86,61 @@ public partial class CleanupPage : UserControl
         finally
         {
             SetBusy(false);
+        }
+    }
+
+    /// <summary>Draws the backups card. Also used by the screenshots.</summary>
+    internal void ShowBackups(BackupSummary summary)
+    {
+        _backups = summary;
+        BackupsSummaryText.Text = summary.Days == 0
+            ? Text.Get(TextKeys.CleanupBackupsNone)
+            : Text.Format(
+                TextKeys.CleanupBackupsSummary,
+                ByteSize.Format(summary.Bytes, CultureInfo.CurrentCulture),
+                summary.Days.ToString("N0", CultureInfo.CurrentCulture),
+                ByteSize.Format(summary.ExpiredBytes, CultureInfo.CurrentCulture));
+        BackupsBigText.Visibility = summary.Bytes >= BigBackupsBytes ? Visibility.Visible : Visibility.Collapsed;
+        OpenBackupsButton.IsEnabled = summary.Folder.Length > 0 && Directory.Exists(summary.Folder);
+
+        _showingKeep = true;
+        foreach (var choice in KeepPanel.Children.OfType<RadioButton>())
+        {
+            choice.IsChecked = choice.Tag is int days && days == summary.KeepDays;
+        }
+
+        _showingKeep = false;
+    }
+
+    // The days are saved at once; the expired backups are then measured again with the new number.
+    private async void OnKeepChecked(object sender, RoutedEventArgs e)
+    {
+        if (_showingKeep || sender is not RadioButton { Tag: int days })
+        {
+            return;
+        }
+
+        BackupRetentionSetting.Save(days, BackupRetentionSetting.PathIn(SafetyServices.DefaultDataDirectory));
+        await AnalyzeAsync();
+    }
+
+    private void OnOpenBackupsClick(object sender, RoutedEventArgs e)
+    {
+        if (_backups is not { Folder.Length: > 0 } backups)
+        {
+            return;
+        }
+
+        try
+        {
+            // The folder is opened by Explorer itself; nothing is run from it.
+            var start = new ProcessStartInfo("explorer.exe") { UseShellExecute = false };
+            start.ArgumentList.Add(backups.Folder);
+            Process.Start(start)?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            StatusText.Text = Text.Format(TextKeys.CleanupBackupsOpenFailed, ex.Message);
         }
     }
 
@@ -249,7 +329,7 @@ public partial class CleanupPage : UserControl
         {
             // Planning, confirmation and the deletions run on a worker thread; after a real cleanup the places are
             // measured again, so the sizes shown are true.
-            var (report, before, scan) = await Task.Run(() =>
+            var (report, before, scan, backups) = await Task.Run(() =>
             {
                 var safety = SafetyServices.CreateDefault();
                 var planner = CleanupPlanner.CreateDefault(safety);
@@ -257,12 +337,18 @@ public partial class CleanupPage : UserControl
                 // A real cleanup is measured just before and after, so the result says how much was removed.
                 var measuredBefore = mode == ExecutionMode.Apply ? planner.Scan() : null;
                 var run = safety.CreateRunner(new WindowConfirmationPrompt(owner)).Run(planner.Plan(areas), mode);
-                return (run, measuredBefore, mode == ExecutionMode.Apply && !run.WasCancelled ? planner.Scan() : null);
+                var measured = mode == ExecutionMode.Apply && !run.WasCancelled;
+                return (run, measuredBefore, measured ? planner.Scan() : null, measured ? safety.Backups.Summary() : null);
             });
 
             if (scan is not null)
             {
                 ShowScan(scan);
+            }
+
+            if (backups is not null)
+            {
+                ShowBackups(backups);
             }
 
             if (report.WasCancelled)
@@ -342,6 +428,7 @@ public partial class CleanupPage : UserControl
         _busy = busy;
         AnalyzeButton.IsEnabled = !busy;
         RestartButton.IsEnabled = !busy;
+        KeepPanel.IsEnabled = !busy;
         RunningCard.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         foreach (var (area, tick) in _ticks)
         {

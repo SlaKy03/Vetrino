@@ -1,6 +1,7 @@
 using Vetrino.Core.Safety.Deletion;
 using Vetrino.Core.Safety.Logging;
 using Vetrino.Core.Safety.Protection;
+using Vetrino.Core.Settings;
 
 namespace Vetrino.Core.Safety;
 
@@ -10,11 +11,11 @@ namespace Vetrino.Core.Safety;
 /// </summary>
 public sealed class SafetyServices
 {
-    private SafetyServices(string dataDirectory, IRegistryStore registry, PathEnvironment? environment)
+    private SafetyServices(string dataDirectory, IRegistryStore registry, PathEnvironment? environment, int keepDays)
     {
         DataDirectory = Path.GetFullPath(dataDirectory);
         Log = new JsonLinesActionLog(Path.Combine(DataDirectory, "Logs"));
-        Backups = new BackupStore(Path.Combine(DataDirectory, "Backups"));
+        Backups = new BackupStore(Path.Combine(DataDirectory, "Backups"), keepDays: keepDays);
 
         var paths = environment is null
             ? ProtectedPaths.ForSystem(DataDirectory)
@@ -42,11 +43,15 @@ public sealed class SafetyServices
 
     /// <summary>Services for the running system.</summary>
     public static SafetyServices CreateDefault(string? dataDirectory = null) =>
-        new(dataDirectory ?? DefaultDataDirectory, SystemRegistry(), null);
+        new(
+            dataDirectory ?? DefaultDataDirectory,
+            SystemRegistry(),
+            null,
+            BackupRetentionSetting.Load(BackupRetentionSetting.PathIn(dataDirectory ?? DefaultDataDirectory)));
 
     /// <summary>Services with a chosen environment and registry, for tests.</summary>
     public static SafetyServices Create(string dataDirectory, PathEnvironment environment, IRegistryStore registry) =>
-        new(dataDirectory, registry, environment);
+        new(dataDirectory, registry, environment, BackupStore.DefaultKeepDays);
 
     /// <summary>A runner that writes to this action log.</summary>
     public ActionRunner CreateRunner(IConfirmationPrompt prompt, TimeProvider? time = null) => new(Log, prompt, time);
