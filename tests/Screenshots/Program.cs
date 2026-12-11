@@ -97,17 +97,6 @@ internal static class Program
             Save(window, Path.Combine(outputFolder, $"events-details-disk-{themeName}.png"));
             window.EventsView.SelectLine(0);
 
-            // A wide window: the same tabs, with the cards kept to a readable width.
-            window.Width = 1600;
-            window.Height = 760;
-            window.EventsView.Tabs.SelectedIndex = 0;
-            Save(window, Path.Combine(outputFolder, $"events-wide-{themeName}.png"));
-            window.EventsView.Tabs.SelectedIndex = 1;
-            Save(window, Path.Combine(outputFolder, $"events-wide-solutions-{themeName}.png"));
-            window.Width = 1040;
-            window.Height = 720;
-            window.EventsView.Tabs.SelectedIndex = 0;
-
             window.RepairsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"repairs-{themeName}.png"));
 
