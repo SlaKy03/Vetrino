@@ -134,6 +134,72 @@ public class EventsTableBuilderTests
     }
 
     [Fact]
+    public void Detail_ForABlueScreen_HasTheTitleTheCountTheCauseAndTheExplanationApart()
+    {
+        var builder = new EventsTableBuilder(English);
+        var row = Assert.Single(builder.Rows(Analyze(EventSamples.BlueScreen("0x000000d1", 2))));
+
+        var detail = builder.Detail(row);
+
+        Assert.StartsWith("Blue screens (system crashes): 0x000000D1", detail.Title, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith("1 time(s), last ", detail.Seen, StringComparison.Ordinal);
+        Assert.DoesNotContain("Likely cause", detail.Seen, StringComparison.Ordinal);
+        Assert.StartsWith("Likely cause: ", detail.Cause, StringComparison.Ordinal);
+        Assert.Equal(row.Explanation, detail.Explanation);
+        Assert.Equal(detail.Seen + " · " + detail.Cause, builder.Seen(row));
+    }
+
+    [Fact]
+    public void Detail_WithoutAKnownCause_HasNoCauseLine()
+    {
+        var builder = new EventsTableBuilder(English);
+        var row = new EventTableRow("Drivers that failed to load", "Kernel-PnP (219)", 8, EventSamples.Now, string.Empty, "Windows could not load a driver.", EventTopic.Driver);
+
+        var detail = builder.Detail(row);
+
+        Assert.Equal(string.Empty, detail.Cause);
+        Assert.Equal("Drivers that failed to load: Kernel-PnP (219)", detail.Title);
+        Assert.Equal(detail.Seen, builder.Seen(row));
+    }
+
+    [Fact]
+    public void SelectedIndex_OfAnEmptyTable_IsNone()
+    {
+        Assert.Equal(-1, new EventsTableBuilder(English).SelectedIndex([], null));
+    }
+
+    [Fact]
+    public void SelectedIndex_WithNothingSelectedYet_IsTheFirstLine()
+    {
+        var rows = Rows(3);
+
+        Assert.Equal(0, new EventsTableBuilder(English).SelectedIndex(rows, null));
+    }
+
+    [Fact]
+    public void SelectedIndex_KeepsTheSelectedLineWhenTheTableChanges()
+    {
+        var rows = Rows(4);
+
+        // The filter removed the first line: the same problem is now at the top, and it stays selected.
+        Assert.Equal(0, new EventsTableBuilder(English).SelectedIndex(rows.Skip(2).ToList(), rows[2]));
+        Assert.Equal(3, new EventsTableBuilder(English).SelectedIndex(rows, rows[3]));
+    }
+
+    [Fact]
+    public void SelectedIndex_FallsBackToTheFirstLineWhenTheSelectedOneIsGone()
+    {
+        var rows = Rows(4);
+
+        Assert.Equal(0, new EventsTableBuilder(English).SelectedIndex(rows.Take(2).ToList(), rows[3]));
+    }
+
+    private static List<EventTableRow> Rows(int count) =>
+        Enumerable.Range(1, count)
+            .Select(i => new EventTableRow("Kind", $"Name {i}", i, EventSamples.Now, string.Empty, string.Empty, EventTopic.Driver))
+            .ToList();
+
+    [Fact]
     public void CopyText_HasTheProblemTheExplanationAndTheNumberedSteps()
     {
         var builder = new EventsTableBuilder(English);

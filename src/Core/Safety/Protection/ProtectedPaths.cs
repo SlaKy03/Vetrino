@@ -47,6 +47,9 @@ public sealed class ProtectedPaths
         "Windows Defender Advanced Threat Protection", "Windows NT", "Windows Mail",
         "Windows Media Player", "Windows Photo Viewer", "Windows Security", "WindowsPowerShell",
         "Internet Explorer", "Microsoft Update Health Tools", "Packages",
+
+        // Shared runtimes and the installer files that repairing or removing a program needs later.
+        "dotnet", "microsoft shared", "System", "Package Cache",
     ];
 
     /// <summary>Folders inside Windows whose content may be cleaned.</summary>
@@ -63,6 +66,9 @@ public sealed class ProtectedPaths
     [
         "Boot", "EFI", "Recovery", "bootmgr", "BOOTNXT", "BOOTSECT.BAK", "pagefile.sys",
         "hiberfil.sys", "swapfile.sys", "Config.Msi", "Documents and Settings", "$SysReset",
+
+        // An upgrade of Windows in progress, and the previous Windows kept for going back.
+        "$Windows.~BT", "$Windows.~WS", "$WINDOWS.~LS", "Windows.old",
     ];
 
     /// <summary>
@@ -190,7 +196,10 @@ public sealed class ProtectedPaths
     {
         foreach (var path in paths)
         {
+            // A drive root is always protected by itself. As a tree it would protect the whole drive: with
+            // Vetrino started from the root of a USB stick or of C:, nothing on that drive could be cleaned.
             if (PathRules.TryCanonical(path) is { } canonical
+                && !PathRules.IsDriveRoot(canonical)
                 && !target.Contains(canonical, StringComparer.OrdinalIgnoreCase))
             {
                 target.Add(canonical);

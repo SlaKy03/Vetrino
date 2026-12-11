@@ -30,11 +30,11 @@ public class HtmlReportEventsTests
 
         var html = HtmlReport.Render(Overview(), English, diagnosis);
 
-        Assert.Contains("<h2>Event log diagnosis</h2>", html, StringComparison.Ordinal);
-        Assert.True(html.IndexOf("<h2>Security</h2>", StringComparison.Ordinal) < html.IndexOf("<h2>Event log diagnosis</h2>", StringComparison.Ordinal));
+        Assert.Contains(">Event log diagnosis</h2>", html, StringComparison.Ordinal);
+        Assert.True(html.IndexOf(">Security</h2>", StringComparison.Ordinal) < html.IndexOf(">Event log diagnosis</h2>", StringComparison.Ordinal));
         Assert.Contains("DRIVER_IRQL_NOT_LESS_OR_EQUAL", html, StringComparison.Ordinal);
         // The blue screen is listed among the items that need attention at the top.
-        Assert.Contains("Event log diagnosis – Blue screens (system crashes)", html, StringComparison.Ordinal);
+        Assert.Contains("<strong>Event log diagnosis</strong> – Blue screens (system crashes)", html, StringComparison.Ordinal);
     }
 
     [Fact]
