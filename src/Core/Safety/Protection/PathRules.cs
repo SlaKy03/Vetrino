@@ -150,7 +150,7 @@ public static class PathRules
     }
 
     // Expands the part of the path that exists; what does not exist stays as written.
-    private static string ExpandShortNames(string full)
+    internal static string ExpandShortNames(string full)
     {
         if (!OperatingSystem.IsWindows())
         {

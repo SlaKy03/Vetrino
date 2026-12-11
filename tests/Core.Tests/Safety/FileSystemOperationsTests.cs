@@ -36,6 +36,47 @@ public sealed class FileSystemOperationsTests : IDisposable
     }
 
     [Fact]
+    public void AFolderSwappedForALinkAfterTheBackup_LeavesWhatTheLinkLeadsToAlone()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows links");
+
+        // A look-alike with the same size and time as the file it is meant to get deleted.
+        var victim = _temp.CreateFile(@"Elsewhere\subpp.dll", "precious");
+        var planted = _temp.CreateFile(@"Shared\subpp.dll", "planted!");
+        var time = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(victim, time);
+        File.SetLastWriteTimeUtc(planted, time);
+        var folder = new DirectoryInfo(_temp.Combine("Shared"));
+        var saved = FileSystemOperations.Backup(folder, _temp.Combine("backup.zip"));
+
+        Directory.Move(folder.FullName, _temp.Combine("Shared.old"));
+        try
+        {
+            Directory.CreateSymbolicLink(folder.FullName, _temp.Combine("Elsewhere"));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Assert.Skip("Creating links needs administrator rights or developer mode.");
+        }
+
+        Assert.Throws<IOException>(() => FileSystemOperations.Delete(saved));
+        Assert.Equal("precious", File.ReadAllText(victim));
+    }
+
+    [Fact]
+    public void AReadOnlyFileInsideAFolder_IsDeleted()
+    {
+        var file = _temp.CreateFile(@"Old Vendoreadme.txt");
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        var folder = new DirectoryInfo(_temp.Combine("Old Vendor"));
+        var saved = FileSystemOperations.Backup(folder, _temp.Combine("backup.zip"));
+
+        FileSystemOperations.Delete(saved);
+
+        Assert.False(Directory.Exists(folder.FullName));
+    }
+
+    [Fact]
     public void WhatWasSaved_IsDeletedContentFirst()
     {
         _temp.CreateFile(@"Old Vendor\a.txt");
