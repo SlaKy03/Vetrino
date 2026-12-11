@@ -47,6 +47,8 @@ Commands:
              program's own uninstaller (msiexec for MSI packages) and checks
              that the program is gone. Without --apply it only shows what would
              run. Programs for every user need a console run as administrator.
+  profiles   List the Windows user profiles with the size of each folder and
+             when it was last used. Read-only: nothing is changed or deleted.
   startup [disable|enable &lt;id&gt;... [--apply]]
              Programs that start with Windows and scheduled tasks that are not
              part of Windows. disable turns items off and enable turns them back
@@ -2098,6 +2100,84 @@ Commands:
   </data>
   <data name="Cli.Printers.NoName" xml:space="preserve">
     <value>Give the name of at least one printer, or --all.</value>
+  </data>
+  <data name="Nav.Profiles" xml:space="preserve">
+    <value>User profiles</value>
+  </data>
+  <data name="Profiles.Title" xml:space="preserve">
+    <value>User profiles</value>
+  </data>
+  <data name="Profiles.Intro" xml:space="preserve">
+    <value>The Windows user profiles on this PC, with the size of each folder and when it was last used. This page only reads: nothing is changed or deleted.</value>
+  </data>
+  <data name="Profiles.Read" xml:space="preserve">
+    <value>Read profiles</value>
+  </data>
+  <data name="Profiles.Loading" xml:space="preserve">
+    <value>Reading the profiles and measuring their folders. This can take a minute on a large profile.</value>
+  </data>
+  <data name="Profiles.Empty" xml:space="preserve">
+    <value>Press "Read profiles" to list the user profiles of this PC.</value>
+  </data>
+  <data name="Profiles.None" xml:space="preserve">
+    <value>No user profiles were found.</value>
+  </data>
+  <data name="Profiles.Failed" xml:space="preserve">
+    <value>The profiles could not be read: {0}</value>
+  </data>
+  <data name="Profiles.Problem" xml:space="preserve">
+    <value>A profile could not be read: {0}</value>
+  </data>
+  <data name="Profiles.NeedsAdmin" xml:space="preserve">
+    <value>The folders of other users can only be measured in full when Vetrino runs as administrator. Without it their sizes are "at least" values.</value>
+  </data>
+  <data name="Profiles.Done" xml:space="preserve">
+    <value>{0} profiles, {1} in total.</value>
+  </data>
+  <data name="Profiles.ServiceHidden" xml:space="preserve">
+    <value>{0} Windows service profiles are not shown.</value>
+  </data>
+  <data name="Profiles.Col.Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Profiles.Col.Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Profiles.Col.Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Profiles.Col.LastUsed" xml:space="preserve">
+    <value>Last used</value>
+  </data>
+  <data name="Profiles.Col.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Profiles.Status.Current" xml:space="preserve">
+    <value>You (signed in)</value>
+  </data>
+  <data name="Profiles.Status.SignedIn" xml:space="preserve">
+    <value>Signed in now</value>
+  </data>
+  <data name="Profiles.Status.Missing" xml:space="preserve">
+    <value>Folder not found</value>
+  </data>
+  <data name="Profiles.Status.Temporary" xml:space="preserve">
+    <value>Temporary profile left by Windows</value>
+  </data>
+  <data name="Profiles.Status.UnknownAccount" xml:space="preserve">
+    <value>Account no longer exists</value>
+  </data>
+  <data name="Profiles.SizeAtLeast" xml:space="preserve">
+    <value>at least {0}</value>
+  </data>
+  <data name="Profiles.Never" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Profiles.ReadOnlyNote" xml:space="preserve">
+    <value>Read-only. Removing a profile is done in Windows (System Properties, User Profiles) or by deleting the account.</value>
+  </data>
+  <data name="Cli.Profiles.Header" xml:space="preserve">
+    <value>User profiles</value>
   </data>
   <data name="Nav.Updates" xml:space="preserve">
     <value>Windows Update</value>

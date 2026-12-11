@@ -53,6 +53,7 @@ internal static class Program
         window.StartupView.ShowList(SampleData.Startup());
         window.ProgramsView.ShowList(SampleData.Programs());
         window.PrintersView.ShowScan(SampleData.Printers());
+        window.ProfilesView.ShowList(SampleData.Profiles());
         FillActivity(window);
         window.UpdatesView.ShowSnapshot(SampleData.Updates());
 
@@ -87,6 +88,9 @@ internal static class Program
 
             window.ProgramsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"programs-{themeName}.png"));
+
+            window.ProfilesNav.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"profiles-{themeName}.png"));
 
             window.UpdatesNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"updates-{themeName}.png"));
