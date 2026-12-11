@@ -703,8 +703,6 @@
   <Style x:Key="PageTab" TargetType="TabItem">
     <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Padding" Value="16,9" />
     <Setter Property="Margin" Value="0,0,4,0" />
     <Setter Property="Cursor" Value="Hand" />
@@ -718,7 +716,9 @@
                   Margin="0,0,0,-1"
                   Padding="{TemplateBinding Padding}"
                   SnapsToDevicePixels="True">
-            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+            <!-- Size and weight are set here, not on the tab, or the page inside the tab would inherit them -->
+            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"
+                              TextElement.FontSize="14" TextElement.FontWeight="SemiBold" />
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
