@@ -101,7 +101,7 @@ public partial class CleanupPage : UserControl
                 summary.Days.ToString("N0", CultureInfo.CurrentCulture),
                 ByteSize.Format(summary.ExpiredBytes, CultureInfo.CurrentCulture));
         BackupsBigText.Visibility = summary.Bytes >= BigBackupsBytes ? Visibility.Visible : Visibility.Collapsed;
-        OpenBackupsButton.IsEnabled = summary.Folder.Length > 0 && Directory.Exists(summary.Folder);
+        OpenBackupsButton.IsEnabled = summary.Folder.Length > 0 && System.IO.Directory.Exists(summary.Folder);
 
         _showingKeep = true;
         foreach (var choice in KeepPanel.Children.OfType<RadioButton>())

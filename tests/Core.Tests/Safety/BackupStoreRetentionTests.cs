@@ -1,3 +1,4 @@
+using Vetrino.Core.Safety;
 using Vetrino.Core.Safety.Deletion;
 
 namespace Vetrino.Core.Tests.Safety;
