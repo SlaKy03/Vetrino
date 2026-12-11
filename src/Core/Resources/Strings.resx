@@ -1772,7 +1772,7 @@ Commands:
     <value>Needed</value>
   </data>
   <data name="Dashboard.RestartDetail" xml:space="preserve">
-    <value>Windows is waiting to finish an update or a change</value>
+    <value>To finish an update or change</value>
   </data>
   <data name="Dashboard.RestartNoDetail" xml:space="preserve">
     <value>Nothing is waiting for a restart</value>
