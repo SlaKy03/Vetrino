@@ -37,11 +37,13 @@ public sealed record UpdateHistoryEntry(
 
 /// <summary>
 /// What was read from Windows Update. A part that could not be read is null and its reason is in the matching
-/// problem text, so a failed search still shows the history.
+/// problem text, so a failed search still shows the history. <see cref="Searching"/> marks the first look, which
+/// is shown while the search (the slow part, it needs the network) is still running.
 /// </summary>
 public sealed record UpdateSnapshot(
     IReadOnlyList<PendingUpdate>? Pending,
     string? PendingProblem,
     IReadOnlyList<UpdateHistoryEntry>? History,
     string? HistoryProblem,
-    bool? RestartPending);
+    bool? RestartPending,
+    bool Searching = false);

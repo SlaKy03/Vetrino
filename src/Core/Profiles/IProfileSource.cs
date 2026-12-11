@@ -7,6 +7,13 @@ public interface IProfileSource
 {
     ProfileList ReadAll();
 
+    /// <summary>
+    /// The same list, read the way <paramref name="options"/> ask: gently for a read nobody waits for, and stopped
+    /// early when its token is cancelled (then <see cref="OperationCanceledException"/> is thrown). A source with
+    /// nothing slow to read can ignore the options.
+    /// </summary>
+    ProfileList ReadAll(ProfileReadOptions options) => ReadAll();
+
     /// <summary>One profile by its identifier, read afresh and without measuring its folder; <c>null</c> when it is not listed.</summary>
     UserProfile? Find(string sid) =>
         ReadAll().Profiles.FirstOrDefault(p => p.Sid.Equals(sid, StringComparison.OrdinalIgnoreCase));

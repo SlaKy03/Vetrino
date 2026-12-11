@@ -12,8 +12,12 @@ public sealed record FolderSizeResult(long Bytes, bool Complete);
 /// </summary>
 public static class FolderSize
 {
-    /// <summary>Adds up the files below <paramref name="path"/>. Stops after <paramref name="budget"/> and says the result is partial.</summary>
-    public static FolderSizeResult Measure(string path, TimeSpan budget)
+    /// <summary>
+    /// Adds up the files below <paramref name="path"/>. Stops after <paramref name="budget"/> and says the result is
+    /// partial. When <paramref name="cancellation"/> is cancelled the measuring stops and throws
+    /// <see cref="OperationCanceledException"/> (the size read so far is not a result).
+    /// </summary>
+    public static FolderSizeResult Measure(string path, TimeSpan budget, CancellationToken cancellation = default)
     {
         var clock = Stopwatch.StartNew();
         long bytes = 0;
@@ -23,6 +27,7 @@ public static class FolderSize
 
         while (pending.Count > 0)
         {
+            cancellation.ThrowIfCancellationRequested();
             if (clock.Elapsed > budget)
             {
                 return new FolderSizeResult(bytes, Complete: false);

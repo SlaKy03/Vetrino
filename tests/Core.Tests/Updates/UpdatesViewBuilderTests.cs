@@ -63,6 +63,32 @@ public class UpdatesViewBuilderTests
     }
 
     [Fact]
+    public void FirstLook_ShowsTheHistoryAndSaysTheSearchIsRunning()
+    {
+        var history = new[] { Entry("Older update", UpdateResult.Succeeded, day: 3) };
+        var sections = Build(new UpdateSnapshot(null, null, history, null, false, Searching: true));
+
+        var waiting = Row(sections, "Summary", "Updates waiting");
+        Assert.Equal("Searching Windows Update...", waiting.Value);
+        Assert.Equal(RowLevel.Normal, waiting.Level);
+        var pending = Assert.Single(sections[1].Rows);
+        Assert.Equal("Searching Windows Update...", pending.Label);
+        Assert.Equal(RowLevel.Normal, pending.Level);
+        Assert.NotEmpty(Row(sections, "Summary", "Last successful install").Value);
+        Assert.Equal("Older update", Assert.Single(sections[2].Rows).Label);
+    }
+
+    [Fact]
+    public void FirstLook_IsNotShownAsAWarning_UnlikeASearchThatFailed()
+    {
+        var searching = Build(new UpdateSnapshot(null, null, [], null, null, Searching: true));
+        var failed = Build(new UpdateSnapshot(null, "No network.", [], null, null));
+
+        Assert.DoesNotContain(searching.SelectMany(s => s.Rows), r => r.Level == RowLevel.Warning);
+        Assert.Contains(failed.SelectMany(s => s.Rows), r => r.Level == RowLevel.Warning);
+    }
+
+    [Fact]
     public void Summary_FailedSearch_SaysNotChecked_AndShowsTheReason()
     {
         var sections = Build(new UpdateSnapshot(null, "Could not search for updates: 0x8024402C", [], null, null));

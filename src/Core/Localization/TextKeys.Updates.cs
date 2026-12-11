@@ -9,6 +9,7 @@ public static partial class TextKeys
     public const string UpdatesOpenSettings = "Updates.OpenSettings";
     public const string UpdatesEmpty = "Updates.Empty";
     public const string UpdatesLoading = "Updates.Loading";
+    public const string UpdatesSearching = "Updates.Searching";
     public const string UpdatesFailed = "Updates.Failed";
     public const string UpdatesDone = "Updates.Done";
     public const string UpdatesOpenFailed = "Updates.OpenFailed";
@@ -69,6 +70,7 @@ public static partial class TextKeys
         UpdatesOpenSettings,
         UpdatesEmpty,
         UpdatesLoading,
+        UpdatesSearching,
         UpdatesFailed,
         UpdatesDone,
         UpdatesOpenFailed,
