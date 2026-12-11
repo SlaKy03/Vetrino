@@ -64,12 +64,6 @@ internal static class Program
             window.EventsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"events-{themeName}.png"));
 
-            // On a wide window the card of the selected line sits next to the table.
-            var normalWidth = window.Width;
-            window.Width = 1700;
-            Save(window, Path.Combine(outputFolder, $"events-wide-{themeName}.png"));
-            window.Width = normalWidth;
-
             // On a normal window the card is under the table.
             window.EventsView.Result.ResultsState.ScrollToEnd();
             Save(window, Path.Combine(outputFolder, $"events-card-{themeName}.png"));

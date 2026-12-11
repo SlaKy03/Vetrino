@@ -332,13 +332,9 @@ public partial class EventsPage : UserControl
         var ticks = new List<(CheckBox Box, Vetrino.Core.Repairs.RepairId Repair)>();
         if (lines.Count > 0)
         {
-            inner.Children.Add(new TextBlock
-            {
-                Text = Text.Get(TextKeys.AdviceTitle),
-                FontWeight = FontWeights.SemiBold,
-                Foreground = (System.Windows.Media.Brush)Application.Current.FindResource("TextBrush"),
-                Margin = new Thickness(0, 0, 0, 2),
-            });
+            var adviceTitle = new TextBlock { Text = Text.Get(TextKeys.AdviceTitle), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 2) };
+            adviceTitle.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            inner.Children.Add(adviceTitle);
             inner.Children.Add(new TextBlock
             {
                 Text = Text.Get(lines.Any(l => l.Repair is not null) ? TextKeys.AdviceTickHint : TextKeys.AdviceNote),
