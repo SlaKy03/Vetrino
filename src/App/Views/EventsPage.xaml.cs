@@ -15,12 +15,17 @@ public partial class EventsPage : UserControl
     private static readonly int[] PeriodChoices = [7, 30, 90];
 
     private SessionState _session = new();
+    // The widest the cards of the Solutions and Details tabs grow, so a line of text stays easy to read on a wide window.
+    private const double CardMaxWidth = 900;
+
     private EventDiagnosis? _diagnosis;
-    private Border? _detailCard;
     private ContentControl? _listHost;
     private EventFilterChoice? _filter;
     private DataGrid? _table;
     private IReadOnlyList<EventTableRow> _rows = [];
+
+    // The line selected in the table: the Details tab describes it, whichever tab is open.
+    private EventTableRow? _selected;
 
     public EventsPage()
     {
@@ -65,6 +70,7 @@ public partial class EventsPage : UserControl
         ScanButton.IsEnabled = false;
         PeriodPanel.IsEnabled = false;
         StatusText.Text = string.Empty;
+        ShowResults(false);
         Result.ShowLoading(Text.Format(TextKeys.EventsScanning, days));
 
         try
@@ -80,6 +86,7 @@ public partial class EventsPage : UserControl
         catch (Exception ex)
         {
             StatusText.Text = string.Empty;
+            ShowResults(false);
             Result.ShowError(Text.Format(TextKeys.EventsScanFailed, ex.Message));
         }
         finally
@@ -126,16 +133,24 @@ public partial class EventsPage : UserControl
         }
     }
 
+    // The tabs and the states (not run yet, working, failed) take turns in the same place.
+    private void ShowResults(bool results)
+    {
+        Results.Visibility = results ? Visibility.Visible : Visibility.Collapsed;
+        Result.Visibility = results ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     /// <summary>
-    /// Draws a diagnosis: a filter per kind of problem found, the kinds with nothing found in one line, then the
-    /// table and the card of the selected line. Also used by the screenshots, with a diagnosis made up for them.
+    /// Draws a diagnosis in three tabs: a filter per kind of problem found and the table, the steps for every line
+    /// of the table, and the description of the selected line. Problems of the scan itself stay above the tabs.
+    /// Also used by the screenshots, with a diagnosis made up for them.
     /// </summary>
     internal void ShowDiagnosis(EventDiagnosis diagnosis)
     {
         _diagnosis = diagnosis;
         var builder = new EventsTableBuilder();
-        var elements = new List<UIElement>();
 
+        WarningsPanel.Children.Clear();
         foreach (var problem in diagnosis.Problems)
         {
             var warning = new TextBlock
@@ -145,9 +160,10 @@ public partial class EventsPage : UserControl
                 Margin = new Thickness(0, 0, 0, 8),
             };
             warning.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
-            elements.Add(warning);
+            WarningsPanel.Children.Add(warning);
         }
 
+        ProblemsPanel.Children.Clear();
         var filters = builder.Filters(diagnosis);
         _filter = filters[0];
         if (filters.Count > 1)
@@ -171,7 +187,7 @@ public partial class EventsPage : UserControl
                 panel.Children.Add(choice);
             }
 
-            elements.Add(panel);
+            ProblemsPanel.Children.Add(panel);
         }
 
         var nothing = builder.NothingFound(diagnosis);
@@ -179,16 +195,22 @@ public partial class EventsPage : UserControl
         {
             var good = new TextBlock { Text = "✓ " + nothing, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
             good.SetResourceReference(TextBlock.ForegroundProperty, "GoodBrush");
-            elements.Add(good);
+            ProblemsPanel.Children.Add(good);
         }
 
         _listHost = new ContentControl { Focusable = false };
-        elements.Add(_listHost);
-        Result.ShowElements(elements);
+        ProblemsPanel.Children.Add(_listHost);
+
+        // A new scan opens on the problems, from the top.
+        Tabs.SelectedItem = ProblemsTab;
+        ProblemsScroll.ScrollToHome();
+        SolutionsScroll.ScrollToHome();
+        DetailsScroll.ScrollToHome();
+        ShowResults(true);
         ShowList();
     }
 
-    // Redraws the table and the card for the chosen filter and the typed text, keeping the rest of the page.
+    // Redraws the table and the two tabs that depend on it, for the chosen filter and the typed text.
     private void ShowList()
     {
         if (_diagnosis is not { } diagnosis || _listHost is null)
@@ -196,56 +218,34 @@ public partial class EventsPage : UserControl
             return;
         }
 
+        var builder = new EventsTableBuilder();
         var filter = _filter ?? new EventFilterChoice(null, false, string.Empty);
-        var rows = new EventsTableBuilder().Rows(diagnosis).Where(r => filter.Matches(r, FilterBox.Text)).ToList();
+        var rows = builder.Rows(diagnosis).Where(r => filter.Matches(r, FilterBox.Text)).ToList();
+        _rows = rows;
+        ProblemsTab.Header = Text.Format(TextKeys.EventsTabProblems, rows.Count);
+
         if (rows.Count == 0)
         {
-            _detailCard = null;
-            _listHost.Content = new TextBlock
-            {
-                Text = Text.Get(TextKeys.EventsNoProblemsValue),
-                Style = (Style)Application.Current.FindResource("MutedText"),
-                Margin = new Thickness(0, 4, 0, 0),
-            };
-            return;
+            _table = null;
+            _selected = null;
+            _listHost.Content = Muted(Text.Get(TextKeys.EventsNoProblemsValue));
         }
-
-        var table = Table(rows);
-        _table = table;
-        _rows = rows;
-        _detailCard = new Border { Style = (Style)Application.Current.FindResource("Card"), Padding = new Thickness(18, 14, 18, 14) };
-        AutomationProperties.SetLiveSetting(_detailCard, AutomationLiveSetting.Polite);
-
-        // Wide window: table on the left, card on the right, so the steps are visible without scrolling.
-        // Narrow window: the card goes under the table.
-        var layout = new Grid();
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.Children.Add(table);
-        layout.Children.Add(_detailCard);
-        void Arrange()
+        else
         {
-            var wide = layout.ActualWidth >= 1150;
-            Grid.SetColumn(_detailCard, wide ? 1 : 0);
-            Grid.SetRow(_detailCard, wide ? 0 : 1);
-            Grid.SetColumnSpan(_detailCard, wide ? 1 : 2);
-            Grid.SetColumnSpan(table, wide ? 1 : 2);
-            _detailCard.Margin = wide ? new Thickness(16, 0, 0, 12) : new Thickness(0, 12, 0, 12);
-            _detailCard.VerticalAlignment = VerticalAlignment.Top;
+            var table = Table(rows);
+            _table = table;
+            _listHost.Content = table;
+
+            // Keeps the line that was selected when it is still in the table; otherwise the first one is selected,
+            // so the Details tab always has a problem to describe.
+            table.SelectedIndex = builder.SelectedIndex(rows, _selected);
         }
 
-        layout.SizeChanged += (_, _) => Arrange();
-        Arrange();
-        _listHost.Content = layout;
-
-        // Start with no line selected: the card shows the steps for every problem, so nothing has to be picked first.
-        table.SelectedIndex = -1;
-        ShowAdvice(null);
+        ShowSolutions();
+        ShowDetails();
     }
 
-    /// <summary>Selects a line of the table, as a click would; -1 clears the selection and brings back the summary. Used by the screenshots.</summary>
+    /// <summary>Selects a line of the table, as a click would; -1 clears the selection. Used by the screenshots.</summary>
     internal void SelectLine(int index)
     {
         if (_table is not null)
@@ -256,7 +256,13 @@ public partial class EventsPage : UserControl
 
     private DataGrid Table(List<EventTableRow> rows)
     {
-        var grid = new DataGrid { Style = (Style)Application.Current.FindResource("TableGrid"), ItemsSource = rows };
+        var grid = new DataGrid
+        {
+            Style = (Style)Application.Current.FindResource("TableGrid"),
+            ItemsSource = rows,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        AutomationProperties.SetName(grid, Text.Get(TextKeys.EventsTableName));
 
         void Column(string header, string path, string? sortPath, double width)
         {
@@ -275,14 +281,15 @@ public partial class EventsPage : UserControl
         Column(Text.Get(TextKeys.EventsColCount), nameof(EventTableRow.Count), null, 64);
         Column(Text.Get(TextKeys.EventsColLast), nameof(EventTableRow.Last), null, 150);
 
-        // The likely cause is in the card of the selected line: only blue screens have one, so a column would stay empty.
+        // The likely cause is in the Details tab: only blue screens have one, so a column would stay empty.
 
         grid.SelectionChanged += (_, _) =>
         {
-            ShowAdvice(grid.SelectedItem as EventTableRow);
+            _selected = grid.SelectedItem as EventTableRow;
+            ShowDetails();
         };
 
-        // The page scrolls, not the table: pass the mouse wheel on to the scroll viewer around it.
+        // The tab scrolls, not the table: pass the mouse wheel on to the scroll viewer around it.
         grid.PreviewMouseWheel += (_, e) =>
         {
             if (!e.Handled && grid.Parent is UIElement parent)
@@ -300,48 +307,65 @@ public partial class EventsPage : UserControl
     }
 
     /// <summary>
-    /// The card for the selected line: what the problem is, how often it happened, what it means and what to do.
-    /// Without a selected line it shows the steps for every problem in the table, without repeats. Steps that Vetrino
-    /// can run have a tick box; the button runs the ticked ones, in the order of the list.
+    /// The Solutions tab: the steps for every line of the table, each one once, in the order to do them. Steps that
+    /// Vetrino can run have a tick box; the button runs the ticked ones, in the order of the list. It is built again
+    /// only when the table changes, so the ticks stay while the user looks at the other tabs.
     /// </summary>
-    internal void ShowAdvice(EventTableRow? row)
+    private void ShowSolutions()
     {
-        if (_detailCard is null)
+        var builder = new EventsTableBuilder();
+        var all = builder.AllAdvice(_rows);
+        SolutionsTab.Header = Text.Format(TextKeys.EventsTabSolutions, all.Count);
+
+        SolutionsPanel.Children.Clear();
+        if (_rows.Count == 0)
         {
+            SolutionsPanel.Children.Add(Muted(Text.Get(TextKeys.EventsNoProblemsValue)));
+            return;
+        }
+
+        SolutionsPanel.Children.Add(Card(
+            Text.Get(TextKeys.EventsAllTitle),
+            builder.AllSeen(_rows),
+            string.Empty,
+            Text.Get(all.Count > 0 ? TextKeys.EventsAllIntro : TextKeys.EventsAllNoSteps),
+            all,
+            builder.AllCopyText(_rows)));
+    }
+
+    /// <summary>The Details tab: what the selected line is, how often and when, the likely cause and what it means.</summary>
+    private void ShowDetails()
+    {
+        DetailsPanel.Children.Clear();
+        if (_selected is not { } row)
+        {
+            DetailsPanel.Children.Add(Muted(Text.Get(_rows.Count == 0 ? TextKeys.EventsNoProblemsValue : TextKeys.EventsSelectRow)));
             return;
         }
 
         var builder = new EventsTableBuilder();
-        if (row is null)
-        {
-            var all = builder.AllAdvice(_rows);
-            ShowCard(
-                Text.Get(TextKeys.EventsAllTitle),
-                builder.AllSeen(_rows),
-                Text.Get(all.Count > 0 ? TextKeys.EventsAllIntro : TextKeys.EventsAllNoSteps),
-                all,
-                builder.AllCopyText(_rows),
-                showBack: false);
-            return;
-        }
-
-        ShowCard(
-            $"{row.Kind}: {row.Name}",
-            builder.Seen(row),
-            row.Explanation,
-            builder.Advice(row),
-            builder.CopyText(row),
-            showBack: true);
+        var detail = builder.Detail(row);
+        DetailsPanel.Children.Add(Card(detail.Title, detail.Seen, detail.Cause, detail.Explanation, [], builder.CopyText(row)));
     }
 
-    private void ShowCard(string cardTitle, string seen, string? explanation, IReadOnlyList<AdviceLine> lines, string copyText, bool showBack)
+    private static TextBlock Muted(string text) => new()
     {
-        if (_detailCard is null)
-        {
-            return;
-        }
+        Text = text,
+        Style = (Style)Application.Current.FindResource("MutedText"),
+        Margin = new Thickness(0, 4, 0, 0),
+    };
 
-        _detailCard.Visibility = Visibility.Visible;
+    private Border Card(string cardTitle, string seen, string cause, string? explanation, IReadOnlyList<AdviceLine> lines, string copyText)
+    {
+        var card = new Border
+        {
+            Style = (Style)Application.Current.FindResource("Card"),
+            Padding = new Thickness(18, 14, 18, 14),
+            MaxWidth = CardMaxWidth,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 0, 0, 12),
+        };
+
         var inner = new StackPanel();
         var title = new TextBlock
         {
@@ -357,6 +381,13 @@ public partial class EventsPage : UserControl
             Style = (Style)Application.Current.FindResource("MutedText"),
             Margin = new Thickness(0, 2, 0, 8),
         });
+
+        if (!string.IsNullOrWhiteSpace(cause))
+        {
+            var causeText = new TextBlock { Text = cause, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+            causeText.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            inner.Children.Add(causeText);
+        }
 
         if (!string.IsNullOrWhiteSpace(explanation))
         {
@@ -462,29 +493,11 @@ public partial class EventsPage : UserControl
             }
         };
         buttons.Children.Add(copy);
-        if (showBack)
-        {
-            // Back to the steps for every problem: the selection is cleared and the card redraws itself.
-            var back = new Button
-            {
-                Content = Text.Get(TextKeys.EventsAllBack),
-                Style = (Style)Application.Current.FindResource("SecondaryButton"),
-                Margin = new Thickness(8, 0, 0, 0),
-            };
-            back.Click += (_, _) =>
-            {
-                if (_table is not null)
-                {
-                    _table.SelectedIndex = -1;
-                    _table.Focus();
-                }
-            };
-            buttons.Children.Add(back);
-        }
 
         buttons.Children.Add(copied);
         inner.Children.Add(buttons);
 
-        _detailCard.Child = inner;
+        card.Child = inner;
+        return card;
     }
 }
