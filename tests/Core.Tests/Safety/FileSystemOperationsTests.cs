@@ -41,8 +41,8 @@ public sealed class FileSystemOperationsTests : IDisposable
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows links");
 
         // A look-alike with the same size and time as the file it is meant to get deleted.
-        var victim = _temp.CreateFile(@"Elsewhere\subpp.dll", "precious");
-        var planted = _temp.CreateFile(@"Shared\subpp.dll", "planted!");
+        var victim = _temp.CreateFile(@"Elsewhere\sub\app.dll", "precious");
+        var planted = _temp.CreateFile(@"Shared\sub\app.dll", "planted!");
         var time = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
         File.SetLastWriteTimeUtc(victim, time);
         File.SetLastWriteTimeUtc(planted, time);
@@ -66,7 +66,7 @@ public sealed class FileSystemOperationsTests : IDisposable
     [Fact]
     public void AReadOnlyFileInsideAFolder_IsDeleted()
     {
-        var file = _temp.CreateFile(@"Old Vendoreadme.txt");
+        var file = _temp.CreateFile(@"Old Vendor\readme.txt");
         File.SetAttributes(file, FileAttributes.ReadOnly);
         var folder = new DirectoryInfo(_temp.Combine("Old Vendor"));
         var saved = FileSystemOperations.Backup(folder, _temp.Combine("backup.zip"));
