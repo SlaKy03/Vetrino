@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A plan that stops services starts them again even when the run is cut short because the activity log cannot be written (a full disk). Before, the Windows Update services or the print spooler could be left stopped.
 - Windows Update reset: when a service cannot be stopped, the folders are not renamed and the other services are not stopped; the services are still started again.
 - Printers: clearing the queue of a printer shared by a print server (`\\server\printer`) now warns, before the confirmation, that the documents of the other users waiting in that queue are removed too.
+- Programs: after an uninstall, a leftover folder is no longer offered when something still uses it: a running program started from it, a Windows service whose program is in it, or a startup item that points into it. A folder right below Program Files (such as a maker's folder) is also kept when another product of the same maker is installed and does not say where it lives. These are read only (process list, the services' registry entries, the startup items); nothing else changes.
 
 ## [0.2.0] - 2026-12-11
 

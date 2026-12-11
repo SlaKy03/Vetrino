@@ -22,6 +22,15 @@ public sealed record LeftoverRoots(IReadOnlyList<string> Folders)
 }
 
 /// <summary>
+/// What still points into folders on this PC: the files of running programs, the programs of services and the
+/// commands of startup items. Paths or whole command lines; a folder any of them points into is still in use.
+/// </summary>
+public sealed record FolderUse(IReadOnlyList<string> Paths)
+{
+    public static FolderUse None { get; } = new([]);
+}
+
+/// <summary>
 /// Finds what a removed program left behind: only its own install folder, and only when it is a program
 /// folder (one or two levels below Program Files or <c>AppData\Local\Programs</c>) that no other installed
 /// program uses. Pure, so it is tested directly. Nothing here deletes: the folders go through the safe
@@ -35,18 +44,26 @@ public static class ProgramLeftovers
     /// <param name="remaining">The programs still installed after it.</param>
     /// <param name="roots">Where programs are installed.</param>
     /// <param name="exists">Tells whether a folder is still on disk.</param>
+    /// <param name="use">What still runs or starts from somewhere; a folder it points into is kept.</param>
     public static IReadOnlyList<string> Find(
         InstalledProgram removed,
         IEnumerable<InstalledProgram> remaining,
         LeftoverRoots roots,
-        Func<string, bool> exists)
+        Func<string, bool> exists,
+        FolderUse? use = null)
     {
         ArgumentNullException.ThrowIfNull(removed);
         ArgumentNullException.ThrowIfNull(remaining);
         ArgumentNullException.ThrowIfNull(roots);
         ArgumentNullException.ThrowIfNull(exists);
 
-        if (Normalize(removed.InstallLocation) is not { } folder || !IsProgramFolder(folder, roots) || !exists(folder))
+        if (Normalize(removed.InstallLocation) is not { } folder || ProgramFolderDepth(folder, roots) is not { } depth || !exists(folder))
+        {
+            return [];
+        }
+
+        // A running program, a service or a startup item still uses something in it.
+        if ((use ?? FolderUse.None).Paths.Any(path => PointsInto(path, folder)))
         {
             return [];
         }
@@ -59,12 +76,17 @@ public static class ProgramLeftovers
                 continue;
             }
 
-            foreach (var used in Locations(other))
+            var locations = Locations(other).ToList();
+            if (locations.Any(used => Overlaps(folder, used)))
             {
-                if (Overlaps(folder, used))
-                {
-                    return [];
-                }
+                return [];
+            }
+
+            // A folder right below Program Files may be the maker's folder (C:\Program Files\Intel) that holds other
+            // products of the same maker, which often do not say where they live: it is kept.
+            if (depth == 1 && locations.Count == 0 && SameMaker(removed, other))
+            {
+                return [];
             }
         }
 
@@ -103,7 +125,20 @@ public static class ProgramLeftovers
         }
     }
 
-    private static bool IsProgramFolder(string folder, LeftoverRoots roots)
+    private static bool SameMaker(InstalledProgram a, InstalledProgram b) =>
+        a.Publisher.Trim().Length > 0 && a.Publisher.Trim().Equals(b.Publisher.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    // A path or a command line that names the folder itself or something inside it.
+    private static bool PointsInto(string text, string folder)
+    {
+        var value = text.Trim().Trim('"');
+        return value.Equals(folder, StringComparison.OrdinalIgnoreCase)
+            || text.Contains(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            || text.Contains(folder + Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // How deep below an install root the folder is (1 or 2), or null when it is not a program folder.
+    private static int? ProgramFolderDepth(string folder, LeftoverRoots roots)
     {
         foreach (var rootText in roots.Folders)
         {
@@ -115,11 +150,11 @@ public static class ProgramLeftovers
             var depth = Path.GetRelativePath(root, folder).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length;
             if (depth is >= 1 and <= MaxDepth)
             {
-                return true;
+                return depth;
             }
         }
 
-        return false;
+        return null;
     }
 
     private static bool Overlaps(string folder, string other) => IsInside(other, folder) || IsInside(folder, other);
