@@ -121,4 +121,34 @@ public sealed class WindowsProfileSourceTests : IDisposable
         Assert.Empty(list.Profiles);
         Assert.Empty(list.Problems);
     }
+
+    [Fact]
+    public void ReadAll_Gentle_GivesTheSameSizesAsANormalRead()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows registry");
+
+        Entry("S-1-5-21-111-222-333-1001", ("ProfileImagePath", Folder("ada", 2048)));
+        Entry("S-1-5-21-111-222-333-1002", ("ProfileImagePath", Folder("bob", 4096)));
+        Entry("S-1-5-21-111-222-333-1003", ("ProfileImagePath", Folder("eve", 512)));
+
+        var normal = _source.ReadAll();
+        var gentle = _source.ReadAll(new ProfileReadOptions { Gentle = true });
+
+        Assert.Empty(gentle.Problems);
+        Assert.Equal(
+            normal.Profiles.OrderBy(p => p.Sid, StringComparer.Ordinal).Select(p => (p.Sid, p.SizeBytes, p.SizeComplete)),
+            gentle.Profiles.OrderBy(p => p.Sid, StringComparer.Ordinal).Select(p => (p.Sid, p.SizeBytes, p.SizeComplete)));
+    }
+
+    [Fact]
+    public void ReadAll_ACancelledRead_ThrowsAndIsNotReportedAsAProblem()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows registry");
+
+        Entry("S-1-5-21-111-222-333-1001", ("ProfileImagePath", Folder("ada", 2048)));
+        using var cancel = new CancellationTokenSource();
+        cancel.Cancel();
+
+        Assert.ThrowsAny<OperationCanceledException>(() => _source.ReadAll(new ProfileReadOptions { Cancellation = cancel.Token }));
+    }
 }

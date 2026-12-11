@@ -55,7 +55,12 @@ public sealed class ProfilePlanner
 
     public bool IsAdministrator => _environment.IsAdministrator;
 
-    public ProfileList Read() => _source.ReadAll();
+    /// <summary>
+    /// Reads the profiles and measures their folders. <paramref name="options"/> make the read gentle, or stop it
+    /// early; without them it is the read of the Read button.
+    /// </summary>
+    public ProfileList Read(ProfileReadOptions? options = null) =>
+        options is null ? _source.ReadAll() : _source.ReadAll(options);
 
     /// <summary>A plan that deletes the given profiles, in the order given.</summary>
     public ActionPlan PlanDelete(IEnumerable<UserProfile> profiles)
