@@ -36,6 +36,12 @@ public sealed record EventFilterChoice(EventTopic? Topic, bool Recurring, string
     }
 }
 
+/// <summary>
+/// What the Details tab shows for a line: the title, how often and when it happened, the likely cause
+/// (empty when it is not known) and what the problem means.
+/// </summary>
+public sealed record EventDetail(string Title, string Seen, string Cause, string Explanation);
+
 /// <summary>One numbered line of the "What to do" panel; <see cref="Repair"/> is set when Vetrino can do the step.</summary>
 public sealed record AdviceLine(int Number, string Text, Vetrino.Core.Repairs.RepairId? Repair);
 
@@ -206,13 +212,45 @@ public sealed class EventsTableBuilder(CultureInfo? culture = null)
         return text.ToString().TrimEnd();
     }
 
-    /// <summary>The line under the problem's title: how often and when, and the likely cause when there is one.</summary>
-    public string Seen(EventTableRow row)
+    /// <summary>The pieces of the Details tab for a line, each one on its own line there.</summary>
+    public EventDetail Detail(EventTableRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
 
-        var seen = T(TextKeys.EventsDetailSeen, row.Count.ToString("N0", _culture), row.Last.ToString("g", _culture));
-        return string.IsNullOrEmpty(row.Cause) ? seen : seen + " · " + T(TextKeys.EventsDetailCause, row.Cause);
+        return new EventDetail(
+            $"{row.Kind}: {row.Name}",
+            T(TextKeys.EventsDetailSeen, row.Count.ToString("N0", _culture), row.Last.ToString("g", _culture)),
+            string.IsNullOrEmpty(row.Cause) ? string.Empty : T(TextKeys.EventsDetailCause, row.Cause),
+            row.Explanation);
+    }
+
+    /// <summary>The line under the problem's title: how often and when, and the likely cause when there is one.</summary>
+    public string Seen(EventTableRow row)
+    {
+        var detail = Detail(row);
+        return detail.Cause.Length == 0 ? detail.Seen : detail.Seen + " · " + detail.Cause;
+    }
+
+    /// <summary>
+    /// Which line of a freshly built table to select: the one that was selected before when it is still there,
+    /// otherwise the first, so the Details tab always has a problem to describe. -1 for an empty table.
+    /// </summary>
+    public int SelectedIndex(IReadOnlyList<EventTableRow> rows, EventTableRow? previous)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+
+        if (previous is not null)
+        {
+            for (var i = 0; i < rows.Count; i++)
+            {
+                if (rows[i] == previous)
+                {
+                    return i;
+                }
+            }
+        }
+
+        return rows.Count > 0 ? 0 : -1;
     }
 
     /// <summary>Plain text for a ticket: the problem, how often, what it means and the steps to try.</summary>
