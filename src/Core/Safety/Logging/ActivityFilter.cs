@@ -41,7 +41,7 @@ public static class ActivityCategories
             return ActivityCategory.Startup;
         }
 
-        if (set.Contains(ChangeKind.RunCommand) || set.Contains(ChangeKind.RenameFolder) || set.Contains(ChangeKind.CreateRestorePoint))
+        if (set.Contains(ChangeKind.RunCommand) || set.Contains(ChangeKind.RenameFolder) || set.Contains(ChangeKind.CreateRestorePoint) || set.Contains(ChangeKind.RepairProfile))
         {
             return ActivityCategory.Repairs;
         }

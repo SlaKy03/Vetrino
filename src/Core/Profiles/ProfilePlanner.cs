@@ -2,6 +2,7 @@ using Vetrino.Core.Localization;
 using Vetrino.Core.Profiles.Windows;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
+using Vetrino.Core.Safety.Deletion;
 
 namespace Vetrino.Core.Profiles;
 
@@ -15,9 +16,15 @@ public sealed class ProfilePlanner
     private readonly IProfileSource _source;
     private readonly IProfileRemover _remover;
     private readonly RepairEnvironment _environment;
+    private readonly IProfileKeyStore _keys;
     private readonly TimeProvider _time;
 
-    public ProfilePlanner(IProfileSource source, IProfileRemover remover, RepairEnvironment environment, TimeProvider? time = null)
+    public ProfilePlanner(
+        IProfileSource source,
+        IProfileRemover remover,
+        RepairEnvironment environment,
+        TimeProvider? time = null,
+        IProfileKeyStore? keys = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(remover);
@@ -27,12 +34,24 @@ public sealed class ProfilePlanner
         _remover = remover;
         _environment = environment;
         _time = time ?? TimeProvider.System;
+        _keys = keys ?? new UnavailableProfileKeyStore();
     }
 
     /// <summary>A planner for the running system.</summary>
-    public static ProfilePlanner CreateDefault() => OperatingSystem.IsWindows()
-        ? new ProfilePlanner(new WindowsProfileSource(new ProfileRegistryLayout()), new WindowsProfileRemover(), RepairEnvironment.FromSystem())
-        : new ProfilePlanner(new UnavailableProfileSource(), new UnavailableProfileRemover(), RepairEnvironment.FromSystem());
+    public static ProfilePlanner CreateDefault()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return new ProfilePlanner(new UnavailableProfileSource(), new UnavailableProfileRemover(), RepairEnvironment.FromSystem());
+        }
+
+        var layout = new ProfileRegistryLayout();
+        return new ProfilePlanner(
+            new WindowsProfileSource(layout),
+            new WindowsProfileRemover(),
+            RepairEnvironment.FromSystem(),
+            keys: new WindowsProfileKeyStore(layout, new WindowsRegistryStore()));
+    }
 
     public bool IsAdministrator => _environment.IsAdministrator;
 
@@ -45,6 +64,19 @@ public sealed class ProfilePlanner
         return new ActionPlan(
             Text.Get(TextKeys.ProfilesPlanTitle),
             profiles.Select(p => new DeleteProfileChange(p, _source, _remover, _environment)));
+    }
+
+    /// <summary>
+    /// A plan that repairs profiles Windows replaced with a temporary one. The entries are saved in the backups
+    /// before they are changed.
+    /// </summary>
+    public ActionPlan PlanRepair(IEnumerable<UserProfile> profiles, BackupStore backups)
+    {
+        ArgumentNullException.ThrowIfNull(profiles);
+        ArgumentNullException.ThrowIfNull(backups);
+        return new ActionPlan(
+            Text.Get(TextKeys.ProfilesRepairPlanTitle),
+            profiles.Select(p => new RepairProfileChange(p, _source, _keys, backups, _environment)));
     }
 
     /// <summary>

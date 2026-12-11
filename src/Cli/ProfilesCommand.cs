@@ -6,9 +6,10 @@ using Vetrino.Core.Safety;
 namespace Vetrino.Cli;
 
 /// <summary>
-/// <c>profiles [delete &lt;id&gt;... [--apply]]</c>: the Windows user profiles with the size of each folder, when it was
-/// last used and an id. <c>delete</c> removes profiles through Windows, never the account: it is a simulation by
-/// default, and <c>--apply</c> shows the plan, asks for confirmation and runs it.
+/// <c>profiles [delete|repair &lt;id&gt;... [--apply]]</c>: the Windows user profiles with the size of each folder, when
+/// it was last used and an id. <c>delete</c> removes profiles through Windows, never the account; <c>repair</c> puts
+/// back a profile Windows replaced with a temporary one. Both are a simulation by default, and <c>--apply</c> shows
+/// the plan, asks for confirmation and runs it.
 /// </summary>
 internal static class ProfilesCommand
 {
@@ -21,7 +22,7 @@ internal static class ProfilesCommand
         Func<ProfilePlanner> planner)
     {
         var apply = false;
-        var delete = false;
+        string? verb = null;
         var ids = new List<string>();
         foreach (var arg in args)
         {
@@ -29,14 +30,14 @@ internal static class ProfilesCommand
             {
                 apply = true;
             }
-            else if (arg.StartsWith('-') || (!delete && !arg.Equals("delete", StringComparison.OrdinalIgnoreCase)))
+            else if (arg.StartsWith('-') || (verb is null && !IsVerb(arg)))
             {
                 error.WriteLine(Text.Format(TextKeys.CliUnknownOption, arg));
                 return CommandRunner.UsageError;
             }
-            else if (!delete)
+            else if (verb is null)
             {
-                delete = true;
+                verb = arg.ToLowerInvariant();
             }
             else
             {
@@ -44,7 +45,7 @@ internal static class ProfilesCommand
             }
         }
 
-        if (!delete)
+        if (verb is null)
         {
             if (apply)
             {
@@ -78,8 +79,9 @@ internal static class ProfilesCommand
         }
 
         var safety = services();
-        var plan = profiles.PlanDelete(chosen);
-        if (apply)
+        var repair = verb == "repair";
+        var plan = repair ? profiles.PlanRepair(chosen, safety.Backups) : profiles.PlanDelete(chosen);
+        if (apply && !repair)
         {
             output.WriteLine(Text.Get(TextKeys.ProfilesDeleteWarning));
             output.WriteLine();
@@ -92,6 +94,9 @@ internal static class ProfilesCommand
         output.WriteLine(Text.Format(TextKeys.CliLogLocation, safety.Log.FileFor(DateTimeOffset.Now)));
         return report.HasFailures ? CommandRunner.Failure : CommandRunner.Success;
     }
+
+    private static bool IsVerb(string arg) =>
+        arg.Equals("delete", StringComparison.OrdinalIgnoreCase) || arg.Equals("repair", StringComparison.OrdinalIgnoreCase);
 
     private static void WriteList(TextWriter output, TextWriter error, ProfileList list, bool administrator)
     {
@@ -130,6 +135,12 @@ internal static class ProfilesCommand
         foreach (var problem in list.Problems)
         {
             error.WriteLine(problem);
+        }
+
+        if (rows.Any(r => r.Profile.IsLeftover))
+        {
+            output.WriteLine();
+            output.WriteLine(Text.Get(TextKeys.CliProfilesRepairHint));
         }
 
         if (!administrator && rows.Count > 0)
