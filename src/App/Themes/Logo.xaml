@@ -1,0 +1,67 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The Vetrino logo as a vector image, so it stays sharp at any size and any screen scale.
+       It is the drawing of assets/vetrino-small.svg: use it as the Source of an Image. -->
+  <DrawingImage x:Key="AppLogo">
+    <DrawingImage.Drawing>
+      <DrawingGroup>
+        <!-- Tile -->
+        <GeometryDrawing>
+          <GeometryDrawing.Brush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+              <GradientStop Color="#A874F2" Offset="0" />
+              <GradientStop Color="#7632DD" Offset="1" />
+            </LinearGradientBrush>
+          </GeometryDrawing.Brush>
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="8,8,240,240" RadiusX="56" RadiusY="56" />
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+
+        <!-- Tube with eyepiece and objective, tilted -->
+        <DrawingGroup>
+          <DrawingGroup.Transform>
+            <TransformGroup>
+              <RotateTransform Angle="24" />
+              <TranslateTransform X="98" Y="96" />
+            </TransformGroup>
+          </DrawingGroup.Transform>
+          <GeometryDrawing Brush="White">
+            <GeometryDrawing.Geometry>
+              <RectangleGeometry Rect="-24,-52,48,100" RadiusX="12" RadiusY="12" />
+            </GeometryDrawing.Geometry>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="White">
+            <GeometryDrawing.Geometry>
+              <RectangleGeometry Rect="-16,-66,32,20" RadiusX="7" RadiusY="7" />
+            </GeometryDrawing.Geometry>
+          </GeometryDrawing>
+          <GeometryDrawing Brush="White">
+            <GeometryDrawing.Geometry>
+              <RectangleGeometry Rect="-13,42,26,28" RadiusX="7" RadiusY="7" />
+            </GeometryDrawing.Geometry>
+          </GeometryDrawing>
+        </DrawingGroup>
+
+        <!-- Arm -->
+        <GeometryDrawing Geometry="M134,84 C200,86 206,174 140,190">
+          <GeometryDrawing.Pen>
+            <Pen Brush="White" Thickness="28" StartLineCap="Round" EndLineCap="Round" />
+          </GeometryDrawing.Pen>
+        </GeometryDrawing>
+
+        <!-- Stage and base -->
+        <GeometryDrawing Brush="White">
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="48,170,104,16" RadiusX="8" RadiusY="8" />
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="White">
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="40,196,134,28" RadiusX="14" RadiusY="14" />
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage.Drawing>
+  </DrawingImage>
+</ResourceDictionary>

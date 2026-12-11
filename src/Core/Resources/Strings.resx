@@ -1377,6 +1377,20 @@ Commands:
   <data name="Window.Menu" xml:space="preserve">
     <value>Collapse or expand the menu</value>
   </data>
+  <data name="Window.SwitchOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Window.SwitchOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Window.Version" xml:space="preserve">
+    <value>Version {0}</value>
+    <comment>{0} = version number, for example 0.2.0</comment>
+  </data>
+  <data name="Window.PreRelease" xml:space="preserve">
+    <value>Pre-release build</value>
+    <comment>Shown next to the version when the program is not a final release</comment>
+  </data>
   <data name="Status.Ready" xml:space="preserve">
     <value>Ready</value>
   </data>

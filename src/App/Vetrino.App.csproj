@@ -7,6 +7,8 @@
     <RootNamespace>Vetrino.App</RootNamespace>
     <AssemblyName>Vetrino</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The icon of the exe (see assets/README.md); the same file is also embedded for the window. -->
+    <ApplicationIcon>../../assets/vetrino.ico</ApplicationIcon>
     <!-- Lets the project build on non-Windows machines; it still runs only on Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
@@ -22,6 +24,10 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Vetrino.Screenshots" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="../../assets/vetrino.ico" Link="Assets/Vetrino.ico" />
   </ItemGroup>
 
   <ItemGroup>

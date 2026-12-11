@@ -8,6 +8,7 @@
         <!-- Index 0 is the color palette; ThemeManager swaps it for Dark.xaml. -->
         <ResourceDictionary Source="Themes/Light.xaml" />
         <ResourceDictionary Source="Themes/Theme.xaml" />
+        <ResourceDictionary Source="Themes/Logo.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
