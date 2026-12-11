@@ -176,6 +176,12 @@
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <RadioButton x:Name="PrintersNav"
+                       Tag="&#xE749;"
+                       Content="{loc:Text Nav.Printers}"
+                       Style="{StaticResource NavButton}"
+                       GroupName="Pages"
+                       Checked="OnNavChecked" />
           <TextBlock Text="{loc:Text Nav.GroupHistory}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="ActivityNav"
                        Tag="&#xE81C;"
@@ -197,6 +203,7 @@
       <views:CleanupPage x:Name="CleanupView" Visibility="Collapsed" />
       <views:StartupPage x:Name="StartupView" Visibility="Collapsed" />
       <views:ProgramsPage x:Name="ProgramsView" Visibility="Collapsed" />
+      <views:PrintersPage x:Name="PrintersView" Visibility="Collapsed" />
       <views:ActivityPage x:Name="ActivityView" Visibility="Collapsed" />
     </Grid>
   </Grid>
