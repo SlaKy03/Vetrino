@@ -1839,4 +1839,55 @@ Commands:
   <data name="Overview.RestartPending" xml:space="preserve">
     <value>Restart pending</value>
   </data>
+  <data name="Events.Advice.Title" xml:space="preserve">
+    <value>What to do</value>
+  </data>
+  <data name="Events.Advice.Note" xml:space="preserve">
+    <value>General suggestions, in the order to try them. They come from Microsoft's guidance and are not a diagnosis of your PC.</value>
+  </data>
+  <data name="Events.Advice.OpenRepair" xml:space="preserve">
+    <value>Open in Repairs</value>
+  </data>
+  <data name="Events.Advice.Backup" xml:space="preserve">
+    <value>Back up your important files first: a drive that reports errors can fail.</value>
+  </data>
+  <data name="Events.Advice.RestorePoint" xml:space="preserve">
+    <value>Create a restore point, so you can go back if something goes wrong.</value>
+  </data>
+  <data name="Events.Advice.ComponentStore" xml:space="preserve">
+    <value>Check and repair the Windows component store with DISM. Do this before System File Checker, which takes its good copies from that store.</value>
+  </data>
+  <data name="Events.Advice.SystemFiles" xml:space="preserve">
+    <value>Run System File Checker (sfc /scannow) to repair damaged Windows files.</value>
+  </data>
+  <data name="Events.Advice.MemoryTest" xml:space="preserve">
+    <value>Test the memory with Windows Memory Diagnostic (mdsched.exe). If it reports errors, test the modules one at a time and replace the faulty one.</value>
+  </data>
+  <data name="Events.Advice.DiskCheck" xml:space="preserve">
+    <value>Check the drive and its file system for errors with chkdsk, and look at the drive's health data (SMART) if the errors continue.</value>
+  </data>
+  <data name="Events.Advice.Drivers" xml:space="preserve">
+    <value>Update the driver of the device named in the line. If the problems began after a driver update, roll that driver back in Device Manager.</value>
+  </data>
+  <data name="Events.Advice.GraphicsDriver" xml:space="preserve">
+    <value>Install the latest graphics driver from the maker of the graphics card, or roll back the last update if the problems began right after it.</value>
+  </data>
+  <data name="Events.Advice.PowerAndHeat" xml:space="preserve">
+    <value>Check power and heat: turn off any overclocking, make sure the power supply is strong enough for the hardware (try a UPS or another outlet), and check temperatures and fans.</value>
+  </data>
+  <data name="Events.Advice.RemoveNewHardware" xml:space="preserve">
+    <value>Disconnect hardware added recently and see whether the problem goes away.</value>
+  </data>
+  <data name="Events.Advice.WindowsUpdates" xml:space="preserve">
+    <value>Install the pending Windows updates (Settings &gt; Windows Update) and restart.</value>
+  </data>
+  <data name="Events.Advice.ResetWindowsUpdate" xml:space="preserve">
+    <value>If updates still fail, reset the Windows Update components.</value>
+  </data>
+  <data name="Events.Advice.RestartService" xml:space="preserve">
+    <value>Restart the service and check that the services it depends on are running (Services console).</value>
+  </data>
+  <data name="Events.Advice.ReinstallApp" xml:space="preserve">
+    <value>Update the application, or repair or reinstall it if it keeps failing.</value>
+  </data>
 </root>

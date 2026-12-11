@@ -50,4 +50,74 @@ public class EventsTableBuilderTests
     {
         Assert.Empty(new EventsTableBuilder(English).Rows(Analyze()));
     }
+
+    [Fact]
+    public void Advice_ForABlueScreen_DependsOnTheCause()
+    {
+        var builder = new EventsTableBuilder(English);
+        var row = Assert.Single(builder.Rows(Analyze(EventSamples.BlueScreen("0x0000001a", 1))));
+
+        Assert.Equal(StopCause.Memory, row.CauseKind);
+        var lines = builder.Advice(row);
+        Assert.Contains("mdsched.exe", lines[0].Text, StringComparison.Ordinal);
+        Assert.Equal(Enumerable.Range(1, lines.Count), lines.Select(l => l.Number));
+    }
+
+    [Fact]
+    public void Advice_RecurringErrors_HaveNone()
+    {
+        var row = new EventTableRow("Repeating", "x", 3, EventSamples.Now, string.Empty, string.Empty);
+
+        Assert.Empty(new EventsTableBuilder(English).Advice(row));
+    }
+
+    [Theory]
+    [InlineData(EventTopic.BlueScreen, StopCause.Unknown)]
+    [InlineData(EventTopic.BlueScreen, StopCause.Driver)]
+    [InlineData(EventTopic.BlueScreen, StopCause.Disk)]
+    [InlineData(EventTopic.BlueScreen, StopCause.SystemFiles)]
+    [InlineData(EventTopic.Driver, StopCause.Unknown)]
+    [InlineData(EventTopic.Service, StopCause.Unknown)]
+    [InlineData(EventTopic.Application, StopCause.Unknown)]
+    [InlineData(EventTopic.Update, StopCause.Unknown)]
+    public void Advice_RunsTheComponentStoreCheckBeforeSystemFileChecker(EventTopic topic, StopCause cause)
+    {
+        var steps = EventAdvice.For(topic, cause).Select(i => i.Step).ToList();
+
+        Assert.Contains(AdviceStep.SystemFiles, steps);
+        Assert.True(steps.IndexOf(AdviceStep.ComponentStore) is >= 0 && steps.IndexOf(AdviceStep.ComponentStore) < steps.IndexOf(AdviceStep.SystemFiles));
+    }
+
+    [Fact]
+    public void Advice_CreatesTheRestorePointBeforeTheRepairs()
+    {
+        foreach (var topic in Enum.GetValues<EventTopic>())
+        {
+            var steps = EventAdvice.For(topic).Select(i => i.Step).ToList();
+            var restore = steps.IndexOf(AdviceStep.RestorePoint);
+            if (restore >= 0)
+            {
+                Assert.True(steps.IndexOf(AdviceStep.ComponentStore) < 0 || restore < steps.IndexOf(AdviceStep.ComponentStore));
+            }
+        }
+    }
+
+    [Fact]
+    public void Advice_EveryTopicHasStepsAndEveryStepHasText()
+    {
+        var builder = new EventsTableBuilder(English);
+        foreach (var topic in Enum.GetValues<EventTopic>())
+        {
+            var row = new EventTableRow("k", "n", 1, EventSamples.Now, string.Empty, string.Empty, topic);
+            var lines = builder.Advice(row);
+            Assert.NotEmpty(lines);
+            Assert.All(lines, l => Assert.False(string.IsNullOrWhiteSpace(l.Text)));
+        }
+    }
+
+    [Fact]
+    public void Advice_AManuallyStartedCrash_NeedsNoRepair()
+    {
+        Assert.Empty(EventAdvice.For(EventTopic.BlueScreen, StopCause.Manual));
+    }
 }

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Event log: selecting a line shows a "What to do" card with numbered steps for that kind of problem (and, for a blue screen, for its likely cause), in the order to try them: restore point first, then DISM before System File Checker, then the more invasive steps. Steps that Vetrino can do (restore point, DISM, System File Checker, Windows Update reset) have an "Open in Repairs" button. The texts follow Microsoft's guidance and are general suggestions, not a diagnosis.
+
 ## [0.2.0] - 2026-12-11
 
 ### Changed

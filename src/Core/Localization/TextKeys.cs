@@ -443,6 +443,7 @@ public static partial class TextKeys
         .. RepairKeys(),
         .. ActivityKeys(),
         .. NetworkKeys(),
+        .. AdviceKeys(),
         .. StartupKeys(),
         .. LayoutKeys(),
         .. ProgramKeys(),
