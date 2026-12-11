@@ -54,6 +54,7 @@ internal static class Program
         window.ProgramsView.ShowList(SampleData.Programs());
         window.PrintersView.ShowScan(SampleData.Printers());
         FillActivity(window);
+        window.UpdatesView.ShowSnapshot(SampleData.Updates());
 
         foreach (var (theme, themeName) in new[] { (ThemeChoice.Light, "light"), (ThemeChoice.Dark, "dark") })
         {
@@ -86,6 +87,9 @@ internal static class Program
 
             window.ProgramsNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"programs-{themeName}.png"));
+
+            window.UpdatesNav.IsChecked = true;
+            Save(window, Path.Combine(outputFolder, $"updates-{themeName}.png"));
 
             window.PrintersNav.IsChecked = true;
             Save(window, Path.Combine(outputFolder, $"printers-{themeName}.png"));
