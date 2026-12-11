@@ -9,4 +9,101 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Battery health in the Overview and in the HTML report: original capacity, capacity when full today, health (share of the original capacity), charge level, power status and charge cycles, plus the maker and type of the battery when it reports them. A tile with the health and the charge appears on the dashboard. Read-only, with the battery driver of Windows (no command is run, nothing is changed). A PC without a battery, such as a desktop, shows no tile and one line saying so. Values the battery does not report are left out.
 - Windows Update page (and the `updates` command): asks Windows Update, through its official agent interface, which updates are waiting (title, KB number, category, size, driver, restart) and shows the history of installs with their result. Known error codes are explained in plain words, from Microsoft's error code reference; other codes are shown as they are. A failed search does not hide the history. It only reads: nothing is downloaded, installed or hidden, and no other program is started. A button opens the Windows Update page of Settings.
+- Event log: the selected line has its own card: what the problem is, how often and when, the likely cause, what it means and what to do. The steps are in the order to try them (restore point first, then DISM before System File Checker, then the more invasive ones). The steps Vetrino can do have a tick box, ticked by default; "Run selected" runs the ticked ones in order on the Repairs page, each with its own confirmation, and stops at the first one that is declined or fails. "Copy for a ticket" copies the problem and the steps as plain text. The texts follow Microsoft's guidance and are general suggestions, not a diagnosis.
+
+### Changed
+
+- Event log page reworked for daily use: one filter button per kind of problem found (with the number of events) instead of nine tiles, the kinds with nothing found in one line, buttons that open Event Viewer, Reliability Monitor and the minidump folder, and, on a wide window, the card next to the table instead of under it. The "Likely cause" column moved into the card.
+- Overview: Network comes right after Windows; Startup moves to the end.
+
+## [0.2.0] - 2026-12-11
+
+### Changed
+
+- Backups: the Cleanup page has a card about Vetrino's own backups: what they take, how much of it is older than the chosen days, an "Open folder" button, and the days after which the backups are offered for removal (3, 7 or 30; 7 by default), saved in `backup-days.txt` in Vetrino's data folder. Nothing is removed on its own: the old backups are still removed from the "Old Vetrino backups" row, with confirmation. A warning appears when the backups take 2 GB or more. The backups stay in `%LOCALAPPDATA%\Vetrino\Backups`, so they are not synced by OneDrive and are not left in a shared place.
+- Overview: the Startup tile is replaced by two tiles, Network (IPv4 address of the adapter that reaches the network, with the adapter name and the gateway) and Restart (whether Windows is waiting for a restart). The detailed list gets a Network section (adapter, IPv4 address, gateway, DNS servers, MAC address, DHCP, link speed; no IPv6, no public address, read with .NET) and a "Restart pending" row in the Windows section, in the window and in the HTML report.
+- Cleanup page: after a cleanup the page shows a summary (space removed, skipped and failed changes, or what a simulation would do) with an "Open in Activity" button, instead of a list of every file; the activity log keeps the full list.
+- Caution is shown in orange instead of yellow, easier to tell from green. Programs mark each risk level with its own shape (dot, triangle, cross) as well as its colour.
+
+### Fixed
+
+- Safe deletion deletes exactly what went into the backup: a file added to a folder after its backup, or changed since, is left in place, and an incomplete backup `.zip` is removed.
+- Deletion refuses paths reached through a folder link (junction or symbolic link) and paths on network drives.
+- Boot, recovery and paging items at the root of a drive (`Boot`, `EFI`, `Recovery`, `bootmgr`, `pagefile.sys`...), registry hive files (`NTUSER.DAT`, `UsrClass.dat`) and every profile registered in Windows are protected, also when Vetrino runs as SYSTEM.
+- 32-bit registry views (`WOW6432Node`) are protected like the keys they mirror.
+- A change whose check fails (for example access denied) is blocked with the reason instead of stopping the whole run, and a log that cannot be written no longer records an applied change a second time as failed.
+- The action log can be read while a run writes to it, and its file names no longer depend on the calendar of the system language.
+- Temporary file cleanup keeps a folder when anything inside it is new or open, and uses the creation time as well, so files a setup has just unpacked are kept.
+- Repair tools start in their own folder instead of the folder Vetrino was started from.
+- Overview: a firewall profile turned off or on by Group Policy is shown as such; the private profile is called "Private"; a WMI query that hangs stops after 30 seconds; one unreadable drive no longer hides the others.
+- Window: status, progress and error texts are announced by screen readers, buttons and sidebar entries show a visible keyboard focus on both themes, and the status marks on the cards have a spoken name.
+- The theme choice is saved in the data folder even when the profile has no local application data folder.
+- Release workflow: the tag name is read from the environment instead of being pasted into the script.
+- Windows Update reset: the services are stopped and started through the service manager instead of `net.exe`, whose exit code was the same for "already stopped" and "access denied", so a refused service is now reported as failed and a disabled service is not started.
+- DISM: exit code 3010 (done, restart needed) is a success that says to restart, not a failure.
+- Deletion protects the whole user profile apart from program data in `AppData\Local`, `AppData\Roaming` and `AppData\LocalLow`, and the Microsoft registry keys apart from uninstall entries and App Paths.
+
+### Added
+
+- Activity page: filters for the part of Vetrino a run came from (Cleanup, Repairs, Startup, Programs), "Only problems" (changes that failed or were refused) and a search in files, commands and errors. Changing the period reads the log again by itself.
+- Startup page: a Note column marks updaters, items Windows protects and items that cannot be changed, with the full note as a tooltip.
+- Cleanup: a Cleanup page in the window and a `cleanup` console command measure, then free, the space taken by temporary files (yours, and `Windows\Temp` with administrator rights), the Windows Update downloads, the Recycle Bin and Vetrino's own backups older than 7 days. Temporary files are saved in a backup first; the other places are removed without one, each by a change that accepts only that place, and start unticked. The update services are stopped meanwhile and started again only if they were running, and the downloads are left alone while Windows waits for a restart to finish installing updates. Simulated by default, confirmed and logged.
+- Startup page: the items are a table with a filter and one button that turns the selected item off or on.
+- Repairs page: the repairs are a compact list with the buttons on the right, and the page scrolls to the progress when a repair starts. Temporary files are cleaned from the Cleanup page, which the "Free up space" tile of the overview opens; the console keeps `repair temp`.
+
+- Installed programs: a Programs page in the window (list read when the window opens, filter by name or publisher, an Uninstall button per program with the same simulation, confirmation and log, and the folder a program left behind offered afterwards) and a `programs` console command list the programs Windows shows in "Installed apps" (the Uninstall keys for every user, 64-bit and 32-bit, and for the current user), with version, publisher, install date, size and an id, and removes one with its own uninstaller, as Windows does. MSI packages are always removed with `msiexec.exe /x` from the Windows folder; other uninstallers must be an `.exe` and open their own window, where the uninstall can still be cancelled. Vetrino waits for the copies many uninstallers start of themselves, then reads the registry again: a program that is still listed is never reported as removed. Microsoft Edge, its WebView2 runtime, the update health tools, driver packages and programs that ask not to be removed are never removed; shared runtimes (Visual C++, .NET, Java) carry a warning; programs for every user need administrator rights. One program at a time, simulated by default, confirmed and logged. After a real removal, the install folder the uninstaller left behind is offered for deletion (only a program folder inside Program Files or `AppData\Local\Programs` that no other installed program uses), with its own confirmation, through safe deletion with a zip backup.
+- Startup and scheduled tasks: a Startup page in the window and a `startup` console command list the programs that start with Windows (Run keys and Startup folders) and the scheduled tasks that are not part of Windows, and turn them off or back on. Nothing is deleted: programs use the same on/off flag as Task Manager, tasks their own "enabled" flag, so the change can be undone here, in Task Manager or in Task Scheduler. Windows Security, the tasks of Windows and items Task Manager shows greyed out are never changed; items for every user and tasks need administrator rights; updaters carry a note that turning them off stops their security fixes. Every change is simulated or confirmed, logged, and read back to check that Windows kept it.
+- Restore point: a repair that asks Windows for a System Restore point before the others (`repair restore`, and a card in the window). It checks that Windows really created the point, because Windows silently skips a second one within 24 hours.
+- The system file check (SFC) now ends with a summary read from `CBS.log`: which corrupted files were repaired and which could not be (the log is only read, and an unreadable log never fails the repair).
+- Basic repairs, each one planned, simulated, confirmed and logged through the safety foundations:
+  - system file check (SFC) and component store repair (DISM: check, scan, restore);
+  - Windows Update reset (stops the update services, renames `SoftwareDistribution` and `catroot2` to `.bak`, starts the services);
+  - DNS cache clear and network reset (DNS, Winsock, TCP/IP);
+  - cleanup of temporary files older than one day, through safe deletion with a backup.
+- `repair` command in the console, and a Repairs page in the window with a confirmation dialog, live output and a button to restart as administrator.
+- The HTML report lists what was done: the repairs of the session from the window, or `report --actions <n>` from the console (read from the action log).
+- Quick actions on the overview page (restore point, clean temporary files, check system files): they open the Repairs page and show the full list of changes for confirmation before anything runs.
+- Activity page in the window: everything Vetrino did in the last 7, 30 or 90 days (repairs and deletions, simulated or real), newest first, read from the action log.
+- Event log page in the window, using the same diagnosis as the command line, with a choice of period (7, 30 or 90 days).
+- Light and dark themes (Catppuccin Latte and Mocha, with a few colors darkened for contrast): follows the Windows setting by default, with a manual choice in the sidebar that is remembered.
+- Sidebar navigation between pages; results are kept when switching.
+
+## [0.1.0] - 2026-12-09
+
+### Added
+
+- Project design document (`docs/PROJECT.md`).
+- .NET 10 solution with `Core`, `App` (WPF), `Cli` and xUnit test projects.
+- Localized text through `.resx` resources with stable keys (English).
+- Command-line `help` and `version` commands.
+- Safety foundations, used by every future action that changes the system:
+  - simulation mode that lists what would change without touching anything;
+  - confirmation that shows the full list of changes, including the items that
+    will be skipped and why;
+  - action log in `%LOCALAPPDATA%\Vetrino\Logs`, one JSON Lines file per day,
+    with every simulated and real change;
+  - safe deletion in a single place, with protected folders and registry keys,
+    a `.zip` backup of files and folders and a `.reg` backup of registry keys in
+    `%LOCALAPPDATA%\Vetrino\Backups`. If the backup fails, nothing is deleted.
+- Command-line `delete` command to try safe deletion: simulation by default,
+  `--apply` asks to type `yes` before changing anything.
+- PC overview (read-only): computer, Windows, hardware, memory, disks, startup
+  items and security status (antivirus, firewall, UAC, Secure Boot, TPM,
+  BitLocker). A section that cannot be read is reported and the rest still works.
+- Window with an "Examine this PC" button that runs in the background and a
+  "Save HTML report" button.
+- HTML report to attach to a ticket: a single file with its style inside, no
+  scripts and nothing loaded from the internet, with a list of items to check.
+- Command-line `overview` and `report [--output <file>] [--force]` commands.
+- GitHub Actions build on Windows: build, tests and a single self-contained
+  `Vetrino.exe` with its SHA-256 as a downloadable artifact.
+- Event log diagnosis (read-only): reads the warnings, errors and critical events
+  of the System and Application logs and explains them in plain words:
+  blue screens with stop code, name and probable cause, unexpected shutdowns,
+  disk and file system errors, hardware (WHEA), driver, graphics and Windows
+  Update failures, failed services and crashing programs. Errors with no known
+  explanation that appear at least three times are listed as recurring.
+- Command-line `events [--days <n>]` command; the HTML report now includes the
+  diagnosis (`--days <n>` sets the period, `--no-events` leaves it out).
