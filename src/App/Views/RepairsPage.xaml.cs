@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using Vetrino.Core;
 using Vetrino.Core.Localization;
 using Vetrino.Core.Repairs;
 using Vetrino.Core.Repairs.Execution;
