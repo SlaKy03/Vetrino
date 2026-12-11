@@ -2234,6 +2234,9 @@ Commands:
   <data name="Updates.Loading" xml:space="preserve">
     <value>Asking Windows Update. This can take a minute...</value>
   </data>
+  <data name="Updates.Searching" xml:space="preserve">
+    <value>Searching Windows Update...</value>
+  </data>
   <data name="Updates.Failed" xml:space="preserve">
     <value>Could not read Windows Update: {0}</value>
   </data>
