@@ -12,7 +12,34 @@ namespace Vetrino.Core.Profiles.Windows;
 [SupportedOSPlatform("windows")]
 public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfileSource
 {
-    public ProfileList ReadAll()
+    public ProfileList ReadAll() => Read(measure: true);
+
+    /// <summary>One profile, read afresh without measuring its folder (the size is the slow part).</summary>
+    public UserProfile? Find(string sid) =>
+        Read(measure: false).Profiles.FirstOrDefault(p => p.Sid.Equals(sid, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The folder Windows keeps the profiles in, from the same registry key; <c>null</c> when it cannot be read.</summary>
+    public string? ProfilesDirectory
+    {
+        get
+        {
+            try
+            {
+                using var testRoot = layout.MachineTestRoot.Length > 0
+                    ? Registry.CurrentUser.OpenSubKey(layout.MachineTestRoot, writable: false)
+                    : null;
+                var root = layout.MachineTestRoot.Length > 0 ? testRoot : Registry.LocalMachine;
+                using var list = root?.OpenSubKey(layout.ProfileListKey, writable: false);
+                return list?.GetValue("ProfilesDirectory") is string { Length: > 0 } directory ? directory.Trim() : null;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                return null;
+            }
+        }
+    }
+
+    private ProfileList Read(bool measure)
     {
         var problems = new List<string>();
         var found = new List<UserProfile>();
@@ -49,6 +76,11 @@ public sealed class WindowsProfileSource(ProfileRegistryLayout layout) : IProfil
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             problems.Add(Text.Format(TextKeys.ProfilesProblem, ex.Message));
+        }
+
+        if (!measure)
+        {
+            return new ProfileList(found, problems);
         }
 
         // The folders are measured side by side: the sizes are what takes the time.

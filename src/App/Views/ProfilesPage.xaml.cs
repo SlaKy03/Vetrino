@@ -4,29 +4,36 @@ using Vetrino.Core.Localization;
 using Vetrino.Core.Overview;
 using Vetrino.Core.Profiles;
 using Vetrino.Core.Repairs;
+using Vetrino.Core.Safety;
 
 namespace Vetrino.App.Views;
 
 /// <summary>
-/// User profiles page: the Windows profiles of this PC with the size of each folder and when it was last
-/// used, in one table. It only reads; nothing is changed or deleted. Reading and measuring run on a worker thread.
+/// User profiles page: the Windows profiles of this PC with the size of each folder and when it was last used, in
+/// one table. Selected profiles can be deleted (never the account): Windows removes the folder and its registry
+/// entries together, after the same simulation, confirmation and log as every other change. Reading, measuring
+/// and deleting run on a worker thread.
 /// </summary>
 public partial class ProfilesPage : UserControl
 {
+    private const int UnusedDays = 180;
+
     private readonly bool _administrator = RepairEnvironment.FromSystem().IsAdministrator;
+    private SessionState _session = new();
+    private ProfileList _list = ProfileList.Empty;
+    private DataGrid? _grid;
+    private bool _loaded;
     private bool _busy;
 
     public ProfilesPage()
     {
         InitializeComponent();
         AdminBanner.Visibility = _administrator ? Visibility.Collapsed : Visibility.Visible;
+        SelectUnusedText.Text = Text.Format(TextKeys.ProfilesSelectUnused, UnusedDays);
         Result.ShowEmpty(Text.Get(TextKeys.ProfilesEmpty));
     }
 
-    internal void Attach(SessionState session)
-    {
-        // Nothing from this page goes into the report or the session: it has no changes to record.
-    }
+    internal void Attach(SessionState session) => _session = session;
 
     private async void OnReadClick(object? sender, EventArgs e) => await ReadAsync();
 
@@ -44,8 +51,7 @@ public partial class ProfilesPage : UserControl
 
         try
         {
-            var list = await Task.Run(() => ProfileReader.CreateDefault().Read());
-            ShowList(list);
+            ShowList(await Task.Run(() => ProfilePlanner.CreateDefault().Read()));
         }
         catch (Exception ex)
         {
@@ -57,9 +63,85 @@ public partial class ProfilesPage : UserControl
         }
     }
 
+    private void OnSelectUnusedClick(object sender, RoutedEventArgs e)
+    {
+        if (_grid is null)
+        {
+            return;
+        }
+
+        var unused = ProfilePlanner.CreateDefault().FindUnused(_list, UnusedDays).Select(p => p.Sid).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _grid.SelectedItems.Clear();
+        foreach (var row in _grid.Items.OfType<ProfileRow>().Where(r => unused.Contains(r.Profile.Sid)))
+        {
+            _grid.SelectedItems.Add(row);
+        }
+    }
+
+    private async void OnDeleteClick(object sender, RoutedEventArgs e)
+    {
+        var chosen = SelectedProfiles();
+        if (_busy || chosen.Count == 0)
+        {
+            return;
+        }
+
+        if (RunningChange.IsActive)
+        {
+            StatusText.Text = Text.Get(TextKeys.RepairsBusyWait);
+            return;
+        }
+
+        var owner = Window.GetWindow(this);
+        var mode = _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply;
+        using var running = RunningChange.Begin();
+        SetBusy(true);
+        StatusText.Text = Text.Format(mode == ExecutionMode.Simulate ? TextKeys.RepairsSimulating : TextKeys.RepairsRunning, Text.Get(TextKeys.ProfilesPlanTitle));
+
+        try
+        {
+            // The plan, the confirmation and the deletion run on a worker thread; then the list is read again.
+            var (report, list) = await Task.Run(() =>
+            {
+                var safety = SafetyServices.CreateDefault();
+                var planner = ProfilePlanner.CreateDefault();
+                var run = safety.CreateRunner(new WindowConfirmationPrompt(owner)).Run(planner.PlanDelete(chosen), mode);
+                return (run, planner.Read());
+            });
+
+            if (!report.WasCancelled)
+            {
+                _session.Runs.Add(report);
+            }
+
+            ShowList(list);
+            StatusText.Text = Summary(report);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = Text.Format(TextKeys.ProfilesDeleteFailed, ex.Message);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    private static string Summary(RunReport report) =>
+        report.WasCancelled ? Text.Get(TextKeys.ProfilesDeleteCancelled)
+        : report.Mode == ExecutionMode.Simulate ? Text.Get(TextKeys.ProfilesDeleteSimulated)
+        : Text.Format(
+            TextKeys.ProfilesDeleteDone,
+            report.Count(ChangeOutcome.Applied),
+            report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound),
+            report.Count(ChangeOutcome.Failed));
+
     /// <summary>Draws a list that was read. Also used by the screenshots, with a list made up for them.</summary>
     internal void ShowList(ProfileList list)
     {
+        _list = list;
+        _loaded = true;
+        _grid = null;
         var rows = ProfileRow.Build(list);
         var elements = new List<UIElement>();
         foreach (var problem in list.Problems)
@@ -67,33 +149,33 @@ public partial class ProfilesPage : UserControl
             elements.Add(new TextBlock { Text = problem, Style = Res("MutedText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 4) });
         }
 
-        if (rows.Count == 0)
-        {
-            if (elements.Count == 0)
-            {
-                Result.ShowEmpty(Text.Get(TextKeys.ProfilesNone));
-                StatusText.Text = string.Empty;
-                return;
-            }
-        }
-        else
+        if (rows.Count > 0)
         {
             elements.Add(Table(rows));
+        }
+        else if (elements.Count == 0)
+        {
+            Result.ShowEmpty(Text.Get(TextKeys.ProfilesNone));
+            StatusText.Text = string.Empty;
+            UpdateSelection();
+            return;
         }
 
         Result.ShowElements(elements);
         var hidden = list.Profiles.Count - list.Users.Count;
         var summary = Text.Format(TextKeys.ProfilesDone, rows.Count, ByteSize.Format(list.TotalBytes));
         StatusText.Text = hidden > 0 ? $"{summary} {Text.Format(TextKeys.ProfilesServiceHidden, hidden)}" : summary;
+        UpdateSelection();
     }
 
-    private static DataGrid Table(IReadOnlyList<ProfileRow> rows)
+    private DataGrid Table(IReadOnlyList<ProfileRow> rows)
     {
         var grid = new DataGrid
         {
             Style = Res("TableGrid"),
             ItemsSource = rows,
             IsReadOnly = true,
+            SelectionMode = DataGridSelectionMode.Extended,
         };
 
         void Column(string header, string path, string? sortPath = null, double width = 0)
@@ -114,6 +196,8 @@ public partial class ProfilesPage : UserControl
         Column(Text.Get(TextKeys.ProfilesColLastUsed), nameof(ProfileRow.LastUsedText), nameof(ProfileRow.LastUsedSort), 130);
         Column(Text.Get(TextKeys.ProfilesColStatus), nameof(ProfileRow.Status), width: 150);
 
+        grid.SelectionChanged += (_, _) => UpdateSelection();
+
         // The page scrolls, not the table: pass the mouse wheel on to the scroll viewer around it.
         grid.PreviewMouseWheel += (_, e) =>
         {
@@ -128,7 +212,26 @@ public partial class ProfilesPage : UserControl
             }
         };
 
+        _grid = grid;
         return grid;
+    }
+
+    // Profiles that are selected and can be deleted: the one of the user running Vetrino and signed-in users are
+    // left out here too, though the plan checks them again right before each deletion.
+    private List<UserProfile> SelectedProfiles() =>
+        _grid is null
+            ? []
+            : [.. _grid.SelectedItems.OfType<ProfileRow>().Select(r => r.Profile).Where(p => !p.IsCurrent && !p.IsSignedIn && !p.IsLeftover)];
+
+    private void UpdateSelection()
+    {
+        var chosen = SelectedProfiles();
+        DeleteButton.IsEnabled = !_busy && chosen.Count > 0;
+        SelectUnusedButton.IsEnabled = !_busy && _grid is not null;
+        SelectionText.Text = !_loaded || _grid is null ? string.Empty
+            : chosen.Count == 0 ? Text.Get(TextKeys.ProfilesSelectOne)
+            : Text.Format(TextKeys.ProfilesSelectedCount, chosen.Count, ByteSize.Format(chosen.Sum(p => p.SizeBytes ?? 0)));
+        ToolTipService.SetToolTip(DeleteButton, chosen.Count > 0 ? Text.Get(TextKeys.ProfilesDeleteWarning) : null);
     }
 
     private void SetBusy(bool busy)
@@ -136,6 +239,7 @@ public partial class ProfilesPage : UserControl
         _busy = busy;
         ReadButton.IsEnabled = !busy;
         RestartButton.IsEnabled = !busy;
+        UpdateSelection();
     }
 
     private void OnRestartClick(object sender, RoutedEventArgs e)
