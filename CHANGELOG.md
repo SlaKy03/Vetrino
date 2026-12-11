@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- User profiles: a "User profiles" page in the window and a `profiles` console command list the Windows profiles of the PC with the account, the folder, its size, when it was last used and a status (you, signed in now, folder not found, temporary profile left by Windows, account no longer exists). The profile list is read from the registry and the account names are translated by Windows itself; no command is run, and nothing is changed or deleted. The folders are measured without following folder links, so a link is never counted twice; without administrator rights the folders of other users cannot be opened in full and their size is shown as "at least". Profiles of Windows services are not listed.
 - Event log: the selected line has its own card: what the problem is, how often and when, the likely cause, what it means and what to do. The steps are in the order to try them (restore point first, then DISM before System File Checker, then the more invasive ones). The steps Vetrino can do have a tick box, ticked by default; "Run selected" runs the ticked ones in order on the Repairs page, each with its own confirmation, and stops at the first one that is declined or fails. "Copy for a ticket" copies the problem and the steps as plain text. The texts follow Microsoft's guidance and are general suggestions, not a diagnosis.
 
 ### Changed

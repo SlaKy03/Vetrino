@@ -139,6 +139,12 @@
                        Style="{StaticResource NavButton}"
                        GroupName="Pages"
                        Checked="OnNavChecked" />
+          <RadioButton x:Name="ProfilesNav"
+                       Tag="&#xE77B;"
+                       Content="{loc:Text Nav.Profiles}"
+                       Style="{StaticResource NavButton}"
+                       GroupName="Pages"
+                       Checked="OnNavChecked" />
           <TextBlock Text="{loc:Text Nav.GroupFix}" Style="{StaticResource NavGroup}" />
           <RadioButton x:Name="RepairsNav"
                        Tag="&#xE90F;"
@@ -179,6 +185,7 @@
     <Grid Grid.Column="1" Margin="32,20,32,20">
       <views:OverviewPage x:Name="OverviewView" />
       <views:EventsPage x:Name="EventsView" Visibility="Collapsed" />
+      <views:ProfilesPage x:Name="ProfilesView" Visibility="Collapsed" />
       <views:RepairsPage x:Name="RepairsView" Visibility="Collapsed" />
       <views:CleanupPage x:Name="CleanupView" Visibility="Collapsed" />
       <views:StartupPage x:Name="StartupView" Visibility="Collapsed" />
