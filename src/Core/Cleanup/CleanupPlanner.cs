@@ -10,7 +10,7 @@ namespace Vetrino.Core.Cleanup;
 /// <summary>
 /// Measures the space each <see cref="CleanupArea"/> takes and builds the <see cref="ActionPlan"/> that frees it.
 /// Like every plan it only lists changes: simulation, confirmation and the log are done by <see cref="ActionRunner"/>.
-/// Temporary files go through <see cref="SafeDeleter"/> with a backup; the Windows Update downloads, the Recycle
+/// Temporary files go through <see cref="SafeDeleter"/>, with a backup unless nothing touched them for a week; the Windows Update downloads, the Recycle
 /// Bin and old backups of Vetrino are removed without one, each through its own narrow change.
 /// </summary>
 public sealed class CleanupPlanner
@@ -171,8 +171,8 @@ public sealed class CleanupPlanner
 
         return area switch
         {
-            CleanupArea.UserTemp => TempRules.RemovableEntries(_environment.UserTempDirectory, TempCutoff).Select(e => _deleter.DeletePath(e.FullName)).ToList(),
-            CleanupArea.WindowsTemp => TempRules.RemovableEntries(_environment.WindowsTempDirectory, TempCutoff).Select(e => _deleter.DeletePath(e.FullName)).ToList(),
+            CleanupArea.UserTemp => TempRules.Changes(_environment.UserTempDirectory, _time.GetUtcNow().UtcDateTime, _deleter).ToList(),
+            CleanupArea.WindowsTemp => TempRules.Changes(_environment.WindowsTempDirectory, _time.GetUtcNow().UtcDateTime, _deleter).ToList(),
             CleanupArea.UpdateDownloads => UpdateDownloadChanges(),
             CleanupArea.RecycleBin => [new EmptyRecycleBinChange(_bin, _environment)],
             CleanupArea.OldBackups => [.. OldBackupDays().Select(d => _backups.RemoveDay(d.Path))],

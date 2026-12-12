@@ -37,6 +37,13 @@ public sealed class SafeDeleter
     /// </summary>
     public IChange DeleteCacheItem(string path, string cacheFolder) => new DeleteCacheItemChange(path, cacheFolder, _paths);
 
+    /// <summary>
+    /// Deletion of an entry directly inside a Temp folder that nothing has created or changed since
+    /// <paramref name="cutoffUtc"/>, without a backup. Anything else is refused when it is checked.
+    /// </summary>
+    public IChange DeleteOldTempItem(string path, string tempFolder, DateTime cutoffUtc) =>
+        new DeleteOldTempItemChange(path, tempFolder, cutoffUtc, _paths);
+
     /// <summary>Deletion of a registry key and its subkeys, with a .reg backup.</summary>
     public IChange DeleteRegistryKey(string key) => new DeleteRegistryKeyChange(key, _keys, _registry, _backups);
 

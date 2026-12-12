@@ -1,3 +1,6 @@
+using Vetrino.Core.Safety;
+using Vetrino.Core.Safety.Deletion;
+
 namespace Vetrino.Core.Cleanup;
 
 /// <summary>
@@ -8,6 +11,9 @@ internal static class TempRules
 {
     /// <summary>Temporary files younger than this are left alone: a program may still use them.</summary>
     public static readonly TimeSpan Age = TimeSpan.FromDays(1);
+
+    /// <summary>Temporary files nothing has touched for this long are deleted without a backup.</summary>
+    public static readonly TimeSpan NoBackupAge = TimeSpan.FromDays(7);
 
     /// <summary>
     /// Folders of Temp that are never cleaned. <c>.net</c> is where .NET unpacks single-file programs,
@@ -37,6 +43,23 @@ internal static class TempRules
             {
                 yield return entry;
             }
+        }
+    }
+
+    /// <summary>
+    /// The changes that clean <paramref name="folder"/>: entries untouched for <see cref="NoBackupAge"/> are deleted
+    /// without a backup, the others older than <see cref="Age"/> with one. A folder that is not a Temp folder by its
+    /// name always keeps the backup.
+    /// </summary>
+    public static IEnumerable<IChange> Changes(string folder, DateTime nowUtc, SafeDeleter deleter)
+    {
+        var oldCutoff = nowUtc - NoBackupAge;
+        var noBackup = DeleteOldTempItemChange.IsTempFolder(folder);
+        foreach (var entry in RemovableEntries(folder, nowUtc - Age))
+        {
+            yield return noBackup && IsOldAndUnused(entry, oldCutoff)
+                ? deleter.DeleteOldTempItem(entry.FullName, folder, oldCutoff)
+                : deleter.DeletePath(entry.FullName);
         }
     }
 
