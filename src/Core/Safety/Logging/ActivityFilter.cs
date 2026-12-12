@@ -41,7 +41,7 @@ public static class ActivityCategories
             return ActivityCategory.Startup;
         }
 
-        if (set.Contains(ChangeKind.RunCommand) || set.Contains(ChangeKind.RenameFolder) || set.Contains(ChangeKind.CreateRestorePoint) || set.Contains(ChangeKind.RepairProfile) || set.Contains(ChangeKind.PurgePrintQueue) || set.Contains(ChangeKind.SaveNetworkSettings))
+        if (set.Contains(ChangeKind.RunCommand) || set.Contains(ChangeKind.RenameFolder) || set.Contains(ChangeKind.CreateRestorePoint) || set.Contains(ChangeKind.RepairProfile) || set.Contains(ChangeKind.PurgePrintQueue) || set.Contains(ChangeKind.SaveNetworkSettings) || set.Contains(ChangeKind.RestoreBackup))
         {
             return ActivityCategory.Repairs;
         }

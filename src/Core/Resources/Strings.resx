@@ -30,6 +30,9 @@ Commands:
              Delete files, folders or registry keys safely.
              Without --apply it only shows what would change.
              With --apply it asks for confirmation and saves a backup first.
+  restore [&lt;number&gt;... [--apply]]
+             List what was deleted with a backup in the last 30 days, numbered;
+             with numbers, put those back where they were. Nothing is overwritten.
   overview   Show hardware, Windows, disks, memory, startup and security status.
              Read-only: nothing is changed.
   repair [&lt;name&gt; [--apply]]
@@ -204,6 +207,49 @@ Commands:
   <data name="Safety.Detail.Backup" xml:space="preserve">
     <value>Backup saved to {0}</value>
     <comment>{0} = backup file path</comment>
+  </data>
+  <data name="Safety.Kind.RestoreBackup" xml:space="preserve">
+    <value>Restore from the backup</value>
+  </data>
+  <data name="Restore.Reason.NoBackup" xml:space="preserve">
+    <value>The backup {0} is no longer among Vetrino's backups (it may have been removed as an old backup).</value>
+    <comment>{0} = backup file path</comment>
+  </data>
+  <data name="Restore.Reason.Exists" xml:space="preserve">
+    <value>Something with this name is there again. Nothing is overwritten: move or rename it first.</value>
+  </data>
+  <data name="Restore.Reason.BadEntry" xml:space="preserve">
+    <value>The backup holds an entry that would land outside the place to restore ({0}), so nothing was restored.</value>
+    <comment>{0} = entry name in the zip file</comment>
+  </data>
+  <data name="Restore.Detail.Done" xml:space="preserve">
+    <value>Restored from {0}</value>
+    <comment>{0} = backup file path</comment>
+  </data>
+  <data name="Restore.Detail.Links" xml:space="preserve">
+    <value>{0} folder links were not put back: the backup only notes where they pointed</value>
+    <comment>{0} = number of links</comment>
+  </data>
+  <data name="Cli.Restore.Title" xml:space="preserve">
+    <value>Restore from backups</value>
+  </data>
+  <data name="Cli.Restore.None" xml:space="preserve">
+    <value>Nothing was deleted with a backup in the last {0} days.</value>
+    <comment>{0} = days</comment>
+  </data>
+  <data name="Cli.Restore.Header" xml:space="preserve">
+    <value>Deleted with a backup in the last {0} days, newest first:</value>
+    <comment>{0} = days</comment>
+  </data>
+  <data name="Cli.Restore.Hint" xml:space="preserve">
+    <value>To put items back: vetrino restore &lt;number&gt;... --apply (without --apply it only shows what would happen).</value>
+  </data>
+  <data name="Cli.Restore.BadNumber" xml:space="preserve">
+    <value>{0} is not a number from the list. Run "vetrino restore" to see it.</value>
+    <comment>{0} = what was typed</comment>
+  </data>
+  <data name="Cli.Restore.BackupGone" xml:space="preserve">
+    <value>backup removed</value>
   </data>
   <data name="Safety.Detail.LinkOnly" xml:space="preserve">
     <value>Only the link was removed; what it points to was not touched.</value>
@@ -1008,6 +1054,47 @@ Commands:
   </data>
   <data name="Activity.Failed" xml:space="preserve">
     <value>The activity log could not be read: {0}</value>
+    <comment>{0} = error message</comment>
+  </data>
+  <data name="Activity.Restore" xml:space="preserve">
+    <value>Restore deleted items…</value>
+  </data>
+  <data name="Activity.RestoreTip" xml:space="preserve">
+    <value>Put back files and folders that Vetrino deleted with a backup in the period shown.</value>
+  </data>
+  <data name="Activity.OpenBackups" xml:space="preserve">
+    <value>Open backups folder</value>
+  </data>
+  <data name="Activity.RestoreTitle" xml:space="preserve">
+    <value>Restore deleted items</value>
+  </data>
+  <data name="Activity.RestoreHint" xml:space="preserve">
+    <value>Select what to put back where it was. Nothing is overwritten: an item whose place is taken again is skipped. Temporary files deleted without a backup, profiles, print jobs and the Recycle Bin cannot be restored.</value>
+  </data>
+  <data name="Activity.RestoreColWhen" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="Activity.RestoreColItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Activity.RestoreColBackup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Activity.RestoreSelected" xml:space="preserve">
+    <value>Restore selected</value>
+  </data>
+  <data name="Activity.RestoreCancelled" xml:space="preserve">
+    <value>Restore cancelled. Nothing was changed.</value>
+  </data>
+  <data name="Activity.RestoreSimulated" xml:space="preserve">
+    <value>Simulation: nothing was restored. Turn Simulation off to restore.</value>
+  </data>
+  <data name="Activity.RestoreDone" xml:space="preserve">
+    <value>Restored: {0}. Skipped: {1}. Failed: {2}.</value>
+    <comment>{0}, {1}, {2} = counts</comment>
+  </data>
+  <data name="Activity.RestoreFailed" xml:space="preserve">
+    <value>The restore could not run: {0}</value>
     <comment>{0} = error message</comment>
   </data>
   <data name="Activity.RunBy" xml:space="preserve">

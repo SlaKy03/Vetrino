@@ -46,6 +46,7 @@ public partial class MainWindow : Window
         CleanupView.ActivityRequested += OnCleanupActivityRequested;
         StartupView.Attach(_session);
         ProfilesView.Attach(_session);
+        ActivityView.Attach(_session);
         ProgramsView.Attach(_session);
         PrintersView.Attach(_session);
 

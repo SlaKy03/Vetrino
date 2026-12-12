@@ -45,4 +45,7 @@ public enum ChangeKind
 
     /// <summary>Writes the network settings of the PC to a text file among the backups, before they are reset.</summary>
     SaveNetworkSettings,
+
+    /// <summary>Puts a deleted file or folder back from its zip backup, where nothing has taken its place.</summary>
+    RestoreBackup,
 }

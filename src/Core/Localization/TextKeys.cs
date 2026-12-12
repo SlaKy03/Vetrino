@@ -171,12 +171,24 @@ public static partial class TextKeys
     public const string SafetyOutcomeCancelled = "Safety.Outcome.Cancelled";
     public const string SafetyOutcomeFailed = "Safety.Outcome.Failed";
     public const string SafetyDetailBackup = "Safety.Detail.Backup";
+    public const string SafetyKindRestoreBackup = "Safety.Kind.RestoreBackup";
+    public const string RestoreReasonNoBackup = "Restore.Reason.NoBackup";
+    public const string RestoreReasonExists = "Restore.Reason.Exists";
+    public const string RestoreReasonBadEntry = "Restore.Reason.BadEntry";
+    public const string RestoreDetailDone = "Restore.Detail.Done";
+    public const string RestoreDetailLinks = "Restore.Detail.Links";
     public const string SafetyDetailLinkOnly = "Safety.Detail.LinkOnly";
     public const string SafetyConfirmChanges = "Safety.Confirm.Changes";
     public const string SafetyConfirmSkipped = "Safety.Confirm.Skipped";
     public const string SafetyConfirmQuestion = "Safety.Confirm.Question";
     public const string SafetyConfirmAnswer = "Safety.Confirm.Answer";
     public const string CliDeleteTitle = "Cli.Delete.Title";
+    public const string CliRestoreTitle = "Cli.Restore.Title";
+    public const string CliRestoreNone = "Cli.Restore.None";
+    public const string CliRestoreHeader = "Cli.Restore.Header";
+    public const string CliRestoreHint = "Cli.Restore.Hint";
+    public const string CliRestoreBadNumber = "Cli.Restore.BadNumber";
+    public const string CliRestoreBackupGone = "Cli.Restore.BackupGone";
     public const string CliDeleteMissingTarget = "Cli.Delete.MissingTarget";
     public const string CliSimulationNotice = "Cli.SimulationNotice";
     public const string CliCancelled = "Cli.Cancelled";
@@ -355,12 +367,24 @@ public static partial class TextKeys
         SafetyOutcomeCancelled,
         SafetyOutcomeFailed,
         SafetyDetailBackup,
+        SafetyKindRestoreBackup,
+        RestoreReasonNoBackup,
+        RestoreReasonExists,
+        RestoreReasonBadEntry,
+        RestoreDetailDone,
+        RestoreDetailLinks,
         SafetyDetailLinkOnly,
         SafetyConfirmChanges,
         SafetyConfirmSkipped,
         SafetyConfirmQuestion,
         SafetyConfirmAnswer,
         CliDeleteTitle,
+        CliRestoreTitle,
+        CliRestoreNone,
+        CliRestoreHeader,
+        CliRestoreHint,
+        CliRestoreBadNumber,
+        CliRestoreBackupGone,
         CliDeleteMissingTarget,
         CliSimulationNotice,
         CliCancelled,
