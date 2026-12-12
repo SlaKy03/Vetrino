@@ -24,6 +24,16 @@
                   Content="{loc:Text Activity.Refresh}"
                   Style="{StaticResource PrimaryButton}"
                   Click="OnRefreshClick" />
+          <Button x:Name="RestoreButton"
+                  Content="{loc:Text Activity.Restore}"
+                  ToolTip="{loc:Text Activity.RestoreTip}"
+                  Margin="8,0,0,0"
+                  IsEnabled="False"
+                  Click="OnRestoreClick" />
+          <Button x:Name="OpenBackupsButton"
+                  Content="{loc:Text Activity.OpenBackups}"
+                  Margin="8,0,0,0"
+                  Click="OnOpenBackupsClick" />
           <TextBlock x:Name="PeriodLabel"
                      Text="{loc:Text Events.PeriodChoice}"
                      VerticalAlignment="Center"

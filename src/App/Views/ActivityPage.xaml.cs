@@ -1,7 +1,10 @@
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Vetrino.Core.Localization;
+using Vetrino.Core.Repairs;
 using Vetrino.Core.Safety;
 using Vetrino.Core.Safety.Logging;
 
@@ -23,7 +26,9 @@ public partial class ActivityPage : UserControl
     private readonly DispatcherTimer _searchDelay = new() { Interval = TimeSpan.FromMilliseconds(300) };
 
     private IReadOnlyList<ActionLogEntry>? _entries;
+    private IReadOnlyList<RestorableItem> _restorable = [];
     private int _days = DefaultDays;
+    private SessionState _session = new();
 
     public ActivityPage()
     {
@@ -88,6 +93,8 @@ public partial class ActivityPage : UserControl
 
     private async void OnPeriodChecked(object sender, RoutedEventArgs e) => await RefreshAsync();
 
+    internal void Attach(SessionState session) => _session = session;
+
     /// <summary>Reads the action log in the background. Also used when the window opens.</summary>
     internal async Task RefreshAsync()
     {
@@ -131,7 +138,80 @@ public partial class ActivityPage : UserControl
     {
         _entries = entries;
         _days = days;
+        _restorable = RestorableItem.FromLog(entries, BackupsFolder);
+        RestoreButton.IsEnabled = _restorable.Count > 0;
         ApplyFilter();
+    }
+
+    private static string BackupsFolder => Path.Combine(SafetyServices.DefaultDataDirectory, "Backups");
+
+    private async void OnRestoreClick(object sender, RoutedEventArgs e)
+    {
+        if (RunningChange.IsActive)
+        {
+            StatusText.Text = Text.Get(TextKeys.RepairsBusyWait);
+            return;
+        }
+
+        var owner = Window.GetWindow(this);
+        var chosen = RestoreWindow.Pick(owner, _restorable);
+        if (chosen.Count == 0)
+        {
+            return;
+        }
+
+        var mode = _session.Simulation ? ExecutionMode.Simulate : ExecutionMode.Apply;
+        RestoreButton.IsEnabled = false;
+        try
+        {
+            using var running = RunningChange.Begin();
+
+            // Same path as every change: plan, simulation or confirmation, log. Nothing is overwritten.
+            var report = await Task.Run(() =>
+            {
+                var safety = SafetyServices.CreateDefault();
+                var plan = new ActionPlan(Text.Get(TextKeys.CliRestoreTitle), chosen.Select(i => safety.Deleter.Restore(i.ZipPath, i.Target)));
+                return safety.CreateRunner(new WindowConfirmationPrompt(owner)).Run(plan, mode);
+            });
+
+            if (!report.WasCancelled)
+            {
+                _session.Runs.Add(report);
+            }
+
+            await RefreshAsync();
+            StatusText.Text = report.WasCancelled ? Text.Get(TextKeys.ActivityRestoreCancelled)
+                : report.Mode == ExecutionMode.Simulate ? Text.Get(TextKeys.ActivityRestoreSimulated)
+                : Text.Format(
+                    TextKeys.ActivityRestoreDone,
+                    report.Count(ChangeOutcome.Applied),
+                    report.Count(ChangeOutcome.Blocked) + report.Count(ChangeOutcome.NotFound),
+                    report.Count(ChangeOutcome.Failed));
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = Text.Format(TextKeys.ActivityRestoreFailed, ex.Message);
+        }
+        finally
+        {
+            RestoreButton.IsEnabled = _restorable.Count > 0;
+        }
+    }
+
+    private void OnOpenBackupsClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            // The folder is opened by Explorer itself; nothing is run from it.
+            Directory.CreateDirectory(BackupsFolder);
+            var start = new ProcessStartInfo(RepairEnvironment.FromSystem().ExplorerPath) { UseShellExecute = false };
+            start.ArgumentList.Add(BackupsFolder);
+            Process.Start(start)?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = Text.Format(TextKeys.CleanupBackupsOpenFailed, ex.Message);
+        }
     }
 
     private void OnFilterChanged(object sender, RoutedEventArgs e) => ApplyFilter();

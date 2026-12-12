@@ -58,6 +58,9 @@ internal static class CommandRunner
             case "delete":
                 return DeleteCommand.Run([.. args.Skip(1)], input, output, error, services ?? (() => SafetyServices.CreateDefault()));
 
+            case "restore":
+                return RestoreCommand.Run([.. args.Skip(1)], input, output, error, services ?? (() => SafetyServices.CreateDefault()));
+
             case "repair":
                 return RepairCommand.Run(
                     [.. args.Skip(1)],

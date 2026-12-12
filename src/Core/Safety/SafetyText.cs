@@ -23,6 +23,7 @@ public static class SafetyText
         ChangeKind.DeleteProfile => TextKeys.SafetyKindDeleteProfile,
         ChangeKind.RepairProfile => TextKeys.SafetyKindRepairProfile,
         ChangeKind.SaveNetworkSettings => TextKeys.SafetyKindSaveNetworkSettings,
+        ChangeKind.RestoreBackup => TextKeys.SafetyKindRestoreBackup,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     });
 

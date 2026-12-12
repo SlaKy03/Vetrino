@@ -37,6 +37,12 @@ public sealed class SafeDeleter
     /// </summary>
     public IChange DeleteCacheItem(string path, string cacheFolder) => new DeleteCacheItemChange(path, cacheFolder, _paths);
 
+    /// <summary>
+    /// Puts back a file or folder deleted with a backup: <paramref name="zipPath"/> must be a zip among Vetrino's
+    /// backups, and nothing may be at <paramref name="target"/>. Nothing is overwritten.
+    /// </summary>
+    public IChange Restore(string zipPath, string target) => new RestoreBackupChange(zipPath, target, _paths, _backups);
+
     /// <summary>Deletion of a registry key and its subkeys, with a .reg backup.</summary>
     public IChange DeleteRegistryKey(string key) => new DeleteRegistryKeyChange(key, _keys, _registry, _backups);
 
