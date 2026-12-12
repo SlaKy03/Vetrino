@@ -79,6 +79,76 @@ public sealed class CleanupPlannerTests : IDisposable
         return folder;
     }
 
+    private string AgedFile(string folder, string name, int days)
+    {
+        var path = _temp.CreateFile(Path.Combine(folder, name), "temporary");
+        var time = Now.UtcDateTime.AddDays(-days);
+        File.SetCreationTimeUtc(path, time);
+        File.SetLastWriteTimeUtc(path, time);
+        return path;
+    }
+
+    [Fact]
+    public void Plan_TempUntouchedForAWeek_IsDeletedWithoutABackup()
+    {
+        var path = AgedFile("UserTemp", "week-old.tmp", days: 10);
+
+        var change = Assert.Single(Planner().Plan([CleanupArea.UserTemp]).Changes);
+        var report = Run(Planner(), ExecutionMode.Apply, CleanupArea.UserTemp);
+
+        Assert.IsAssignableFrom<IIrreversibleChange>(change);
+        Assert.True(Assert.Single(report.Results).Outcome == ChangeOutcome.Applied, report.Results[0].Detail);
+        Assert.False(File.Exists(path));
+        Assert.False(
+            Directory.Exists(_safety.Backups.Directory)
+            && Directory.EnumerateFiles(_safety.Backups.Directory, "*.zip", SearchOption.AllDirectories).Any());
+    }
+
+    [Theory]
+    [InlineData(@"C:\Users\ada\AppData\Local\Temp", true)]
+    [InlineData(@"C:\Windows\TEMP\", true)]
+    [InlineData(@"D:\tmp", true)]
+    [InlineData(@"C:\Users\ada\Documents", false)]
+    [InlineData(@"D:\Template", false)]
+    public void OnlyTempFoldersByName_LoseTheBackup(string folder, bool isTemp) =>
+        Assert.Equal(isTemp, Vetrino.Core.Safety.Deletion.DeleteOldTempItemChange.IsTempFolder(folder.Replace('\\', Path.DirectorySeparatorChar)));
+
+    [Fact]
+    public void Plan_TempUsedThisWeek_KeepsTheBackup()
+    {
+        AgedFile("UserTemp", "recent.tmp", days: 3);
+
+        var change = Assert.Single(Planner().Plan([CleanupArea.UserTemp]).Changes);
+
+        Assert.IsNotAssignableFrom<IIrreversibleChange>(change);
+    }
+
+    [Fact]
+    public void Plan_AFolderThatIsNotATempFolder_AlwaysKeepsTheBackup()
+    {
+        Directory.CreateDirectory(_temp.Combine("Data files"));
+        AgedFile("Data files", "report.xlsx", days: 30);
+        var planner = new CleanupPlanner(
+            Environment() with { UserTempDirectory = _temp.Combine("Data files") }, _safety.Deleter, _safety.Backups, _bin, _services, new FixedTime(Now));
+
+        var change = Assert.Single(planner.Plan([CleanupArea.UserTemp]).Changes);
+
+        Assert.IsNotAssignableFrom<IIrreversibleChange>(change);
+    }
+
+    [Fact]
+    public void Apply_ATempFileUsedAfterTheList_IsLeftInPlace()
+    {
+        var path = AgedFile("UserTemp", "reused.tmp", days: 10);
+        var plan = Planner().Plan([CleanupArea.UserTemp]);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
+
+        var report = _safety.CreateRunner(new FakePrompt(true)).Run(plan, ExecutionMode.Apply);
+
+        Assert.Equal(ChangeOutcome.Blocked, Assert.Single(report.Results).Outcome);
+        Assert.True(File.Exists(path));
+    }
+
     [Fact]
     public void Scan_UserTempCountsOnlyOldEntries()
     {

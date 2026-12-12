@@ -156,14 +156,13 @@ public sealed class RepairPlanner
             folders.Add(_environment.WindowsTempDirectory);
         }
 
-        var cutoff = _time.GetUtcNow().UtcDateTime - TempRules.Age;
+        var now = _time.GetUtcNow().UtcDateTime;
         return
         [
             .. folders
                 .Where(f => !string.IsNullOrWhiteSpace(f))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .SelectMany(f => TempRules.RemovableEntries(f, cutoff))
-                .Select(entry => _deleter.DeletePath(entry.FullName)),
+                .SelectMany(f => TempRules.Changes(f, now, _deleter)),
         ];
     }
 }

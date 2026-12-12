@@ -162,6 +162,9 @@ locations, such as Windows, Program Files itself, user profiles (apart from
 program data in `AppData`), boot and recovery files, registry hives and the
 Microsoft registry keys (apart from uninstall entries), are always skipped, and
 so are paths reached through a folder link or on a network drive.
+`restore` lists what was deleted with a backup in the last 30 days, numbered, and
+`restore <number>... --apply` puts it back where it was (nothing is ever overwritten); the
+Activity page does the same with "Restore deleted items…".
 Every action is recorded in `%LOCALAPPDATA%\Vetrino\Logs`, or in
 `%ProgramData%\Vetrino\Logs` when Vetrino runs as administrator (see below).
 
@@ -185,7 +188,8 @@ administrator.
 day and not in use), `wintemp` (the same in `Windows\Temp`), `updates` (the Windows Update
 downloads), `bin` (the Recycle Bin) and `backups` (Vetrino's own backups older than 7 days).
 `cleanup <area>...` cleans them (`all` = every area that can be cleaned now). Temporary files
-are saved in a backup first, like every deletion; the other areas are removed for good,
+that nothing has touched for 7 days are deleted without a backup; newer ones are saved in a
+backup first, like every deletion. The other areas are removed for good,
 because a copy would take the space it frees: Windows downloads updates again when it needs
 them, the Recycle Bin is emptied by Windows itself, and an old backup has no backup. The
 update services are stopped while the downloads are removed and started again only if they

@@ -120,6 +120,11 @@ internal static class Program
             // These two pages are read when the window opens: until then (or while it reads) they show "loading".
             window.ProfilesView.ShowQueued();
             Save(window, Path.Combine(outputFolder, $"profiles-loading-{themeName}.png"));
+
+            // The list as soon as it is read, while the folders are still being measured.
+            var listed = SampleData.Profiles();
+            window.ProfilesView.ShowMeasuring(listed with { Profiles = [.. listed.Profiles.Select(p => p with { SizeBytes = null })] });
+            Save(window, Path.Combine(outputFolder, $"profiles-measuring-{themeName}.png"));
             window.ProfilesView.ShowList(SampleData.Profiles());
 
             window.UpdatesNav.IsChecked = true;

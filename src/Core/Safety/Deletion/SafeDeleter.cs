@@ -38,6 +38,13 @@ public sealed class SafeDeleter
     public IChange DeleteCacheItem(string path, string cacheFolder) => new DeleteCacheItemChange(path, cacheFolder, _paths);
 
     /// <summary>
+    /// Deletion of an entry directly inside a Temp folder that nothing has created or changed since
+    /// <paramref name="cutoffUtc"/>, without a backup. Anything else is refused when it is checked.
+    /// </summary>
+    public IChange DeleteOldTempItem(string path, string tempFolder, DateTime cutoffUtc) =>
+        new DeleteOldTempItemChange(path, tempFolder, cutoffUtc, _paths);
+
+    /// <summary>
     /// Puts back a file or folder deleted with a backup: <paramref name="zipPath"/> must be a zip among Vetrino's
     /// backups, and nothing may be at <paramref name="target"/>. Nothing is overwritten.
     /// </summary>

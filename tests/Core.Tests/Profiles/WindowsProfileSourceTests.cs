@@ -141,6 +141,35 @@ public sealed class WindowsProfileSourceTests : IDisposable
     }
 
     [Fact]
+    public void ReadAll_ListsTheProfilesFirstThenEachSizeAsItIsMeasured()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows registry");
+
+        Entry("S-1-5-21-111-222-333-1001", ("ProfileImagePath", Folder("ada", 2048)));
+        Entry("S-1-5-21-111-222-333-1002", ("ProfileImagePath", Folder("bob", 4096)));
+        Entry("S-1-5-21-111-222-333-1003", ("ProfileImagePath", Path.Combine(_folders, "gone")));
+        ProfileList? listed = null;
+        var measured = new System.Collections.Concurrent.ConcurrentBag<UserProfile>();
+
+        var list = _source.ReadAll(new ProfileReadOptions
+        {
+            Listed = l => listed = l,
+            Measured = p =>
+            {
+                Assert.NotNull(listed);
+                measured.Add(p);
+            },
+        });
+
+        Assert.NotNull(listed);
+        Assert.Equal(3, listed.Profiles.Count);
+        Assert.All(listed.Profiles, p => Assert.Null(p.SizeBytes));
+        Assert.Equal(
+            list.Profiles.Where(p => p.FolderExists).Select(p => (p.Sid, p.SizeBytes)).OrderBy(x => x.Sid, StringComparer.Ordinal),
+            measured.Select(p => (p.Sid, p.SizeBytes)).OrderBy(x => x.Sid, StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void ReadAll_ACancelledRead_ThrowsAndIsNotReportedAsAProblem()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows registry");
