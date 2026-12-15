@@ -128,8 +128,36 @@ Vetrino is a single `.exe`: nothing to install. Releases are on the
 SHA-256. The latest development build is available as an artifact of the
 [Build workflow](https://github.com/SlaKy03/Vetrino/actions/workflows/build.yml).
 
-The `.exe` is not signed yet, so Windows SmartScreen may warn the first time it
-runs. Check the SHA-256 before running it on a customer's PC.
+The `.exe` is not signed yet, so Windows SmartScreen may show "Windows protected
+your PC" the first time it runs: choose **More info**, then **Run anyway**.
+Before running it on a customer's PC, check that the file is the published one.
+In PowerShell, in the folder of the download:
+
+```powershell
+(Get-FileHash .\Vetrino.exe -Algorithm SHA256).Hash
+```
+
+The result must be the value in the `Vetrino.exe.sha256` file of the same release.
+
+## Privacy
+
+Vetrino has no telemetry, no account and no update check, and its own code opens
+no network connection: what it reads from the PC stays on the PC. The HTML report
+is a single file that loads nothing from outside. Two functions use the network
+only because Windows does it for the component they start: the Windows Update page
+asks the update service configured on the PC (Microsoft, or the organization's
+WSUS) which updates are pending, and the component store repair runs
+`dism /RestoreHealth`, which may download files from Windows Update.
+
+## Removing Vetrino
+
+There is nothing to uninstall: delete `Vetrino.exe`. Vetrino creates no startup
+entry, service or registry value of its own. What it leaves behind are folders:
+the activity log and the backups in `%LOCALAPPDATA%\Vetrino` (in
+`%ProgramData%\Vetrino` for the runs as administrator) and the HTML reports in
+`%LOCALAPPDATA%\Vetrino\Reports`. Delete them to remove everything. A restore
+point made before a repair is a normal Windows restore point: remove it from
+System Protection (`SystemPropertiesProtection`).
 
 ## Command line
 
