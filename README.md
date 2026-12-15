@@ -19,6 +19,27 @@ safely and leave a report of the work done.
 > adds the event log diagnosis, the basic repairs, startup items, installed programs, cleanup,
 > an activity log with filters and a network section in the overview.
 
+## Why Vetrino
+
+A first look at a PC that "does not work" usually means a dozen windows and
+commands: Event Viewer, Task Manager, Disk Management, the startup list, the
+installed programs, `sfc`, `dism`, a restore point first, then a note for the ticket.
+Vetrino puts that routine in one window:
+
+- **One view of the PC**: hardware, disks, network, startup, security status and
+  battery, with what looks wrong listed first.
+- **The event log in plain words**: repeated errors grouped, with the likely cause and
+  the repairs to try, in the right order.
+- **Repairs that explain themselves**: each one says what it will change, can be
+  simulated first, asks for confirmation and is written to a log.
+- **Nothing to install and nothing sent anywhere**: a single `.exe` you can run from
+  a USB stick, with no telemetry and no network code of its own.
+- **A report for the ticket**: one HTML file, readable without Vetrino.
+
+It is built for technicians who work on other people's PCs, so it is careful by
+default: protected folders are never touched, deletions are backed up first (apart from old temporary files) and can be
+restored, and it never disables Windows protections.
+
 ## Screenshots
 
 Every page in the light and the dark theme; click a picture to see it full size. They show made-up data, not a real PC.
