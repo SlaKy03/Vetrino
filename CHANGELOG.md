@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- README: a "Why Vetrino" section after the status note.
 - README: how to run the unsigned `.exe` (SmartScreen) and check its SHA-256, a Privacy section (what reaches the network and why) and a section on removing Vetrino and the folders it leaves behind.
 - Cleanup and the temporary files repair: temporary files that nothing has created or changed for 7 days or more are now deleted without a backup, so their space comes back at once (and cleaning a full disk no longer fails for lack of room for the zip). Files used in the last 7 days are still saved in a backup first. This only applies to entries directly inside a folder named Temp or Tmp; if the Temp setting points to another folder, everything keeps its backup. The age and "not in use" are checked again right before each deletion, and the confirmation marks these deletions as not undoable and asks for the extra tick.
 - User profiles: the list appears as soon as the profiles are read, before their folders are measured. Each size says "Measuring…" until its folder is done and then fills in, and the status line counts the folders measured so far. The profiles can be read and selected meanwhile; deleting and repairing wait until every size is known, and the selection is kept when the list is complete.
